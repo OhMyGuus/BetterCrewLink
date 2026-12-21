@@ -29,13 +29,14 @@ export interface ISettings {
 	mobileHost: boolean;
 	hardware_acceleration: boolean;
 	echoCancellation: boolean;
+	muteCueSounds: boolean;
 	noiseSuppression: boolean;
 	autoGainControl: boolean;
 	oldSampleDebug: boolean;
 
 	enableSpatialAudio: boolean;
 	oldSampleDebug: boolean;
-	playerConfigMap: playerConfigMap;
+	playerConfigs: playerConfigs;
 	obsOverlay: boolean;
 	obsSecret: string | undefined;
 
@@ -68,6 +69,10 @@ export interface SocketConfig {
 	isMuted: boolean;
 }
 
-export interface playerConfigMap {
-	[socketId: number]: SocketConfig;
+export interface StoredPlayerConfig extends SocketConfig {
+	index: number;
+}
+
+export interface playerConfigs {
+	[playerConfigId: number]: StoredPlayerConfig;
 }
