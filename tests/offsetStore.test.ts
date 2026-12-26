@@ -113,6 +113,14 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+it('accepts complete resolved Submerged camera paths and rejects partial profiles', () => {
+	const paths = { tabCount: [1], selectedCam: [2], lowerRecordingActive: [3, 0], upperRecordingActive: [4, 0] };
+	expect(hasOffsets({ ...offsets, submergedSurveillance: paths }, true)).toBe(true);
+	for (const tabCount of [undefined, [], [-1], [1.5], [2 ** 32], Array(33).fill(0)]) {
+		expect(hasOffsets({ ...offsets, submergedSurveillance: { ...paths, tabCount } }, true)).toBe(false);
+	}
+});
+
 it('retains the last good lookup when one mirror serves an incomplete response', async () => {
 	network.mockResolvedValueOnce(Response.json({})).mockResolvedValueOnce(Response.json(lookup));
 	expect(await fetchOffsetLookup()).toEqual(lookup);

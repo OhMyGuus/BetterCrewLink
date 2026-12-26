@@ -46,6 +46,12 @@ export interface IOffsets {
 	planetSurveillanceMinigame_currentCamera: number[];
 	planetSurveillanceMinigame_camarasCount: number[];
 	surveillanceMinigame_FilteredRoomsCount: number[];
+	submergedSurveillance?: {
+		tabCount: number[];
+		selectedCam: number[];
+		lowerRecordingActive: number[];
+		upperRecordingActive: number[];
+	};
 	palette: number[];
 	palette_shadowColor: number[];
 	palette_playercolor: number[];

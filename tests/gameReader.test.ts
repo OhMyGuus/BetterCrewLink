@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import Struct from 'structron';
 import GameReader from '../src/main/GameReader';
 import { GameState, type Player } from '../src/common/AmongUsState';
-import { MapType } from '../src/common/AmongusMap';
+import { CameraLocation, MapType, submergedTabs } from '../src/common/AmongusMap';
 import { RainbowColorId } from '../src/common/playerColors';
 import { compatibleMods } from '../src/common/Mods';
 import type { IOffsets } from '../src/main/offsetStore';
@@ -295,6 +295,55 @@ it.each([6, 105])('identifies Submerged map %i with a second role mod installed'
 	memory.set(ship + 2, 6);
 	await reader.loop();
 	expect(reader.lastState.map).toBe(MapType.SUBMERGED);
+});
+
+it('reads a Submerged tab only at the console with a matching active recording indicator', async () => {
+	reader.loadedMods = ['Submerged.dll'];
+	const game = 14000;
+	const profile = { ...offsets, objectCachePtr: [1] };
+	reader.offsets = profile;
+	memory.set(client, 1);
+	memory.set(101, -3.0261);
+	memory.set(102, -34.8552);
+	memory.set(ship + 2, 6);
+	memory.set(base + 4, 11000);
+	memory.set(11001, 6);
+	memory.set(base + 6, game);
+	memory.set(game + 1, 200);
+	memory.set(game + 2, 7);
+	memory.set(game + 4, 1);
+	const check = async (expected: CameraLocation) => {
+		expect(await reader.loop()).toBeNull();
+		expect(reader.lastState.currentCamera).toBe(expected);
+	};
+	await check(CameraLocation.NONE);
+	reader.offsets = {
+		...profile,
+		submergedSurveillance: { tabCount: [2], selectedCam: [3], lowerRecordingActive: [4], upperRecordingActive: [5] },
+	};
+	for (const [tab, location] of submergedTabs.entries()) {
+		memory.set(game + 3, tab);
+		memory.set(game + 4, Number(tab < 3));
+		memory.set(game + 5, Number(tab >= 3));
+		await check(location);
+	}
+	memory.set(game + 5, 0);
+	await check(CameraLocation.NONE);
+	memory.set(game + 5, 1);
+	memory.set(game + 4, 1);
+	await check(CameraLocation.NONE);
+	memory.set(game + 4, 0);
+	memory.set(game + 3, 7);
+	await check(CameraLocation.NONE);
+	memory.set(game + 3, 6);
+	memory.set(game + 2, 6);
+	await check(CameraLocation.NONE);
+	memory.set(game + 2, 7);
+	memory.set(101, 0);
+	await check(CameraLocation.NONE);
+	memory.set(101, -3.0261);
+	memory.delete(base + 6);
+	await check(CameraLocation.NONE);
 });
 
 it('keeps an unrecognized ship separate from modded maps', async () => {

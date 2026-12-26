@@ -1,6 +1,8 @@
+import console from 'node:console';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import process from 'node:process';
+import { fileURLToPath, URL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mobile = resolve(root, process.env.BCL_MOBILE_REPO ?? '../BCL-Mobile');
@@ -25,8 +27,11 @@ for (const file of ['events.ts', 'peerSignal.ts', 'mobileFrame.ts']) {
 	sync(source, resolve(mobile, 'src/app/common/protocol', file));
 }
 sync('src/renderer/lib/PeerConnection.ts', resolve(mobile, 'src/app/lib/PeerConnection.ts'));
+for (const file of ['AmongusMap.ts', 'ColliderMap.ts', 'serverBook.ts', 'serverProbe.ts']) {
+	sync('src/common/' + file, resolve(mobile, 'src/app/common', file));
+}
 sync('src/common/readLobbySettings.ts', resolve(mobile, 'src/app/common/readLobbySettings.ts'));
 sync('src/common/voiceRules.ts', resolve(mobile, 'src/app/common/voiceRules.ts'));
-for (const file of ['voicePhase.ts', 'voiceRange.ts', 'spatialAudio.ts']) {
+for (const file of ['voicePhase.ts', 'voiceRange.ts', 'spatialAudio.ts', 'listening.ts', 'voiceEffects.ts']) {
 	sync('src/renderer/voice/' + file, resolve(mobile, 'src/app/voice', file));
 }

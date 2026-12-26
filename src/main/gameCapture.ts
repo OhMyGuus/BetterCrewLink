@@ -1,6 +1,6 @@
 import type { DataType } from 'memoryjs';
 import { GameState, type Player } from '../common/AmongUsState';
-import { CameraLocation, MapType } from '../common/AmongusMap';
+import { AmongUsMaps, CameraLocation, MapType, onUpperDeck, submergedTabs } from '../common/AmongusMap';
 import type { ModsType } from '../common/Mods';
 import type { IOffsets } from './offsetStore';
 import { resolveMap } from './gameState';
@@ -12,6 +12,7 @@ const MAX_PLAYERS = 40;
 const DEFAULT_CAPACITY = 10;
 const CAMERA_COUNT = 6;
 const SKELD_CAMERA = { x: -12.9364, y: -2.7928, radius: 0.6, rooms: 4 };
+const SUBMERGED_CONSOLE = { x: -3.0261, y: -34.8552, radius: 1 };
 
 interface GameSource {
 	is_64bit: boolean;
@@ -61,10 +62,26 @@ function participants({ source, offsets }: CaptureContext, list: number, count: 
 	return { players, local };
 }
 
+function submergedCamera(source: GameSource, fields: IOffsets['submergedSurveillance'], game: number, local: Player) {
+	if (!fields || local.bugged || local.disconnected) return CameraLocation.NONE;
+	const { x, y, radius } = SUBMERGED_CONSOLE;
+	if (!(Math.hypot(local.x - x, local.y - y) <= radius)) return CameraLocation.NONE;
+	const count = source.readMemory<number>('int', game, fields.tabCount, -1);
+	if (count !== submergedTabs.length) return CameraLocation.NONE;
+	const tab = source.readMemory<number>('int', game, fields.selectedCam, -1);
+	if (!Number.isInteger(tab) || tab < 0 || tab >= count) return CameraLocation.NONE;
+	const selected = submergedTabs[tab];
+	const upper = onUpperDeck(AmongUsMaps[MapType.SUBMERGED].cameras[selected]);
+	const lowerActive = source.readMemory<number>('byte', game, fields.lowerRecordingActive, -1);
+	const upperActive = source.readMemory<number>('byte', game, fields.upperRecordingActive, -1);
+	return lowerActive === Number(!upper) && upperActive === Number(upper) ? selected : CameraLocation.NONE;
+}
+
 function camera({ source, offsets, base }: CaptureContext, map: MapType, local: Player | undefined): CameraLocation {
 	if (!local) return CameraLocation.NONE;
 	const game = source.readMemory<number>('ptr', base, offsets.miniGame);
 	if (!source.readMemory<number>('ptr', game, offsets.objectCachePtr)) return CameraLocation.NONE;
+	if (map === MapType.SUBMERGED) return submergedCamera(source, offsets.submergedSurveillance, game, local);
 	if (map === MapType.POLUS || map === MapType.AIRSHIP) {
 		const id = source.readMemory<number>('uint32', game, offsets.planetSurveillanceMinigame_currentCamera);
 		const count = source.readMemory<number>('uint32', game, offsets.planetSurveillanceMinigame_camarasCount);

@@ -27,8 +27,9 @@ function integer(value: unknown, min: number, max: number): value is number {
 const flag: Check = (value) => typeof value === 'boolean';
 // Profiles use -1 for unresolved or unavailable fields.
 const offset: Check = (value) => integer(value, -1, MAX_OFFSET);
-const path: Check = (value) =>
+const path = (value: unknown): value is number[] =>
 	Array.isArray(value) && value.length > 0 && value.length <= MAX_PATH_DEPTH && value.every(offset);
+const resolvedPath: Check = (value) => path(value) && value.every((part) => part >= 0);
 
 function signature(value: unknown): boolean {
 	if (!record(value) || typeof value.sig !== 'string' || value.sig.length > MAX_SIGNATURE_LENGTH) return false;
@@ -175,6 +176,14 @@ const profile = shape<IOffsets>({
 	planetSurveillanceMinigame_currentCamera: path,
 	planetSurveillanceMinigame_camarasCount: path,
 	surveillanceMinigame_FilteredRoomsCount: path,
+	submergedSurveillance: optional(
+		shape<NonNullable<IOffsets['submergedSurveillance']>>({
+			tabCount: resolvedPath,
+			selectedCam: resolvedPath,
+			lowerRecordingActive: resolvedPath,
+			upperRecordingActive: resolvedPath,
+		})
+	),
 	palette: path,
 	palette_shadowColor: path,
 	palette_playercolor: path,

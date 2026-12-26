@@ -23,11 +23,34 @@ export enum CameraLocation {
 	NorthWest, // MEETING ROOM
 	Skeld,
 	NONE,
+	SubmergedLowerWest,
+	SubmergedElectrical,
+	SubmergedLowerLobby,
+	SubmergedUpperWest,
+	SubmergedCentral,
+	SubmergedComms,
+	SubmergedUpperLobby,
 }
 
-export interface CamerasMap {
-	[cameraLoc: number]: Vector2;
+/** Maps the mod's lower and upper camera tabs to distinct wire values. */
+export const submergedTabs = [
+	CameraLocation.SubmergedLowerWest,
+	CameraLocation.SubmergedElectrical,
+	CameraLocation.SubmergedLowerLobby,
+	CameraLocation.SubmergedUpperWest,
+	CameraLocation.SubmergedCentral,
+	CameraLocation.SubmergedComms,
+	CameraLocation.SubmergedUpperLobby,
+] as const;
+
+const SUBMERGED_FLOOR_CUTOFF = -6.19;
+
+/** Uses the same floor transition as Submerged's FloorHandler. */
+export function onUpperDeck(position: Vector2): boolean {
+	return position.y > SUBMERGED_FLOOR_CUTOFF;
 }
+
+export type CamerasMap = Record<number, Vector2>;
 
 interface AmongUsMap {
 	cameras: CamerasMap;
@@ -36,7 +59,7 @@ interface AmongUsMap {
 const defaultMap: AmongUsMap = {
 	cameras: {},
 };
-export const AmongUsMaps: { [key in MapType]: AmongUsMap } = {
+export const AmongUsMaps: Record<MapType, AmongUsMap> = {
 	[MapType.THE_SKELD]: {
 		cameras: {
 			[0]: { x: 13.2417, y: -4.348 },
@@ -72,7 +95,16 @@ export const AmongUsMaps: { [key in MapType]: AmongUsMap } = {
 		cameras: {},
 	},
 	[MapType.SUBMERGED]: {
-		cameras: {},
+		// Camera centres in world coordinates include each SurvCamera's viewport offset.
+		cameras: {
+			[CameraLocation.SubmergedLowerWest]: { x: -4.6176, y: -29.2552 },
+			[CameraLocation.SubmergedElectrical]: { x: 10.6488, y: -24.4032 },
+			[CameraLocation.SubmergedLowerLobby]: { x: 6.0392, y: -38.9136 },
+			[CameraLocation.SubmergedUpperWest]: { x: -9.2264, y: 19.0428 },
+			[CameraLocation.SubmergedCentral]: { x: 3.288, y: 23.8036 },
+			[CameraLocation.SubmergedComms]: { x: 11.4192, y: 23.5072 },
+			[CameraLocation.SubmergedUpperLobby]: { x: 6.9288, y: 9.4912 },
+		},
 	},
 	[MapType.UNKNOWN]: defaultMap,
 };

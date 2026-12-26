@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { GameState, type Player } from '../src/common/AmongUsState';
-import { MapType, CameraLocation } from '../src/common/AmongusMap';
+import { AmongUsMaps, MapType, CameraLocation, submergedTabs } from '../src/common/AmongusMap';
 import type { ISettings } from '../src/common/ISettings';
 import { menuState } from '../src/main/gameState';
 import { calculateVoiceAudio, type VoiceAudioInput } from '../src/renderer/voice/spatialAudio';
@@ -66,6 +66,37 @@ it('separates Submerged decks even at extended hearing range', () => {
 	expect(calculateVoiceAudio(input).gain).toBe(0);
 	input.state.gameState = GameState.DISCUSSION;
 	expect(calculateVoiceAudio(input).gain).toBe(1);
+});
+
+it.each(submergedTabs)('routes only the selected working Submerged camera %i', (tab) => {
+	const input = nearby();
+	input.state.map = MapType.SUBMERGED;
+	input.state.currentCamera = tab;
+	input.activeLobbySettings.hearThroughCameras = true;
+	Object.assign(input.me, { x: -3.0261, y: -34.8552 });
+	Object.assign(input.other, AmongUsMaps[MapType.SUBMERGED].cameras[tab]);
+	expect(calculateVoiceAudio(input)).toMatchObject({ gain: 0.8, panPosition: [0, 0] });
+	input.state.comsSabotaged = true;
+	expect(calculateVoiceAudio(input).gain).toBe(0);
+	input.state.comsSabotaged = false;
+	input.me.isLocal = false;
+	expect(calculateVoiceAudio(input).gain).toBe(0);
+	input.me.isLocal = true;
+	input.state.currentCamera = CameraLocation.Skeld;
+	expect(calculateVoiceAudio(input).gain).toBe(0);
+});
+
+it('isolates the selected Submerged deck even when a distant camera has a large hearing radius', () => {
+	const input = nearby();
+	input.state.map = MapType.SUBMERGED;
+	input.state.currentCamera = CameraLocation.SubmergedLowerLobby;
+	input.activeLobbySettings.hearThroughCameras = true;
+	input.maxDistance = 60;
+	input.me.y = -34;
+	input.other.y = 12;
+	expect(calculateVoiceAudio(input).gain).toBe(0);
+	input.state.currentCamera = CameraLocation.SubmergedUpperLobby;
+	expect(calculateVoiceAudio(input).gain).toBe(0.8);
 });
 
 it('restores nearby voices during discussion and after repairs', () => {

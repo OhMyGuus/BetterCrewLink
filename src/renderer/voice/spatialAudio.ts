@@ -1,10 +1,8 @@
 import { AmongUsState, GameState, Player } from '../../common/AmongUsState';
 import { ISettings, ILobbySettings } from '../../common/ISettings';
-import { AmongUsMaps, CameraLocation, MapType } from '../../common/AmongusMap';
+import { AmongUsMaps, CameraLocation, MapType, onUpperDeck } from '../../common/AmongusMap';
 import { audioObstacle } from '../../common/ColliderMap';
 import { ghostVoiceAllowed, globalImpostorVoice, ventFilterEnabled } from '../../common/voiceRules';
-
-const SUBMERGED_DECK_BOUNDARY = -6.19;
 
 export interface MuffleSetting {
 	type: BiquadFilterType;
@@ -158,7 +156,7 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 		state.gameState === GameState.TASKS &&
 		state.map === MapType.SUBMERGED &&
 		!activeLobbySettings.deadOnly &&
-		me.y > SUBMERGED_DECK_BOUNDARY !== other.y > SUBMERGED_DECK_BOUNDARY;
+		onUpperDeck(me) !== onUpperDeck(other);
 	if (!skipDistanceCheck && (crossDeck || distance(panPos) > maxDistance)) {
 		if (!activeLobbySettings.hearThroughCameras || state.gameState !== GameState.TASKS) {
 			return result;
@@ -167,10 +165,14 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 		const cameras = AmongUsMaps[state.map]?.cameras;
 		if (!cameras || !isOnCamera) return result;
 		const candidates =
-			state.currentCamera === CameraLocation.Skeld ? Object.values(cameras) : [cameras[state.currentCamera]];
+			state.map === MapType.THE_SKELD && state.currentCamera === CameraLocation.Skeld
+				? Object.values(cameras)
+				: [cameras[state.currentCamera]];
 		let closest = Infinity;
 		for (const camera of candidates) {
 			if (!camera) continue;
+			if (state.map === MapType.SUBMERGED && (state.comsSabotaged || onUpperDeck(camera) !== onUpperDeck(other)))
+				continue;
 			const relative: [number, number] = [other.x - camera.x, other.y - camera.y];
 			const cameraDistance = distance(relative);
 			if (cameraDistance < closest) {
@@ -178,7 +180,7 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 				panPos = relative;
 			}
 		}
-		if (closest > maxDistance) return result;
+		if (!Number.isFinite(closest) || closest > maxDistance) return result;
 	} else {
 		if (!skipDistanceCheck && wallCheckEnabled) {
 			const obstacle = audioObstacle(me, other, state.map, state.closedDoors);
