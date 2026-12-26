@@ -1,30 +1,25 @@
 import io, { Socket } from 'socket.io-client';
+import type { ClientEvents, ServerEvents, SignalBody } from '../../common/protocol/events';
+import { record, acceptsSignal, isPeerSignal } from '../../common/protocol/peerSignal';
+import { chooseIce, isRelayUrl } from '../../common/iceProfiles';
 import { Client, GameState, SocketClientMap, numberStringMap } from '../../common/AmongUsState';
 import { ILobbySettings } from '../../common/ISettings';
 import { GameInfo } from '../../common/GameInfo';
 import { PublicLobby } from '../../common/PublicLobby';
-import PeerConnection, { SignalData } from '../lib/PeerConnection';
+import PeerConnection from '../lib/PeerConnection';
 import { TypedEmitter } from '../lib/TypedEmitter';
-import { validateClientPeerConfig } from '../lib/validateClientPeerConfig';
+import { peerConfigError } from '../lib/validateClientPeerConfig';
 import SettingsStore from '../settings/SettingsStore';
 import { ClientPeerConfig, DEFAULT_ICE_CONFIG, DEFAULT_ICE_CONFIG_TURN } from './types';
 
 const ICE_DISCONNECT_TIMEOUT_MS = 12000;
+const SIGNALING_RETRY_DELAY_MS = 500;
 const PEER_CONNECT_TIMEOUT_MS = 30000;
 const PEER_RETRY_DELAY_MS = 1000;
 const MAX_PEER_RETRY_DELAY_MS = 15000;
 const MOBILE_BEACON_INTERVAL_MS = 5000;
 
-interface SocketError {
-	message?: string;
-}
-
-interface MobilePlayerInfo {
-	mobilePlayerInfo: {
-		code: string;
-		askingForHost: boolean;
-	};
-}
+type VoiceSocket = Socket<ServerEvents, ClientEvents>;
 
 export interface ConnectionContext {
 	isHost: boolean;
@@ -48,10 +43,6 @@ interface ConnectionControllerEvents extends Record<string, unknown[]> {
 	lobbyReset: [];
 }
 
-function isRelayUrl(urls: RTCIceServer['urls']): boolean {
-	return ([] as string[]).concat(urls).some((url) => url.startsWith('turn:') || url.startsWith('turns:'));
-}
-
 function withTcpRelays(servers: RTCIceServer[]): RTCIceServer[] {
 	const advertised = new Set(servers.flatMap((server) => ([] as string[]).concat(server.urls).map(String)));
 	const out: RTCIceServer[] = [];
@@ -69,11 +60,12 @@ function withTcpRelays(servers: RTCIceServer[]): RTCIceServer[] {
 }
 
 export class ConnectionController extends TypedEmitter<ConnectionControllerEvents> {
-	private socket?: Socket;
+	private socket?: VoiceSocket;
 	private stream?: MediaStream;
 	private started = false;
 	private currentLobby = '';
 	private iceConfig: RTCConfiguration = DEFAULT_ICE_CONFIG;
+	private customIce?: RTCIceServer[];
 
 	private peers = new Map<string, PeerConnection>();
 	private peerConnectionIds = new Map<string, string>();
@@ -107,7 +99,7 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 	}
 
 	get isMobileRunning(): boolean {
-		return this.mobileRunning;
+		return this.mobileRunning && SettingsStore.store.mobileHost === true;
 	}
 
 	setMobileRunning(running: boolean): void {
@@ -118,23 +110,31 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		this.context = { ...this.context, ...context };
 	}
 
-	start(serverUrl: string, stream: MediaStream): void {
+	start(serverUrl: string, stream: MediaStream, customIce?: RTCIceServer[]): void {
 		if (this.started) return;
+		this.customIce = customIce;
 		this.started = true;
+		this.iceConfig = DEFAULT_ICE_CONFIG;
 		this.stream = stream;
 
-		const socket = io(serverUrl, { transports: ['websocket'] });
+		const socket: VoiceSocket = io(serverUrl, {
+			transports: ['websocket'],
+			reconnectionDelay: SIGNALING_RETRY_DELAY_MS,
+		});
 		this.socket = socket;
 
-		socket.on('error', (error: SocketError) => {
-			if (error.message) this.emit('error', error.message);
+		socket.on('error', (error) => {
+			const message = typeof error === 'string' ? error : error?.message;
+			if (message) this.emit('error', message);
 			console.error('socketIO error:', error);
 			this.currentLobby = 'MENU';
 		});
 
+		socket.on('connect_error', (error) => this.emit('error', error.message));
 		socket.on('connect', () => this.emit('connected'));
 
 		socket.on('disconnect', () => {
+			this.mobileRunning = false;
 			this.currentLobby = 'MENU';
 			this.destroyAllPeers();
 			this.setClients({});
@@ -144,18 +144,17 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		socket.on('setHost', (hostId: number) => this.emit('serverHost', hostId));
 
 		socket.on('clientPeerConfig', (clientPeerConfig: ClientPeerConfig) => {
-			if (!validateClientPeerConfig(clientPeerConfig)) {
-				const errorsFormatted = (validateClientPeerConfig.errors ?? [])
-					.map((error) => error.instancePath + ' ' + error.message)
-					.join('\n');
-				alert(
-					`Server sent a malformed peer config. Default config will be used. See errors below:\n${errorsFormatted}`
-				);
+			const error = peerConfigError(clientPeerConfig);
+			if (
+				clientPeerConfig?.forceRelayOnly &&
+				(error || !clientPeerConfig.iceServers.some((server) => isRelayUrl(server.urls)))
+			) {
+				socket.close();
+				this.emit('error', 'The voice server requires a relay but supplied no usable TURN configuration.');
 				return;
 			}
-
-			if (clientPeerConfig.forceRelayOnly && !clientPeerConfig.iceServers.some((server) => isRelayUrl(server.urls))) {
-				alert('Server has forced relay mode enabled but provides no relay servers. Default config will be used.');
+			if (error) {
+				alert(`Server sent a malformed peer config. Default config will be used.\n${error}`);
 				return;
 			}
 
@@ -183,10 +182,17 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 			this.createPeerConnection(peer, true, client);
 		});
 
-		socket.on('signal', ({ data, from, client }: { data: SignalData; from: string; client: Client }) => {
-			if (Object.prototype.hasOwnProperty.call(data, 'mobilePlayerInfo')) {
-				const mobileData = data as unknown as MobilePlayerInfo;
-				if (mobileData.mobilePlayerInfo.code === this.context.lobbyCode && this.context.gameState !== GameState.MENU) {
+		socket.on('signal', (signal) => {
+			if (!signal || !record(signal.data)) return;
+			const { data, from } = signal;
+			if (record(data.mobilePlayerInfo)) {
+				if (
+					SettingsStore.store.mobileHost === true &&
+					data.mobilePlayerInfo.code === this.currentLobby &&
+					this.currentLobby === this.context.lobbyCode &&
+					this.context.gameState !== GameState.MENU &&
+					this.context.gameState !== GameState.UNKNOWN
+				) {
 					this.mobileRunning = true;
 					this.emit('mobileDetected');
 				}
@@ -197,26 +203,25 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 				console.warn('Signal from unknown socket, ignoring');
 				return;
 			}
-			if (!Object.prototype.hasOwnProperty.call(data, 'type')) return;
-
+			if (!isPeerSignal(data)) return;
 			const existing = this.peers.get(from);
+			if (
+				!acceptsSignal(data, {
+					peer: existing,
+					offer: this.peerOffers.get(from),
+					connectionId: this.peerConnectionIds.get(from),
+					localId: socket.id ?? '',
+					remoteId: from,
+				})
+			)
+				return;
 			if (data.type === 'offer') {
-				if (this.peerOffers.get(from) === data.sdp && this.peerConnectionIds.get(from) === data.connectionId) return;
-				// Both endpoints may retry at once. Keep exactly one of the competing offers.
-				if (
-					existing?.initiator &&
-					(existing.connectionState === 'new' || existing.connectionState === 'connecting') &&
-					socket.id! < from
-				) {
-					return;
-				}
-				const connection = this.createPeerConnection(from, false, client, data.connectionId);
+				const peerClient = this.getClient(from);
+				if (!peerClient) return;
+				const connection = this.createPeerConnection(from, false, peerClient, data.connectionId);
 				this.peerOffers.set(from, data.sdp);
 				void connection.signal(data);
 			} else if (existing) {
-				// Older clients omit the ID; updated clients echo it for the entire handshake.
-				if (data.connectionId !== undefined && data.connectionId !== this.peerConnectionIds.get(from)) return;
-				if (data.type === 'answer' && !existing.initiator) return;
 				void existing.signal(data);
 			}
 		});
@@ -237,14 +242,21 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		}
 		this.mobileRunning = false;
 
-		this.socket?.emit('leave');
+		this.connectedSocket?.emit('leave');
 		this.destroyAllPeers();
 		this.socket?.close();
+		this.socket?.removeAllListeners();
 		this.socket = undefined;
+		this.customIce = undefined;
 		this.stream = undefined;
 		this.clients = {};
 		this.currentLobby = '';
 		this.removeAllListeners();
+	}
+
+	private get connectedSocket(): VoiceSocket | undefined {
+		// Socket.IO buffers events while offline. The connect handler sends a fresh lobby snapshot.
+		return this.socket?.connected ? this.socket : undefined;
 	}
 
 	private scheduleMobileBeacon(): void {
@@ -258,7 +270,7 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		if (!SettingsStore.store.mobileHost) return;
 		if (gameState === GameState.MENU || gameState === GameState.UNKNOWN) return;
 
-		this.socket?.emit('signal', {
+		this.connectedSocket?.emit('signal', {
 			to: lobbyCode + '_mobile',
 			data: { mobileHostInfo: { isHostingMobile: true, isGameHost: isHost } },
 		});
@@ -273,7 +285,8 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		playerUid = '',
 		playerIdentifier = ''
 	): void {
-		if (!this.socket) return;
+		const socket = this.connectedSocket;
+		if (!socket) return;
 
 		if (lobbyCode === 'MENU') {
 			this.leaveLobby();
@@ -282,45 +295,47 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		}
 
 		if (this.currentLobby === lobbyCode) return;
+		this.mobileRunning = false;
 
 		this.destroyAllPeers();
 		this.setClients({});
-		this.socket.emit('leave');
-		this.socket.emit('id', playerId, clientId, friendCode, playerUid, playerIdentifier);
-		this.socket.emit('join', lobbyCode, playerId, clientId, isHost);
+		socket.emit('leave');
+		socket.emit('id', playerId, clientId, friendCode, playerUid, playerIdentifier);
+		socket.emit('join', lobbyCode, playerId, clientId, isHost);
 		this.currentLobby = lobbyCode;
 		this.emit('lobbyReset');
 	}
 
 	leaveLobby(): void {
+		this.mobileRunning = false;
 		this.currentLobby = 'MENU';
-		this.socket?.emit('leave');
+		this.connectedSocket?.emit('leave');
 		this.destroyAllPeers();
 		this.setClients({});
 	}
 
 	emitId(playerId: number, clientId: number, friendCode = '', playerUid = '', playerIdentifier = ''): void {
-		this.socket?.emit('id', playerId, clientId, friendCode, playerUid, playerIdentifier);
+		this.connectedSocket?.emit('id', playerId, clientId, friendCode, playerUid, playerIdentifier);
 	}
 
 	emitSetHost(lobbyCode: string, clientId: number): void {
-		this.socket?.emit('setHost', lobbyCode, clientId);
+		this.connectedSocket?.emit('setHost', lobbyCode, clientId);
 	}
 
 	emitVad(talking: boolean): void {
-		this.socket?.emit('VAD', talking);
+		this.connectedSocket?.emit('VAD', talking);
 	}
 
 	publishLobby(lobbyCode: string, lobby: Omit<PublicLobby, 'stateTime'>): void {
-		this.socket?.emit('lobby', lobbyCode, lobby);
+		this.connectedSocket?.emit('lobby', lobbyCode, lobby);
 	}
 
 	sendGameInfo(gameInfo: GameInfo): void {
-		this.socket?.emit('gameinfo', gameInfo);
+		this.connectedSocket?.emit('gameinfo', gameInfo);
 	}
 
-	signalTo(target: string, data: unknown): void {
-		this.socket?.emit('signal', { to: target, data });
+	signalTo(target: string, data: SignalBody): void {
+		this.connectedSocket?.emit('signal', { to: target, data });
 	}
 
 	replaceOutboundTrack(track: MediaStreamTrack): void {
@@ -441,12 +456,11 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		}
 		this.setClients(clients);
 
-		const serverAdvertisesRelay = (this.iceConfig.iceServers ?? []).some((server) => isRelayUrl(server.urls));
-		const chosen: RTCConfiguration = SettingsStore.store.natFix
-			? serverAdvertisesRelay
-				? { ...this.iceConfig, iceTransportPolicy: 'relay' }
-				: DEFAULT_ICE_CONFIG_TURN
-			: this.iceConfig;
+		const selected = chooseIce(this.iceConfig, this.customIce, SettingsStore.store.natFix);
+		const chosen =
+			selected.iceTransportPolicy === 'relay' && !selected.iceServers?.some((s) => isRelayUrl(s.urls))
+				? DEFAULT_ICE_CONFIG_TURN
+				: selected;
 		const config: RTCConfiguration = {
 			...chosen,
 			iceServers: withTcpRelays(chosen.iceServers ?? []),
