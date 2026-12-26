@@ -183,6 +183,17 @@ This project is a fork of the popular Proximity Voice Chat, [CrewLink](https://g
 | [XBOX Series X/S](https://twitter.com/Xbox/status/1451222103701688321) (Unknown) | Coming Soon (12/14/21) |
 
 <!-- INSTALLATION -->
+### Optional voice and desktop settings
+
+- Hosts can select a fixed hearing range, the local vision radius or compatibility mode. At 1× each player hears up to their current light radius during tasks. A multiplier of 0.75 uses three quarters of that radius. Walls, doors and special voice rules remain separate. The radius does not describe the flashlight cone. Clients without the multiplier use compatibility mode.
+- Under Overlay, select Custom position and drag the preview. With a visible game overlay, choose Move in game to drag it directly. Dropping it or waiting 20 seconds restores normal mouse input. Use the preview if the game hides its overlay when the settings window is focused.
+- Under Advanced, use Discover via DNS with a URL such as `https://example.org`. Confirm the suggested endpoint to save it. Run discovery again after a DNS change.
+- Under Advanced, manage STUN and TURN profiles for this device. Enter one URL per line and use a single set of credentials for all TURN URLs in each profile. Saving reconnects voice. A server requiring relay takes precedence. NAT Fix needs TURN and uses the server or default relay if the selected profile has only STUN.
+
+- Hosts can enable external voice chat for groups using a second voice app. Use the same BetterCrewLink build across the lobby. Configure the other app separately for lobby conversations, living players in meetings and ghosts during tasks. BetterCrewLink handles proximity during tasks and ghost conversations during meetings. Ghosts can still hear nearby living players during tasks.
+- Under Keybinds, assign shortcuts to show or minimize BetterCrewLink and to hear only ghosts while dead. Both shortcuts start unassigned.
+- In the packaged Windows app, enable BetterCrewLink links under Advanced to launch the app with `bettercrewlink://open`. A link such as `bettercrewlink://open?server=https%3A%2F%2Fvoice.example.org` can suggest an HTTPS voice server. Check the displayed address before confirming. The app saves the server and shares connection and game data with it.
+
 ## Installation
 
 ### Windows [![Windows](https://i.imgur.com/CX1j48h.png)](https://youtu.be/L--8RpSzmps)
