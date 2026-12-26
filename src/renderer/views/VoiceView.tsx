@@ -184,6 +184,11 @@ const VoiceView: React.FC<VoiceProps> = function ({ t, error: initialError }: Vo
 							</div>
 						</Box>
 					</Box>
+					{voice.ghostChatOnly && (
+						<Box role="status" sx={classes.top}>
+							<small>{t('settings.keyboard.ghost_chat_active')}</small>
+						</Box>
+					)}
 					{voice.activeLobbySettings?.deadOnly && (
 						<Box sx={classes.top}>
 							<small style={{ padding: 0 }}>{t('settings.lobbysettings.ghost_only_warning2')}</small>
