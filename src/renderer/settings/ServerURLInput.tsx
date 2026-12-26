@@ -3,6 +3,8 @@ import Alert from '@mui/material/Alert';
 import { DialogContent, DialogTitle, DialogActions, Dialog, Button, TextField } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material';
 import { isHttpUri, isHttpsUri } from 'valid-url';
+import { ipcRenderer } from '../lib/electron-bridge';
+import { IpcHandlerMessages } from '../../common/ipc-messages';
 
 type URLInputProps = {
 	t: (key: string) => string;
@@ -27,6 +29,23 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 	const [isValidURL, setURLValid] = useState(true);
 	const [currentURL, setCurrentURL] = useState(initialURL);
 	const [open, setOpen] = useState(false);
+	const [searching, setSearching] = useState(false);
+	const [notice, setNotice] = useState('');
+	async function discover() {
+		setSearching(true);
+		try {
+			const target = await ipcRenderer.invoke(IpcHandlerMessages.DISCOVER_SERVER, currentURL);
+			if (typeof target === 'string' && validateServerUrl(target)) {
+				setCurrentURL(target);
+				setURLValid(true);
+				setNotice('srv_found');
+			} else setNotice('srv_missing');
+		} catch {
+			setNotice('srv_missing');
+		} finally {
+			setSearching(false);
+		}
+	}
 
 	useEffect(() => {
 		setCurrentURL(initialURL);
@@ -34,6 +53,7 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 	}, [initialURL]);
 
 	function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+		setNotice('');
 		const url = event.target.value.trim();
 		setCurrentURL(url);
 		if (validateServerUrl(url)) {
@@ -50,7 +70,13 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 				color="secondary"
 				size="small"
 				sx={{ whiteSpace: 'nowrap' }}
-				onClick={() => setOpen(true)}
+				disabled={searching}
+				onClick={() => {
+					setCurrentURL(initialURL);
+					setNotice('');
+					setURLValid(true);
+					setOpen(true);
+				}}
 			>
 				{t('settings.advanced.change_server')}
 			</Button>
@@ -61,6 +87,7 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 						fullWidth
 						error={!isValidURL}
 						spellCheck={false}
+						disabled={searching}
 						label={t('settings.advanced.voice_server')}
 						value={currentURL}
 						onChange={handleChange}
@@ -68,6 +95,10 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 						color="primary"
 						helperText={isValidURL ? '' : t('settings.advanced.voice_server')}
 					/>
+					<Button disabled={!isValidURL || searching} onClick={discover}>
+						{t('settings.advanced.srv_find')}
+					</Button>
+					{notice && <Alert severity="info">{t('settings.advanced.' + notice)}</Alert>}
 					<Alert severity="error">{t('settings.advanced.voice_server_warning')}</Alert>
 					<Button
 						color="primary"
@@ -93,7 +124,7 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 						{t('buttons.cancel')}
 					</Button>
 					<Button
-						disabled={!isValidURL}
+						disabled={!isValidURL || searching}
 						color="primary"
 						onClick={() => {
 							setOpen(false);

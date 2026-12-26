@@ -3,6 +3,8 @@ import { TFunction } from 'i18next';
 import { ISettings } from '../../../common/ISettings';
 import { ipcRenderer } from '../../lib/electron-bridge';
 import ServerURLInput from '../ServerURLInput';
+import LinkProtocolSwitch from '../LinkProtocolSwitch';
+import IceProfiles from '../IceProfiles';
 import { ConfirmApi, SettingRow, SettingsSection, SwitchRow } from '../SettingsControls';
 
 export interface AdvancedSectionProps {
@@ -42,6 +44,8 @@ const AdvancedSection: React.FC<AdvancedSectionProps> = function ({ t, settings,
 						/>
 					}
 				/>
+				<IceProfiles />
+				<LinkProtocolSwitch />
 			</SettingsSection>
 
 			<SettingsSection title={t('settings.beta.title')}>
