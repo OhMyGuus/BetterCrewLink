@@ -1,8 +1,5 @@
-export type SignalData = (
-	| { type: 'offer'; sdp: string }
-	| { type: 'answer'; sdp: string }
-	| { type: 'candidate'; candidate: RTCIceCandidateInit }
-) & { connectionId?: string };
+import type { PeerSignal as SignalData } from '../../common/protocol/peerSignal';
+export type { SignalData };
 
 interface PeerConnectionEvents {
 	connect: [];
@@ -32,7 +29,15 @@ export default class PeerConnection {
 	private localDescriptionEmitted = false;
 	private pendingLocalCandidates: RTCIceCandidateInit[] = [];
 	private signalQueue: Promise<void> = Promise.resolve();
-	private listeners: { [E in keyof PeerConnectionEvents]?: Listener<E>[] } = {};
+	private readonly listeners: { [E in keyof PeerConnectionEvents]: Listener<E>[] } = {
+		connect: [],
+		stream: [],
+		signal: [],
+		data: [],
+		close: [],
+		error: [],
+		iceStateChange: [],
+	};
 
 	constructor({ initiator, stream, config }: PeerConnectionOptions) {
 		this.initiator = initiator;
@@ -92,11 +97,11 @@ export default class PeerConnection {
 
 	on<E extends keyof PeerConnectionEvents>(event: E, listener: Listener<E>): void {
 		if (this.destroyed) return;
-		(this.listeners[event] ??= []).push(listener);
+		this.listeners[event].push(listener);
 	}
 
 	private emit<E extends keyof PeerConnectionEvents>(event: E, ...args: PeerConnectionEvents[E]): void {
-		for (const listener of this.listeners[event] ?? []) {
+		for (const listener of this.listeners[event]) {
 			if (this.destroyed) return;
 			listener(...args);
 		}
@@ -134,6 +139,8 @@ export default class PeerConnection {
 
 	private async processSignal(data: SignalData): Promise<void> {
 		if (this.destroyed) return;
+		// Each connection owns one offer. Reapplying its answer fails in the stable state.
+		if (data.type === 'answer' && this.remoteDescriptionSet) return;
 		if (data.type === 'offer' || data.type === 'answer') {
 			await this.pc.setRemoteDescription({ type: data.type, sdp: data.sdp });
 			if (this.destroyed) return;
@@ -176,7 +183,7 @@ export default class PeerConnection {
 	destroy(): void {
 		if (this.destroyed) return;
 		this.destroyed = true;
-		this.listeners = {};
+		for (const listeners of Object.values(this.listeners)) listeners.length = 0;
 		this.pendingCandidates = [];
 		this.pendingLocalCandidates = [];
 		this.pc.onicecandidate = null;

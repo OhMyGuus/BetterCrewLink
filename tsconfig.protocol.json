@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "types": [],
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/common/protocol/**/*.ts",
+    "src/renderer/lib/PeerConnection.ts",
+    "src/common/voiceRules.ts",
+    "src/common/readLobbySettings.ts"
+  ]
+}
