@@ -1,6 +1,8 @@
 import Store from 'electron-store';
 import { ipcMain, BrowserWindow } from 'electron';
 import { GamePlatform } from '../common/GamePlatform';
+import { IpcHandlerMessages, IpcRendererMessages } from '../common/ipc-messages';
+import { changeServer, readServerBook, type ServerBook, type ServerChange, serverOrigin } from '../common/serverBook';
 import { ILobbySettings, ISettings, playerConfigs, SocketConfig, StoredPlayerConfig } from '../common/ISettings';
 import { pushToTalkOptions } from '../common/pushToTalkOptions';
 import { defaultVoiceRules, voiceRuleOptions } from '../common/voiceRules';
@@ -144,6 +146,7 @@ export const settingsStore = new Store<ISettings>({
 			default: 'https://bettercrewl.ink',
 			format: 'uri',
 		},
+		voiceServers: { type: 'array', default: [] },
 		focusShortcut: { type: 'string', default: 'Disabled' },
 		ghostChatShortcut: { type: 'string', default: 'Disabled' },
 		pushToTalkShortcut: {
@@ -493,15 +496,58 @@ function broadcastSettings(): void {
 	}
 }
 
-export function setVoiceServer(server: string): void {
-	unsavedSettings.delete('serverURL');
-	settingsStore.set('serverURL', server);
+function serverBook() {
+	return readServerBook(settingsStore.get('serverURL'), settingsStore.get('voiceServers'));
+}
+
+function saveServerBook({ serverURL, voiceServers }: ServerBook) {
+	settingsStore.set({ serverURL, voiceServers });
 	broadcastSettings();
 }
 
+export const serverIceBinding = {
+	active: () => serverBook().voiceServers[0].iceProfile,
+	retain(names: Set<string>) {
+		const book = serverBook();
+		const stale = book.voiceServers.filter((entry) => entry.iceProfile && !names.has(entry.iceProfile));
+		if (!stale.length) return;
+		for (const entry of stale) entry.iceProfile = '';
+		settingsStore.set('voiceServers', book.voiceServers);
+		broadcastSettings();
+	},
+};
+
+export function setVoiceServer(server: string): void {
+	const origin = serverOrigin(server);
+	if (!origin) return;
+	saveServerBook(readServerBook(origin, serverBook().voiceServers));
+}
+
 export function initSettingsIpc(): void {
+	const legacyKey = 'serverURLs' as keyof ISettings;
+	const legacy = settingsStore.get(legacyKey);
+	if (Array.isArray(legacy) && !settingsStore.get('voiceServers')?.length) {
+		settingsStore.set('voiceServers', readServerBook(settingsStore.get('serverURL'), legacy).voiceServers);
+		settingsStore.delete(legacyKey);
+	}
+	ipcMain.handle(IpcHandlerMessages.SERVER_CHANGE, (event, current: string, change: ServerChange) => {
+		if (event.sender !== global.settingsWindow?.webContents) return false;
+		const previous = serverBook();
+		if (current !== previous.serverURL) return false;
+		const next = changeServer(previous, change);
+		if (!next) return false;
+		saveServerBook(next);
+		if (
+			previous.serverURL === next.serverURL &&
+			previous.voiceServers[0].iceProfile !== next.voiceServers[0].iceProfile
+		) {
+			global.mainWindow?.webContents.send(IpcRendererMessages.ICE_CHANGED);
+		}
+		return true;
+	});
 	ipcMain.handle('settings:get', () => currentSettings());
 	ipcMain.on('settings:set', (_event, key: string, value: unknown, persist = true) => {
+		if (/^(?:voiceServers|serverURL)(?:\.|$)/.test(key)) return;
 		if (persist) {
 			unsavedSettings.delete(key);
 			if (key.startsWith(PLAYER_CONFIG_PREFIX)) {

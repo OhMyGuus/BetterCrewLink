@@ -80,6 +80,21 @@ it('prevents insecure persistence and stale saves after reset', async () => {
 	expect(await pending).toBe(false);
 	expect(storage.size).toBe(0);
 });
+it('selects only the active server override and returns profile names without credentials', async () => {
+	const retain = vi.fn();
+	let active = 'local';
+	registerNetworkSettings({ active: () => active, retain });
+	const local = { name: 'local', urls: ['stun:lan.example'], username: '', credential: '' };
+	expect(await invoke(Channel.ICE_PROFILES, settings, { ...book, profiles: [profile, local] })).toBe(true);
+	expect(retain).toHaveBeenCalledWith(new Set(['relay', 'local']));
+	expect(await invoke(Channel.ICE_PROFILE_NAMES, main)).toBeNull();
+	expect(await invoke(Channel.ICE_PROFILE_NAMES, settings)).toEqual(['relay', 'local']);
+	expect(await invoke(Channel.ACTIVE_ICE, main)).toEqual([{ urls: 'stun:lan.example' }]);
+	active = '';
+	expect(await invoke(Channel.ACTIVE_ICE, main)).toEqual([
+		{ urls: 'turn:example.org', username: 'user', credential: 'test' },
+	]);
+});
 it.each(['timeout', 'hide', 'close', 'drop'])('releases mouse capture on %s', (reason) => {
 	expect(invoke(Channel.EDIT_OVERLAY, main, true)).toBe(false);
 	expect(invoke(Channel.EDIT_OVERLAY, settings, true)).toBe(true);

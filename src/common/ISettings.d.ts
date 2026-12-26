@@ -1,4 +1,5 @@
 import { GamePlatform } from './GamePlatform';
+import type { VoiceServer } from './serverBook';
 import type { VoiceRules } from './voiceRules';
 
 export interface ISettings {
@@ -8,6 +9,7 @@ export interface ISettings {
 	speaker: string;
 	pushToTalkMode: number;
 	serverURL: string;
+	voiceServers?: VoiceServer[];
 	pushToTalkShortcut: string;
 	deafenShortcut: string;
 	muteShortcut: string;

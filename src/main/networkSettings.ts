@@ -26,7 +26,7 @@ async function protect(book: IceBook): Promise<StoredProfiles> {
 	return (await safeStorage.encryptStringAsync(JSON.stringify(book))).toString('base64');
 }
 
-export function registerNetworkSettings() {
+export function registerNetworkSettings(binding?: { active(): string; retain(names: Set<string>): void }) {
 	const store = new Store<{ book: StoredProfiles }>({ name: 'ice-profiles' });
 	const notify = () => global.mainWindow?.webContents.send(IpcRendererMessages.ICE_CHANGED);
 	let revision = 0;
@@ -44,6 +44,11 @@ export function registerNetworkSettings() {
 			return null;
 		}
 	});
+	ipcMain.handle(IpcHandlerMessages.ICE_PROFILE_NAMES, async (event) => {
+		if (event.sender !== global.settingsWindow?.webContents) return null;
+		const book = await readBook(store.get('book'));
+		return book.profiles.map((profile) => profile.name);
+	});
 	ipcMain.handle(IpcHandlerMessages.ICE_PROFILES, async (event, book?: IceBook) => {
 		if (event.sender !== global.settingsWindow?.webContents) return null;
 		if (book === undefined) return readBook(store.get('book'));
@@ -52,13 +57,15 @@ export function registerNetworkSettings() {
 		const sealed = await protect(book);
 		if (token !== revision) return false;
 		store.set('book', sealed);
+		binding?.retain(new Set(book.profiles.map((profile) => profile.name)));
 		notify();
 		return true;
 	});
 	ipcMain.handle(IpcHandlerMessages.ACTIVE_ICE, async (event) => {
 		if (event.sender !== global.mainWindow?.webContents) return;
 		const book = await readBook(store.get('book'));
-		const selected = book.profiles.find((p) => p.name === book.selected);
+		const name = binding?.active() || book.selected;
+		const selected = book.profiles.find((p) => p.name === name);
 		return selected ? iceServers(selected) : undefined;
 	});
 }

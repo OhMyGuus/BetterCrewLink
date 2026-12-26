@@ -8,7 +8,7 @@ import './hook';
 import overlayWindowModule from 'electron-overlay-window';
 const { overlayWindow } = overlayWindowModule;
 import { initializeIpcHandlers, initializeIpcListeners } from './ipc-handlers';
-import { initSettingsIpc } from './settingsStore';
+import { initSettingsIpc, serverIceBinding } from './settingsStore';
 import { registerOverlayPlacement } from './overlayPlacement';
 import { trackLinuxOverlay } from './linuxOverlay';
 import { getHatRequest, lockRenderer, restrictPermissions } from './rendererSecurity';
@@ -317,7 +317,7 @@ if (!gotTheLock) {
 		initSettingsIpc();
 		registerLinkSettings();
 		registerOverlayPlacement((editing) => showForPlacement?.(editing));
-		registerNetworkSettings();
+		registerNetworkSettings(serverIceBinding);
 		global.mainWindow = createMainWindow();
 		void offerLinkedServer(process.argv);
 

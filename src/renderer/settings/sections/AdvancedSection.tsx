@@ -35,14 +35,7 @@ const AdvancedSection: React.FC<AdvancedSectionProps> = function ({ t, settings,
 					label={t('settings.advanced.voice_server')}
 					description={settings.serverURL}
 					controlWidth="auto"
-					control={
-						<ServerURLInput
-							t={t}
-							initialURL={settings.serverURL}
-							onValidURL={(url) => setSettings('serverURL', url)}
-							sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
-						/>
-					}
+					control={<ServerURLInput initialURL={settings.serverURL} saved={settings.voiceServers} />}
 				/>
 				<IceProfiles />
 				<LinkProtocolSwitch />

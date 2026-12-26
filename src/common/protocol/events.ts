@@ -40,7 +40,15 @@ export type SignalBody =
 	| { mobilePlayerInfo: { code: string; askingForHost: true } }
 	| { overlayState: object };
 
+export const signalingVersion = 1;
+
+export interface VoiceCapabilities {
+	signaling: number;
+	mobileFrame: number;
+}
+
 export interface ClientEvents {
+	voice_capabilities: (reply: (features: VoiceCapabilities) => void) => void;
 	join: (code: string, playerId: number, clientId: number, hostOrUsername?: boolean | string) => void;
 	leave: () => void;
 	id: (playerId: number, clientId: number, friendCode?: string, playerUid?: string, identifier?: string) => void;
