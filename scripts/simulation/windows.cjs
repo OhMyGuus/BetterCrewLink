@@ -1,5 +1,5 @@
 const { app, BrowserWindow } = require('electron');
-const { url, page, room, players, first, count } = JSON.parse(process.env.BCL_SIMULATION);
+const { url, page, room, players, first, count, disguise } = JSON.parse(process.env.BCL_SIMULATION);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('allow-loopback-in-peer-connection');
 app.disableHardwareAcceleration();
@@ -17,7 +17,7 @@ async function openPlayer(index) {
 	});
 	win.webContents.setAudioMuted(true);
 	await win.loadFile(page);
-	const params = { url, room, index, players };
+	const params = { url, room, index, players, disguise };
 	await win.webContents.executeJavaScript('participant.prepare(' + JSON.stringify(params) + ')');
 	return win;
 }

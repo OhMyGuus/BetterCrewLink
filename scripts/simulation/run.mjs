@@ -14,6 +14,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import electron from 'electron';
 import { build } from 'vite';
 import { exercise, simulationTimeoutMs } from './exercise.mjs';
+import { measureLoad } from './load.mjs';
 import { planInstances } from './instances.mjs';
 
 const { values } = parseArgs({
@@ -24,6 +25,7 @@ const { values } = parseArgs({
 		'reconnect-rounds': { type: 'string', default: '1' },
 		'players-per-instance': { type: 'string' },
 		'relay-workers': { type: 'string' },
+		disguise: { type: 'boolean', default: false },
 		relay: { type: 'boolean', default: false },
 	},
 });
@@ -145,7 +147,7 @@ async function simulate(directory) {
 		http.listen(0, loopback);
 		await once(http, 'listening');
 		const url = 'http://' + loopback + ':' + http.address().port;
-		const options = { url, page, lobbies, players, relay: values.relay, joinMs, rounds };
+		const options = { url, page, lobbies, players, relay: values.relay, disguise: values.disguise, joinMs, rounds };
 		const instances = plan.map((group) => openInstance(directory, options, group));
 		try {
 			await exercise(instances, options, relay);
@@ -171,6 +173,10 @@ async function simulate(directory) {
 	}
 }
 
+const sampleBaseline = measureLoad();
+const baselineMs = 2500;
+await delay(baselineMs);
+console.log({ beforeLaunchCpuPct: sampleBaseline().machinePct, baselineMs });
 const directory = await mkdtemp(join(tmpdir(), 'bcl-simulation-'));
 try {
 	await simulate(directory);

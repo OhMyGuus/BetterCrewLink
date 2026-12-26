@@ -19,7 +19,11 @@ Each participant runs in an isolated hidden renderer with synthetic audio and si
 
 N lobbies of P players produce N × P × (P − 1) directed streams. Two full lobbies require 420 concurrent streams on one machine. In relay mode the test allocates one worker per 140 streams, rounded up. Override with `--relay-workers=1` through `--relay-workers=6` for comparisons. This is a local test setting. The deployed server requires explicit listening ports. Run one simulation at a time. It uses UDP listeners starting at 38175 and the allocation range 42000–44400 on loopback.
 
+Each host checks the server's signaling and mobile frame versions before joining. Add `--disguise` to give every player an alternate outfit and enable maximum voice disguise on the host. The other participants must receive the setting through the data channel and route all remote voices through the effect. Tones are measured before the effect for source identification. Mobile browser tests measure the resulting pitch on the shared audio graph.
+
 ## Reading the results
+
+The runner samples machine CPU for 2.5 seconds before starting its server and Electron instances. Compare that baseline with the per-stage load and TURN worker utilization. The machine also runs every encoder, decoder and audio graph. Saturation can delay ICE gathering or cause signaling timeouts even with relay capacity left. Waiting reports include the connection, signaling, ICE and gathering states, candidate counts and data channel state. Record failures alongside successful runs. Changing the number of participants per instance changes how many share a network service.
 
 Use `--reconnect-rounds` to interrupt a different non-host player in each room per round. The default is one round. The maximum is the number of non-host players in a room. Between stages, peers whose signaling sockets remain connected must retain their original WebRTC connections. The 14-round run checks this across the lifetime of a full lobby test.
 

@@ -14,13 +14,13 @@ export function simulationTimeoutMs(rounds) {
 	return startupAllowanceMs + stages * maxWaitMs;
 }
 
-export async function exercise(instances, { lobbies, players, relay, joinMs, rounds }, pool) {
+export async function exercise(instances, { lobbies, players, relay, disguise, joinMs, rounds }, pool) {
 	const total = lobbies * players;
 	const streams = total * (players - 1);
 	const { all, invoke } = connectInstances(instances);
 	const processes = new Set((await Promise.all(instances.map((instance) => instance.ready))).flat()).size;
 	assert.equal(processes, total);
-	console.log({ lobbies, players, relay, joinMs, processes, instances: instances.length });
+	console.log({ lobbies, players, relay, disguise, joinMs, processes, instances: instances.length });
 	const expected = Array(total).fill(0);
 	let previous = [];
 	let previousStreams = new Map();
