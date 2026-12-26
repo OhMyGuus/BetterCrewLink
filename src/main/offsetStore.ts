@@ -1,5 +1,6 @@
 import Store from 'electron-store';
 import Errors from '../common/Errors';
+import { hasLookup, hasOffsets, profileFile, profileRevision } from './offsetValidation';
 
 export interface IOffsetsLookup {
 	patterns: {
@@ -32,7 +33,7 @@ export interface IOffsets {
 	shipStatus: number[];
 	lightRadius: number[];
 	shipStatus_systems: number[];
-	shipStatus_map: number[];
+	shipStatus_map?: number[];
 	shipstatus_allDoors: number[];
 	door_doorId: number;
 	door_isOpen: number;
@@ -58,6 +59,7 @@ export interface IOffsets {
 	pingMessageString: number;
 	innerNetClient: {
 		base: number[];
+		tutorialMapId?: number;
 		networkAddress: number;
 		networkPort: number;
 		onlineScene: number;
@@ -75,6 +77,11 @@ export interface IOffsets {
 		remoteX: number[];
 		remoteY: number[];
 		roleTeam: number[];
+		bufferLength: number;
+		offsets: number[];
+		inVent: number[];
+		clientId: number[];
+		isDummy: number[];
 		nameText?: number[];
 		currentOutfit: number[];
 		outfit: {
@@ -84,11 +91,6 @@ export interface IOffsets {
 			skinId: number[];
 			visorId: number[];
 		};
-		bufferLength: number;
-		offsets: number[];
-		inVent: number[];
-		clientId: number[];
-		isDummy: number[]; // used for muting
 		struct: {
 			type:
 				| 'INT'
@@ -127,18 +129,17 @@ export interface IOffsets {
 	newGameOptions: boolean;
 }
 
-interface IOffsetsStore {
+interface CachedProfile {
 	filename: string;
 	is_64bit: boolean;
 	offsetsVersion: number;
-	offsets: IOffsets;
+	IOffsets: IOffsets;
 }
-//// "https://cdn.jsdelivr.net/gh/OhMyGuus/BetterCrewlink-Offsets@main/"; // "https://raw.githubusercontent.com/OhMyGuus/BetterCrewlink-Offsets/main"
 
 const BASE_URL = 'https://raw.githubusercontent.com/OhMyGuus/BetterCrewlink-Offsets/main';
 const BASE_URL_error = 'https://cdn.jsdelivr.net/gh/OhMyGuus/BetterCrewlink-Offsets@main';
 
-const store = new Store<IOffsetsStore>({ name: 'offsets' });
+const store = new Store<{ profiles: CachedProfile[] }>({ name: 'offsets' });
 const lookupStore = new Store<IOffsetsLookup>({ name: 'lookup' });
 
 const FETCH_TIMEOUT = 10000;
@@ -147,7 +148,31 @@ const RETRY_DELAY = 1500;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchJsonFromMirrors<T>(path: string, failure: string): Promise<T> {
+function cacheEntry(value: unknown): value is CachedProfile {
+	if (!value || typeof value !== 'object') return false;
+	const entry = value as Partial<CachedProfile>;
+	return (
+		typeof entry.is_64bit === 'boolean' &&
+		profileFile(entry.filename) &&
+		profileRevision(entry.offsetsVersion) &&
+		hasOffsets(entry.IOffsets, entry.is_64bit)
+	);
+}
+
+function cachedProfiles(): CachedProfile[] {
+	const data = store.store;
+	if (Array.isArray(data.profiles)) return data.profiles.filter(cacheEntry);
+	if (!cacheEntry(data)) return [];
+	const profiles = [data];
+	store.store = { profiles };
+	return profiles;
+}
+
+async function fetchJsonFromMirrors<T>(
+	path: string,
+	failure: string,
+	valid: (value: unknown) => value is T
+): Promise<T> {
 	let lastError: unknown;
 	for (let round = 0; round < FETCH_ROUNDS; round++) {
 		for (const base of [BASE_URL, BASE_URL_error]) {
@@ -156,7 +181,9 @@ async function fetchJsonFromMirrors<T>(path: string, failure: string): Promise<T
 				if (!response.ok) {
 					throw new Error(`${base}/${path} responded with HTTP ${response.status}`);
 				}
-				return (await response.json()) as T;
+				const data: unknown = await response.json();
+				if (!valid(data)) throw new Error(`Incomplete response for ${path}`);
+				return data;
 			} catch (error) {
 				lastError = error;
 				console.warn('Offset fetch failed:', error instanceof Error ? error.message : String(error));
@@ -172,35 +199,36 @@ async function fetchJsonFromMirrors<T>(path: string, failure: string): Promise<T
 
 export async function fetchOffsetLookup(): Promise<IOffsetsLookup> {
 	try {
-		const lookups = await fetchJsonFromMirrors<IOffsetsLookup>('lookup.json', Errors.LOOKUP_FETCH_ERROR);
-		lookupStore.set(lookups);
+		const lookups = await fetchJsonFromMirrors('lookup.json', Errors.LOOKUP_FETCH_ERROR, hasLookup);
+		lookupStore.store = lookups;
 		return lookups;
 	} catch {
-		// Check if cache file has never been generated
-		if (!lookupStore.get('patterns')) throw Errors.LOOKUP_FETCH_ERROR;
-		return lookupStore.store;
+		const cached = lookupStore.store;
+		if (!hasLookup(cached)) throw Errors.LOOKUP_FETCH_ERROR;
+		return cached;
 	}
 }
 
 export async function fetchOffsets(is_64bit: boolean, filename: string, offsetsVersion: number): Promise<IOffsets> {
-	// offsetsVersion in case we need to update people's cached file
-	// >= version to allow testing with local file updates (eg remote vers 2, local vers 3)
-	// no need to host local http server
-	if (
-		store.get('filename') == filename &&
-		store.get('is_64bit') == is_64bit &&
-		store.get('offsetsVersion') >= offsetsVersion
-	) {
-		console.log('Loading cached offsets');
-		return store.get('IOffsets');
-	}
+	if (!profileFile(filename) || !profileRevision(offsetsVersion)) throw Errors.OFFSETS_FETCH_ERROR;
+	const matches = (entry: CachedProfile) => entry.is_64bit === is_64bit && entry.filename === filename;
+	const cached = cachedProfiles().find(matches);
+	if (cached && cached.offsetsVersion >= offsetsVersion) return structuredClone(cached.IOffsets);
+
 	const offsets = await fetchJsonFromMirrors<IOffsets>(
 		`offsets/${is_64bit ? 'x64' : 'x86'}/${filename}`,
-		Errors.OFFSETS_FETCH_ERROR
+		Errors.OFFSETS_FETCH_ERROR,
+		(value): value is IOffsets => hasOffsets(value, is_64bit)
 	);
-	store.set('filename', filename);
-	store.set('is_64bit', is_64bit);
-	store.set('offsetsVersion', offsetsVersion ? offsetsVersion : 0);
-	store.set('IOffsets', offsets);
-	return offsets;
+	// A second request may have populated the cache while the download was pending.
+	const profiles = cachedProfiles();
+	const existing = profiles.find(matches);
+	if (existing && existing.offsetsVersion >= offsetsVersion) return structuredClone(existing.IOffsets);
+	store.store = {
+		profiles: [
+			...profiles.filter((entry) => !matches(entry)),
+			{ filename, is_64bit, offsetsVersion, IOffsets: offsets },
+		],
+	};
+	return structuredClone(offsets);
 }
