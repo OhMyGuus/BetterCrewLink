@@ -14,7 +14,6 @@ import { ClientPeerConfig, DEFAULT_ICE_CONFIG, DEFAULT_ICE_CONFIG_TURN } from '.
 
 const ICE_DISCONNECT_TIMEOUT_MS = 12000;
 const SIGNALING_RETRY_DELAY_MS = 500;
-const PEER_CONNECT_TIMEOUT_MS = 30000;
 const PEER_RETRY_DELAY_MS = 1000;
 const MAX_PEER_RETRY_DELAY_MS = 15000;
 const MOBILE_BEACON_INTERVAL_MS = 5000;
@@ -64,6 +63,7 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 	private stream?: MediaStream;
 	private started = false;
 	private currentLobby = '';
+	private relayPacketTimeMs?: ClientPeerConfig['relayPacketTimeMs'];
 	private iceConfig: RTCConfiguration = DEFAULT_ICE_CONFIG;
 	private customIce?: RTCIceServer[];
 
@@ -71,7 +71,6 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 	private peerConnectionIds = new Map<string, string>();
 	private peerOffers = new Map<string, string>();
 	private iceDisconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
-	private peerConnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
 	private peerRetryTimers = new Map<string, ReturnType<typeof setTimeout>>();
 	private peerRetryAttempts = new Map<string, number>();
 	private clients: SocketClientMap = {};
@@ -114,6 +113,7 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 		if (this.started) return;
 		this.customIce = customIce;
 		this.started = true;
+		this.relayPacketTimeMs = undefined;
 		this.iceConfig = DEFAULT_ICE_CONFIG;
 		this.stream = stream;
 
@@ -158,6 +158,7 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 				return;
 			}
 
+			this.relayPacketTimeMs = clientPeerConfig.forceRelayOnly ? clientPeerConfig.relayPacketTimeMs : undefined;
 			this.iceConfig = {
 				iceTransportPolicy: clientPeerConfig.forceRelayOnly ? 'relay' : 'all',
 				iceServers: clientPeerConfig.iceServers,
@@ -386,7 +387,6 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 
 	private destroyPeer(peerId: string): void {
 		this.clearPeerTimer(this.iceDisconnectTimers, peerId);
-		this.clearPeerTimer(this.peerConnectTimers, peerId);
 		this.clearPeerTimer(this.peerRetryTimers, peerId);
 		this.peerConnectionIds.delete(peerId);
 		this.peerOffers.delete(peerId);
@@ -467,20 +467,17 @@ export class ConnectionController extends TypedEmitter<ConnectionControllerEvent
 			bundlePolicy: 'max-bundle',
 		};
 		const connection = new PeerConnection({
+			relayPacketTimeMs: this.relayPacketTimeMs,
+			retrying: this.peerRetryAttempts.has(peer),
 			stream: this.stream as MediaStream,
 			initiator,
 			config,
 		});
 		this.peers.set(peer, connection);
 		if (connectionId !== undefined) this.peerConnectionIds.set(peer, connectionId);
-		this.peerConnectTimers.set(
-			peer,
-			setTimeout(() => this.retryPeer(peer, connection, 'connection timed out'), PEER_CONNECT_TIMEOUT_MS)
-		);
 
 		connection.on('connect', () => {
 			if (this.peers.get(peer) !== connection) return;
-			this.clearPeerTimer(this.peerConnectTimers, peer);
 			this.clearPeerTimer(this.iceDisconnectTimers, peer);
 			this.peerRetryAttempts.delete(peer);
 			setTimeout(() => {

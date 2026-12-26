@@ -84,7 +84,11 @@ class TestPeer {
 		close: vi.fn(),
 	};
 	localDescription = { type: 'offer', sdp: 'offer' };
+	remoteDescription = { type: 'answer', sdp: 'answer' };
+	signalingState: RTCSignalingState = 'stable';
 	iceConnectionState: RTCIceConnectionState = 'new';
+	onicecandidate?: (event: { candidate: null }) => void;
+	iceGatheringState: RTCIceGatheringState = 'complete';
 	oniceconnectionstatechange?: () => void;
 	setRemoteDescription = vi.fn(async () => {});
 	addIceCandidate = vi.fn(async () => {});
@@ -109,6 +113,68 @@ function join(index: number) {
 	receive('join', 'remote' + index, { clientId: index + 1 });
 	return TestPeer.peers.at(-1)!;
 }
+
+function useRelay() {
+	receive('clientPeerConfig', {
+		forceRelayOnly: true,
+		iceServers: [{ urls: 'turn:relay.example.org?transport=udp', username: 'test', credential: 'test' }],
+	});
+}
+
+it('replaces an empty final relay allocation without waiting for the setup deadline', async () => {
+	const direct = join(1);
+	useRelay();
+	const empty = join(2);
+	const usable = join(3);
+	usable.localDescription.sdp = 'a=candidate:relay';
+	await vi.advanceTimersByTimeAsync(0);
+	for (const peer of [direct, empty, usable]) peer.onicecandidate!({ candidate: null });
+	expect(empty.close).toHaveBeenCalledOnce();
+	expect(usable.close).not.toHaveBeenCalled();
+	expect(direct.close).not.toHaveBeenCalled();
+	await vi.advanceTimersByTimeAsync(1000);
+	expect(TestPeer.peers).toHaveLength(4);
+});
+
+it('retries a stalled relay once early, then allows a full gathering interval', async () => {
+	useRelay();
+	const peer = join(1);
+	await vi.advanceTimersByTimeAsync(7999);
+	expect(peer.close).not.toHaveBeenCalled();
+	await vi.advanceTimersByTimeAsync(1001);
+	expect(TestPeer.peers).toHaveLength(2);
+	expect(peer.close).toHaveBeenCalledOnce();
+	await vi.advanceTimersByTimeAsync(29999);
+	expect(TestPeer.peers[1].close).not.toHaveBeenCalled();
+	await vi.advanceTimersByTimeAsync(2001);
+	expect(TestPeer.peers).toHaveLength(3);
+});
+
+it('allows direct candidates and progressing relay negotiations the full setup interval', async () => {
+	const direct = join(1);
+	useRelay();
+	const checking = join(2);
+	const connected = join(3);
+	const waitingForAnswer = join(4);
+	waitingForAnswer.signalingState = 'have-local-offer';
+	checking.ice('checking');
+	connected.channel.onopen!();
+	await vi.advanceTimersByTimeAsync(29999);
+	for (const peer of [direct, checking, connected, waitingForAnswer]) expect(peer.close).not.toHaveBeenCalled();
+	await vi.advanceTimersByTimeAsync(1001);
+	expect(connected.close).not.toHaveBeenCalled();
+	expect(TestPeer.peers).toHaveLength(7);
+});
+
+it('cancels the early relay retry when the lobby is left during backoff', async () => {
+	useRelay();
+	const peer = join(1);
+	await vi.advanceTimersByTimeAsync(8000);
+	expect(peer.close).toHaveBeenCalledOnce();
+	connection.leaveLobby();
+	await vi.advanceTimersByTimeAsync(60000);
+	expect(TestPeer.peers).toHaveLength(1);
+});
 
 it('applies local endpoints until the server mandates a relay and resets them on restart', () => {
 	const stream = { getTracks: () => [] } as unknown as MediaStream;

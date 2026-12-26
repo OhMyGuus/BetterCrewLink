@@ -13,14 +13,39 @@ interface PeerConnectionEvents {
 
 type Listener<E extends keyof PeerConnectionEvents> = (...args: PeerConnectionEvents[E]) => void;
 
+const setupTimeoutMs = 30000;
+const relayCheckMs = 8000;
+
 export interface PeerConnectionOptions {
+	retrying?: boolean;
+	relayPacketTimeMs?: 20 | 40;
 	initiator: boolean;
 	stream: MediaStream;
 	config: RTCConfiguration;
 }
 
+/** Request 40 ms Opus packets only for unconstrained, active audio sections. */
+export function preferLongOpusPackets(sdp: string): string {
+	return sdp
+		.split(/(?=^m=)/m)
+		.map((section) => {
+			if (!/^m=audio [1-9]/.test(section) || !/^a=rtpmap:\d+ opus\/48000/im.test(section)) return section;
+			if (/^a=ptime:/m.test(section) || /^a=inactive/m.test(section)) return section;
+			const max = section.match(/^a=maxptime:(\d+)/m);
+			if (max && Number(max[1]) < 40) return section;
+			return section.replace(
+				/^a=rtpmap:\d+ opus\/48000[^\r\n]*(\r?\n)/im,
+				(line, newline) => line + 'a=ptime:40' + newline
+			);
+		})
+		.join('');
+}
+
 export default class PeerConnection {
 	readonly initiator: boolean;
+	private readonly relayOnly: boolean;
+	private readonly longRelayPackets: boolean;
+	private setupTimer: ReturnType<typeof setTimeout>;
 	private pc: RTCPeerConnection;
 	private dataChannel: RTCDataChannel | null = null;
 	private destroyed = false;
@@ -39,14 +64,28 @@ export default class PeerConnection {
 		iceStateChange: [],
 	};
 
-	constructor({ initiator, stream, config }: PeerConnectionOptions) {
+	constructor({ initiator, stream, config, retrying, relayPacketTimeMs }: PeerConnectionOptions) {
 		this.initiator = initiator;
 		this.pc = new RTCPeerConnection(config);
+		this.relayOnly = config.iceTransportPolicy === 'relay';
+		this.longRelayPackets = this.relayOnly && relayPacketTimeMs === 40;
 
 		stream.getTracks().forEach((track) => this.pc.addTrack(track, stream));
 
 		this.pc.onicecandidate = (event) => {
-			if (this.destroyed || !event.candidate) return;
+			if (this.destroyed) return;
+			if (!event.candidate) {
+				if (
+					this.relayOnly &&
+					!retrying &&
+					this.pc.iceGatheringState === 'complete' &&
+					this.pc.iceConnectionState === 'new' &&
+					this.pc.localDescription &&
+					!/^a=candidate:/m.test(this.pc.localDescription.sdp)
+				)
+					this.emit('error', new Error('TURN gathering ended without a candidate'));
+				return;
+			}
 			const candidate = event.candidate.toJSON();
 			if (this.localDescriptionEmitted) this.emit('signal', { type: 'candidate', candidate });
 			else this.pendingLocalCandidates.push(candidate);
@@ -76,12 +115,29 @@ export default class PeerConnection {
 		} else {
 			this.pc.ondatachannel = (event) => this.setupDataChannel(event.channel);
 		}
+		this.setupTimer = this.watchSetup(this.relayOnly && !retrying);
+	}
+
+	private watchSetup(checkRelay: boolean): ReturnType<typeof setTimeout> {
+		const expire = () => this.emit('error', new Error('connection timed out'));
+		if (!checkRelay) return setTimeout(expire, setupTimeoutMs);
+		// After the initial stalled relay attempt, allow the full ICE timeout on retries.
+		return setTimeout(() => {
+			if (this.awaitingRelayPair) {
+				this.emit('error', new Error('no TURN candidate pair'));
+				return;
+			}
+			this.setupTimer = setTimeout(expire, setupTimeoutMs - relayCheckMs);
+		}, relayCheckMs);
 	}
 
 	private setupDataChannel(channel: RTCDataChannel): void {
 		if (this.destroyed) return;
 		this.dataChannel = channel;
-		channel.onopen = () => this.emit('connect');
+		channel.onopen = () => {
+			clearTimeout(this.setupTimer);
+			this.emit('connect');
+		};
 		channel.onmessage = (event) => this.emit('data', event.data);
 		channel.onclose = () => this.emit('close');
 		channel.onerror = () => this.emit('error', new Error('Data channel error'));
@@ -89,6 +145,15 @@ export default class PeerConnection {
 
 	get writable(): boolean {
 		return !this.destroyed && this.dataChannel?.readyState === 'open';
+	}
+
+	get awaitingRelayPair(): boolean {
+		return (
+			this.relayOnly &&
+			this.pc.signalingState === 'stable' &&
+			!!this.pc.remoteDescription &&
+			this.pc.iceConnectionState === 'new'
+		);
 	}
 
 	get connectionState(): RTCPeerConnectionState {
@@ -120,7 +185,7 @@ export default class PeerConnection {
 		if (this.destroyed || !sdp) return;
 		// A candidate can arrive before setLocalDescription resolves. Send the SDP first
 		// so the receiver can associate every candidate with this negotiation.
-		this.emit('signal', { type, sdp });
+		this.emit('signal', { type, sdp: this.longRelayPackets ? preferLongOpusPackets(sdp) : sdp });
 		if (this.destroyed) return;
 		this.localDescriptionEmitted = true;
 		for (const candidate of this.pendingLocalCandidates.splice(0)) {
@@ -183,6 +248,7 @@ export default class PeerConnection {
 	destroy(): void {
 		if (this.destroyed) return;
 		this.destroyed = true;
+		clearTimeout(this.setupTimer);
 		for (const listeners of Object.values(this.listeners)) listeners.length = 0;
 		this.pendingCandidates = [];
 		this.pendingLocalCandidates = [];

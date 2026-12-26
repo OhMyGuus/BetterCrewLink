@@ -22,10 +22,7 @@ export interface PeerAudioNodes {
 	muffleConnected: boolean;
 }
 
-export interface ClientPeerConfig {
-	forceRelayOnly: boolean;
-	iceServers: RTCIceServer[];
-}
+export type { PeerConfig as ClientPeerConfig } from '../../common/protocol/events';
 
 export const DEFAULT_ICE_CONFIG: RTCConfiguration = {
 	iceTransportPolicy: 'all',

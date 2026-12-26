@@ -22,7 +22,8 @@ export interface Listing {
 	stateTime: number;
 }
 
-interface PeerConfig {
+export interface PeerConfig {
+	relayPacketTimeMs?: 20 | 40;
 	forceRelayOnly: boolean;
 	iceServers: { urls: string | string[]; username?: string; credential?: string }[];
 }

@@ -79,6 +79,12 @@ it('rejects invalid ICE, duplicate offers, stale negotiations and peer messages 
 		remoteId: 'b',
 	};
 	expect(acceptsSignal(offer, context)).toBe(false);
+	const pending = { ...context, peer: { initiator: true, connectionState: 'new', awaitingRelayPair: false } };
+	const retry = { ...offer, connectionId: 'retry' };
+	expect(acceptsSignal(retry, pending)).toBe(false);
+	pending.peer.awaitingRelayPair = true;
+	expect(acceptsSignal(retry, pending)).toBe(true);
+	expect(acceptsSignal(offer, pending)).toBe(false);
 	expect(acceptsSignal({ ...offer, connectionId: 'next' }, context)).toBe(true);
 	expect(acceptsSignal({ type: 'candidate', candidate: { candidate: 'ice' }, connectionId: 'old' }, context)).toBe(
 		false

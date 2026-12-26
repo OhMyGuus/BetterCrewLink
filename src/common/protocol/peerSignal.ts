@@ -35,7 +35,7 @@ export function isPeerSignal(data: unknown): data is PeerSignal {
 interface Negotiation {
 	offer?: string;
 	connectionId?: string;
-	peer?: { initiator: boolean; connectionState: string };
+	peer?: { initiator: boolean; connectionState: string; awaitingRelayPair?: boolean };
 	localId: string;
 	remoteId: string;
 }
@@ -45,6 +45,9 @@ export function acceptsSignal(signal: PeerSignal, current: Negotiation): boolean
 	const { offer, connectionId, peer, localId, remoteId } = current;
 	if (signal.type === 'offer') {
 		if (peer && offer === signal.sdp && signal.connectionId === connectionId) return false;
+		// Once the answer is applied, a fresh relay offer replaces a stalled pair without glare.
+		if (peer?.awaitingRelayPair && connectionId && signal.connectionId && signal.connectionId !== connectionId)
+			return true;
 		return !(
 			peer?.initiator &&
 			(peer.connectionState === 'new' || peer.connectionState === 'connecting') &&
