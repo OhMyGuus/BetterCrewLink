@@ -231,6 +231,7 @@ const KeybindsSection: React.FC<KeybindsSectionProps> = function ({ t, settings,
 		{ key: 'muteShortcut', label: t('settings.keyboard.mute') },
 		{ key: 'deafenShortcut', label: t('settings.keyboard.deafen') },
 		{ key: 'ghostChatShortcut', label: t('settings.keyboard.ghost_chat') },
+		{ key: 'livingChatShortcut', label: t('settings.keyboard.living_chat') },
 		{ key: 'focusShortcut', label: t('settings.keyboard.focus') },
 	];
 

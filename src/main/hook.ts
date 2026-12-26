@@ -20,7 +20,11 @@ let pushToTalkHeld = false;
 let impostorRadioHeld = false;
 let focusShortcut: K = 'Disabled';
 let ghostChatShortcut: K = 'Disabled';
-const toggleGrants = new Map<number, { mute: boolean; deafen: boolean; focus: boolean; ghostChat: boolean }>();
+let livingChatShortcut: K = 'Disabled';
+const toggleGrants = new Map<
+	number,
+	{ mute: boolean; deafen: boolean; focus: boolean; ghostChat: boolean; livingChat: boolean }
+>();
 
 function releaseHeldKeys(): void {
 	if (pushToTalkHeld) {
@@ -41,6 +45,8 @@ function resetKeyHooks(): void {
 	impostorRadioShortcut = store.get('impostorRadioShortcut', 'F') as K;
 	focusShortcut = store.get('focusShortcut', 'Disabled') as K;
 	ghostChatShortcut = store.get('ghostChatShortcut', 'Disabled') as K;
+	livingChatShortcut = store.get('livingChatShortcut', 'Disabled') as K;
+	addKeyHandler(livingChatShortcut);
 	addKeyHandler(focusShortcut);
 	addKeyHandler(ghostChatShortcut);
 	addKeyHandler(pushToTalkShortcut);
@@ -101,6 +107,7 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 					deafen: keyCodeMatches(deafenShortcut!, keyId),
 					focus: keyCodeMatches(focusShortcut, keyId),
 					ghostChat: keyCodeMatches(ghostChatShortcut, keyId),
+					livingChat: keyCodeMatches(livingChatShortcut, keyId),
 				});
 			}
 		});
@@ -122,6 +129,7 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 				}
 			}
 			if (grant?.ghostChat) event.sender.send(IpcRendererMessages.TOGGLE_GHOST_CHAT);
+			else if (grant?.livingChat) event.sender.send(IpcRendererMessages.TOGGLE_LIVING_CHAT);
 			if (grant?.deafen) {
 				event.sender.send(IpcRendererMessages.TOGGLE_DEAFEN);
 			}

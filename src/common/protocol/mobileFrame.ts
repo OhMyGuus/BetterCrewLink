@@ -29,7 +29,7 @@ const playerFields = {
 	boolean: ['disconnected', 'isImpostor', 'isDead', 'isLocal', 'bugged', 'inVent', 'isDummy'],
 } as const satisfies Fields;
 const settingsFields = {
-	number: ['maxDistance', 'gracePeriod', 'visionMultiplier'],
+	number: ['maxDistance', 'gracePeriod', 'visionMultiplier', 'voiceDisguise'],
 	string: [
 		'crewGhostHear',
 		'crewGhostTalk',

@@ -1,5 +1,6 @@
 import { AmongUsState, ClientBoolMap, GameState, Player } from '../../common/AmongUsState';
 import { initialPhase, nextPhase } from './voicePhase';
+import { canFilterVoices, filteredOut, nextListeningMode, type ListeningMode } from './listening';
 import { VoicePublisher } from './voicePublisher';
 import { announcedDeaths, resolveVoiceHost } from './voiceState';
 import { GameInfo } from '../../common/GameInfo';
@@ -88,7 +89,7 @@ const OVERLAY_VOICE_KEYS: (keyof VoiceSnapshot)[] = [
 ];
 
 const EMPTY_SNAPSHOT: VoiceSnapshot = {
-	ghostChatOnly: false,
+	listeningMode: 'all',
 	connected: false,
 	error: '',
 	talking: false,
@@ -229,6 +230,8 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.IMPOSTOR_RADIO, this.onImpostorRadioKey));
 		ipcRenderer.on(IpcRendererMessages.TOGGLE_GHOST_CHAT, this.toggleGhostChat);
 		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.TOGGLE_GHOST_CHAT, this.toggleGhostChat));
+		ipcRenderer.on(IpcRendererMessages.TOGGLE_LIVING_CHAT, this.toggleLivingChat);
+		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.TOGGLE_LIVING_CHAT, this.toggleLivingChat));
 
 		this.onGameStore();
 	}
@@ -312,7 +315,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		add(
 			this.audio.on('talking', (talking) => {
 				this.localTalking = talking;
-				this.patch({ talking });
+				this.patch({ talking: talking && !this.prev.vadHidden });
 				if (!this.prev.vadHidden || !talking) {
 					this.connection.emitVad(talking);
 				}
@@ -389,7 +392,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		add(
 			this.connection.on('lobbyReset', () => {
 				this.otherVAD = {};
-				this.patch({ otherTalking: {} });
+				this.patch({ otherTalking: {}, listeningMode: 'all' });
 			})
 		);
 
@@ -804,14 +807,17 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		}
 	}
 
-	private toggleGhostChat = (): void => {
+	private toggleGhostChat = (): void => this.changeListeningMode('ghosts');
+	private toggleLivingChat = (): void => this.changeListeningMode('living');
+	cycleListeningMode = (): void => this.changeListeningMode(nextListeningMode(this.snapshot.listeningMode));
+
+	private changeListeningMode(mode: ListeningMode): void {
 		const { gameState } = gameStore.getSnapshot();
 		const me = gameState?.players?.find((player) => player.isLocal);
-		if (!me?.isDead || (gameState.gameState !== GameState.TASKS && gameState.gameState !== GameState.DISCUSSION))
-			return;
-		this.patch({ ghostChatOnly: !this.snapshot.ghostChatOnly });
+		if (!gameState || !canFilterVoices(gameState.gameState, me)) return;
+		this.patch({ listeningMode: this.snapshot.listeningMode === mode ? 'all' : mode });
 		this.updatePeerAudio(gameState, me);
-	};
+	}
 
 	private updatePeerAudio(state: AmongUsState, myPlayer: Player | undefined): void {
 		this.audio.setPhaseMuted(
@@ -820,8 +826,8 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 				(state.gameState === GameState.LOBBY || (state.gameState === GameState.DISCUSSION && !myPlayer?.isDead))
 			)
 		);
-		if (!myPlayer?.isDead || state.gameState === GameState.LOBBY || state.gameState === GameState.MENU) {
-			if (this.snapshot.ghostChatOnly) this.patch({ ghostChatOnly: false });
+		if (this.snapshot.listeningMode !== 'all' && !canFilterVoices(state.gameState, myPlayer)) {
+			this.patch({ listeningMode: 'all' });
 		}
 		if (!state.players || !myPlayer) {
 			this.audio.silenceAllPeers();
@@ -858,7 +864,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			if (
 				this.audio.deafened ||
 				this.playerConfigs[player.playerConfigId]?.isMuted ||
-				(this.snapshot.ghostChatOnly && !player.isDead)
+				filteredOut(this.snapshot.listeningMode, player)
 			) {
 				gain = 0;
 			}

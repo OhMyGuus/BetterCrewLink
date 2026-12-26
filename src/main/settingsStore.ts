@@ -150,6 +150,7 @@ export const settingsStore = new Store<ISettings>({
 		voiceServers: { type: 'array', default: [] },
 		focusShortcut: { type: 'string', default: 'Disabled' },
 		ghostChatShortcut: { type: 'string', default: 'Disabled' },
+		livingChatShortcut: { type: 'string', default: 'Disabled' },
 		pushToTalkShortcut: {
 			type: 'string',
 			default: 'V',
@@ -337,6 +338,7 @@ export const settingsStore = new Store<ISettings>({
 					default: 0,
 				},
 				visionMultiplier: { type: 'number', default: 0 },
+				voiceDisguise: { type: 'number', minimum: 0, maximum: 100, default: 0 },
 				visionHearing: {
 					type: 'boolean',
 					default: false,
@@ -384,6 +386,7 @@ export const settingsStore = new Store<ISettings>({
 				meetingGhostOnly: false,
 				ghostsCanTalkIngame: false,
 				gracePeriod: 0,
+				voiceDisguise: 0,
 				visionHearing: false,
 				visionMultiplier: 0,
 				publicLobby_on: false,

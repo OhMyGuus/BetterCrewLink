@@ -74,6 +74,7 @@ it('matches numpad keys, releases held PTT on reset and toggles only once per ke
 	down(0x6d);
 	settings.set('focusShortcut', 'X');
 	settings.set('ghostChatShortcut', 'G');
+	settings.set('livingChatShortcut', 'L');
 	await reset();
 	up(0x6d);
 	expect(send).toHaveBeenLastCalledWith(IpcRendererMessages.PUSH_TO_TALK, false);
@@ -83,6 +84,12 @@ it('matches numpad keys, releases held PTT on reset and toggles only once per ke
 	up(71);
 	up(71);
 	expect(send.mock.calls).toEqual([[IpcRendererMessages.TOGGLE_GHOST_CHAT]]);
+	send.mockClear();
+	down(76);
+	down(76);
+	up(76);
+	up(76);
+	expect(send.mock.calls).toEqual([[IpcRendererMessages.TOGGLE_LIVING_CHAT]]);
 	down(88);
 	up(88);
 	expect(win.restore).toHaveBeenCalledOnce();

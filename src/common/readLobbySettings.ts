@@ -13,5 +13,7 @@ export function readLobbySettings<T extends VoiceSettings>(input: unknown, defau
 	}
 	if (settings.maxDistance !== undefined && settings.maxDistance <= 0) delete settings.maxDistance;
 	if (settings.visionMultiplier !== undefined && settings.visionMultiplier < 0) delete settings.visionMultiplier;
+	if (settings.voiceDisguise !== undefined && (settings.voiceDisguise < 0 || settings.voiceDisguise > 100))
+		delete settings.voiceDisguise;
 	return Object.assign({}, defaults, settings);
 }

@@ -123,6 +123,18 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 						onChange={(globalGhostVoice) => update({ globalGhostVoice })}
 					/>
 				)}
+				<SliderRow
+					label={t('settings.lobbysettings.voice_disguise')}
+					description={t('settings.lobbysettings.voice_disguise_hint')}
+					value={values.voiceDisguise ?? 0}
+					disabled={disabled}
+					disabledReason={disabledReason}
+					min={0}
+					max={100}
+					step={5}
+					format={(value) => value + '%'}
+					onChange={(voiceDisguise) => update({ voiceDisguise })}
+				/>
 				{toggles.map(({ key, label }) => (
 					<SwitchRow
 						key={key}

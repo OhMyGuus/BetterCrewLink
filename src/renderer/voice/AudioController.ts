@@ -7,6 +7,7 @@ import { TypedEmitter } from '../lib/TypedEmitter';
 import VAD from '../lib/vad';
 import SettingsStore from '../settings/SettingsStore';
 import { calculateVoiceAudio } from './spatialAudio';
+import { disguiseStrength, VoiceEffects } from './voiceEffects';
 import { connectMixLimiter } from './mixLimiter';
 import { ExtendedAudioElement, LegacyAudioConstraints, PeerAudioNodes, VadNode } from './types';
 
@@ -52,6 +53,7 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 	private inputDestination?: MediaStreamAudioDestinationNode;
 	private audioListener?: VadNode;
 	private ghostReverb?: ConvolverNode;
+	private readonly effects = new VoiceEffects();
 	private peers = new Map<string, PeerAudioNodes>();
 	private ipcHandlers: [string, (...args: unknown[]) => void][] = [];
 
@@ -492,6 +494,7 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		const peer = this.peers.get(peerId);
 		if (!peer) return;
 		this.peers.delete(peerId);
+		this.effects.remove(peer);
 
 		this.teardownAudioElement(peer.dummyAudioElement);
 		peer.source.disconnect();
@@ -568,7 +571,13 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 
 		const wantReverb = result.reverb === null ? peer.reverbConnected : result.reverb;
 		const wantMuffle = result.muffle === null ? peer.muffleConnected : result.muffle !== false;
-		rebuildEffectChain(peer, destination, wantReverb ? this.ghostReverb : undefined, wantMuffle);
+		this.effects.route(
+			peer,
+			destination,
+			wantReverb ? this.ghostReverb : undefined,
+			wantMuffle,
+			result.gain > 0 ? disguiseStrength(state.gameState, other, activeLobbySettings.voiceDisguise) : 0
+		);
 
 		if (result.panPosition) {
 			const [x, y] = result.panPosition;
@@ -582,40 +591,6 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		}
 
 		return result.gain;
-	}
-}
-
-function rebuildEffectChain(
-	peer: PeerAudioNodes,
-	destination: AudioNode,
-	reverb: ConvolverNode | undefined,
-	wantMuffle: boolean
-): void {
-	const useReverb = !!reverb;
-	if (peer.reverbConnected === useReverb && peer.muffleConnected === wantMuffle) return;
-
-	peer.gain.disconnect();
-	peer.muffle.disconnect();
-
-	const chain: AudioNode[] = [peer.gain];
-	if (wantMuffle) chain.push(peer.muffle);
-	chain.push(reverb ?? destination);
-
-	try {
-		for (let index = 0; index < chain.length - 1; index++) {
-			chain[index].connect(chain[index + 1]);
-		}
-		peer.reverbConnected = useReverb;
-		peer.muffleConnected = wantMuffle;
-	} catch (error) {
-		console.warn('Failed to rebuild audio effect chain', error);
-		peer.reverbConnected = false;
-		peer.muffleConnected = false;
-		try {
-			peer.gain.connect(destination);
-		} catch {
-			/* destination already gone */
-		}
 	}
 }
 

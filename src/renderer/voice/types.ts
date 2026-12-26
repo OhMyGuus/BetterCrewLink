@@ -2,6 +2,7 @@ import { AudioConnected, ClientBoolMap, SocketClientMap, numberStringMap } from 
 import { ILobbySettings } from '../../common/ISettings';
 import { defaultVoiceRules } from '../../common/voiceRules';
 import { VADOptions } from '../lib/vad';
+import type { ListeningMode } from './listening';
 
 export interface ExtendedAudioElement extends HTMLAudioElement {
 	setSinkId: (sinkId: string) => Promise<void>;
@@ -64,6 +65,7 @@ export const defaultLobbySettings: ILobbySettings = {
 	meetingGhostOnly: false,
 	ghostsCanTalkIngame: false,
 	gracePeriod: 0,
+	voiceDisguise: 0,
 	visionHearing: false,
 	visionMultiplier: 0,
 	publicLobby_on: false,
@@ -88,7 +90,7 @@ export function clampGracePeriod(value: unknown): number {
 }
 
 export interface VoiceSnapshot {
-	ghostChatOnly: boolean;
+	listeningMode: ListeningMode;
 	connected: boolean;
 	error: string;
 	talking: boolean;
