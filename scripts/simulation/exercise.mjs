@@ -14,13 +14,17 @@ export function simulationTimeoutMs(rounds) {
 	return startupAllowanceMs + stages * maxWaitMs;
 }
 
-export async function exercise(instances, { lobbies, players, relay, disguise, joinMs, rounds }, pool) {
+export async function exercise(
+	instances,
+	{ lobbies, players, relay, disguise, relayPacketTimeMs, joinMs, rounds },
+	pool
+) {
 	const total = lobbies * players;
 	const streams = total * (players - 1);
 	const { all, invoke } = connectInstances(instances);
 	const processes = new Set((await Promise.all(instances.map((instance) => instance.ready))).flat()).size;
 	assert.equal(processes, total);
-	console.log({ lobbies, players, relay, disguise, joinMs, processes, instances: instances.length });
+	console.log({ lobbies, players, relay, disguise, relayPacketTimeMs, joinMs, processes, instances: instances.length });
 	const expected = Array(total).fill(0);
 	let previous = [];
 	let previousStreams = new Map();
@@ -39,21 +43,28 @@ export async function exercise(instances, { lobbies, players, relay, disguise, j
 		let nextProgress = start + progressIntervalMs;
 		if (reset.length) await Promise.all(reset.map((i) => invoke(i, 'interrupt')));
 		let reports;
-		let baseline, measuredAt, lastTraffic, connectedMs, tonesMs, duringRecovery;
+		let baseline, measuredAt, lastTraffic, rosterMs, connectedMs, routedMs, tonesMs, duringRecovery;
 		do {
 			await delay(300);
 			reports = await all('report');
 			if (reports.some((report, i) => report.disconnects.length > expected[i]))
 				console.error(summarize(reports, players));
-			const { ids, connected } = checkRoster(reports, players, expected, reset, previous);
-			if (connected) connectedMs ??= Date.now() - began;
-			const complete = connected && reports.every((r) => r.active === players - 1);
-			if (complete) tonesMs ??= Date.now() - began;
+			const { ids, roster, connected } = checkRoster(reports, players, expected, reset, previous);
+			const elapsedMs = Date.now() - began;
+			if (roster) rosterMs ??= elapsedMs;
+			if (connected) connectedMs ??= elapsedMs;
+			const routed = connected && reports.every((r) => r.routed);
+			if (routed) routedMs ??= elapsedMs;
+			const audible = connected && reports.every((r) => r.active === players - 1);
+			if (audible) tonesMs ??= elapsedMs;
+			const complete = routed && audible;
 			if (!complete && Date.now() >= nextProgress) {
 				console.log(
 					JSON.stringify({
 						waitingFor: name,
-						elapsedMs: Date.now() - began,
+						elapsedMs,
+						rosterMs,
+						routedMs,
 						connectedMs,
 						rooms: summarize(reports, players),
 					})
@@ -83,7 +94,9 @@ export async function exercise(instances, { lobbies, players, relay, disguise, j
 					JSON.stringify({
 						stage: name,
 						streams,
+						rosterMs,
 						connectedMs,
+						routedMs,
 						tonesMs,
 						ms: measuredAt - began,
 						duringRecovery,
@@ -99,7 +112,7 @@ export async function exercise(instances, { lobbies, players, relay, disguise, j
 			}
 		} while (Date.now() - start < maxWaitMs);
 		if (lastTraffic) console.error(lastTraffic);
-		console.error({ connectedMs, tonesMs, load: readLoad() });
+		console.error({ rosterMs, connectedMs, routedMs, tonesMs, load: readLoad() });
 		console.error(summarize(reports, players));
 		throw new Error('Timed out during ' + name);
 	}

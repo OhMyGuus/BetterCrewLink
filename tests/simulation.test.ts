@@ -1,6 +1,25 @@
 import { expect, it } from 'vitest';
+import { checkRoster } from '../scripts/simulation/roster.mjs';
 import { planInstances, connectInstances } from '../scripts/simulation/instances.mjs';
 import { checkTraffic, checkContinuity, checkSources } from '../scripts/simulation/traffic.mjs';
+
+it('distinguishes lobby recovery from data channel and audio readiness', () => {
+	const reports = ['a', 'b'].map((id, i) => ({
+		id,
+		errors: [],
+		disconnects: [],
+		peers: [i === 0 ? 'b' : 'a'],
+		ready: false,
+		routed: false,
+		active: 0,
+	}));
+	const sample = () => checkRoster(reports, 2, [0, 0], [], []);
+	expect(sample()).toMatchObject({ roster: true, connected: false });
+	for (const report of reports) report.ready = true;
+	expect(sample()).toMatchObject({ roster: true, connected: true });
+	reports[1].peers = [];
+	expect(sample()).toMatchObject({ roster: false, connected: false });
+});
 
 it('matches received RTP to the opposite sender even when lobby player IDs repeat', () => {
 	const receivers = [

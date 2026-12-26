@@ -25,12 +25,18 @@ const { values } = parseArgs({
 		'reconnect-rounds': { type: 'string', default: '1' },
 		'players-per-instance': { type: 'string' },
 		'relay-workers': { type: 'string' },
+		'relay-ptime': { type: 'string' },
 		disguise: { type: 'boolean', default: false },
 		relay: { type: 'boolean', default: false },
 	},
 });
 const lobbies = Number(values.lobbies),
 	players = Number(values.players);
+const relayPacketTimeMs = values['relay-ptime'] === undefined ? undefined : Number(values['relay-ptime']);
+assert(
+	relayPacketTimeMs === undefined || (values.relay && [20, 40].includes(relayPacketTimeMs)),
+	'Expected --relay with a packet time of 20 or 40 ms'
+);
 const joinMs = Number(values['join-ms']);
 const rounds = Number(values['reconnect-rounds']);
 assert(Number.isInteger(rounds) && rounds >= 1 && rounds < players, 'Expected one round per non-host player at most');
@@ -140,14 +146,28 @@ async function simulate(directory) {
 	);
 	const http = createServer();
 	const relay = values.relay ? await localRelay() : undefined;
-	const service = createSignalingServer(http, { forceRelayOnly: values.relay, iceServers: [] }, relay);
+	const service = createSignalingServer(
+		http,
+		{ forceRelayOnly: values.relay, relayPacketTimeMs, iceServers: [] },
+		relay
+	);
 	const lag = monitorEventLoopDelay({ resolution: 20 });
 	lag.enable();
 	try {
 		http.listen(0, loopback);
 		await once(http, 'listening');
 		const url = 'http://' + loopback + ':' + http.address().port;
-		const options = { url, page, lobbies, players, relay: values.relay, disguise: values.disguise, joinMs, rounds };
+		const options = {
+			url,
+			page,
+			lobbies,
+			players,
+			relay: values.relay,
+			disguise: values.disguise,
+			relayPacketTimeMs,
+			joinMs,
+			rounds,
+		};
 		const instances = plan.map((group) => openInstance(directory, options, group));
 		try {
 			await exercise(instances, options, relay);

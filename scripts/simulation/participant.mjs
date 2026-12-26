@@ -134,7 +134,6 @@ export function report() {
 	const peers = Object.keys(connection.socketClients);
 	const expectedEffects = options.disguise ? options.players - 1 : 0;
 	const ready =
-		audio.effects.disguised.size === expectedEffects &&
 		connection.peers.size === options.players - 1 &&
 		!connection.peerRetryTimers.size &&
 		peers.every((id) => {
@@ -164,6 +163,7 @@ export function report() {
 		id: connection.socket.id,
 		peers,
 		ready,
+		routed: audio.effects.disguised.size === expectedEffects,
 		active,
 		errors,
 		disconnects,

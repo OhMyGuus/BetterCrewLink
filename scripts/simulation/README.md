@@ -11,6 +11,10 @@ npm run simulate:lobbies -- --lobbies=2 --players=15 --relay --relay-workers=4 -
 npm run simulate:lobbies -- --lobbies=4 --players=15 --relay --relay-workers=4 --players-per-instance=3 --reconnect-rounds=14
 ```
 
+## Comparing relay packet rates
+
+For a relay-only comparison, add `--relay-ptime=40` to the four-lobby command. Repeat with `--disguise` and compare against runs with the packet time omitted. This passes the production server option `relayPacketTimeMs` to both ends of each peer connection. The default uses browser negotiation, typically 20 ms. Requesting 40 ms halves the expected packet rate at the cost of up to 20 ms more packetization delay and more speech per lost packet. Verify the received packet rate as well as loss. Leave `--join-ms`, grouping, worker count and the number of rounds unchanged between runs.
+
 ## Load and isolation
 
 Three lobbies with five players each are the default. Choose 2–4 lobbies with 2–15 players each. Each wave starts one player per lobby. The default interval is 1200 ms. Use `--join-ms=0` for a burst or up to 3000 ms for gradual joins.
@@ -29,7 +33,7 @@ Use `--reconnect-rounds` to interrupt a different non-host player in each room p
 
 The test checks the initial join, an interruption of the first host, then one simultaneous interruption per room. Every receiver must have the expected roster, connected data channels and correct tones before proximity attenuation. The test checks the selected ICE route and verifies that the same streams receive additional RTP packets at least two seconds later. Each stage has a 60-second timeout starting after the final join or at interruption. Unexpected socket disconnects, cross-room peers and foreign tones fail the run.
 
-- `connectedMs` measures time to the first complete roster with all data channels open. `tonesMs` includes the wait for every expected audio tone in the same poll. Both include join intervals. Reports are polled every 300 ms plus processing time.
+- `rosterMs` measures time to a complete Socket.IO roster. `connectedMs` requires all WebRTC data channels open. `routedMs` and `tonesMs` additionally require the expected effect routing and all source tones, respectively. All four include join intervals. Both audio checks must pass in the same poll to start observation. Reports are polled every 300 ms plus processing time.
 - `ms` measures time to the start of the successful observation window. Every inbound audio SSRC must match the opposite peer's outbound SSRC. `observedMs` covers the subsequent packet measurement.
 - `received` and `lost` sum increases in WebRTC counters across that window. `advancing` counts streams receiving fresh packets. `duringRecovery` covers the interval between windows for connections present at both boundaries. It excludes the interrupted streams and cannot measure the audio gap on them.
 - `load.machinePct` measures total host CPU usage over the stage including observation. `load.serverCores` is the CPU time in core equivalents for the Node process including signaling, the test driver and TURN workers. `load.workerPct` reports each worker's event-loop utilization, not CPU usage.

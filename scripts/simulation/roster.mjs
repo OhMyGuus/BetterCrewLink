@@ -31,14 +31,13 @@ export function checkRoster(reports, players, expected, reset, previous) {
 			if (other >= 0) assert.equal(Math.floor(other / players), Math.floor(index / players), 'Cross-lobby peer');
 		}
 	}
-	const connected = reports.every(
+	const roster = reports.every(
 		(r, i) =>
 			r.id &&
 			r.disconnects.length === expected[i] &&
 			(!reset.includes(i) || r.id !== previous[i]) &&
-			r.ready &&
 			r.peers.length === players - 1 &&
 			r.peers.every((id) => ids.includes(id))
 	);
-	return { ids, connected };
+	return { ids, roster, connected: roster && reports.every((r) => r.ready) };
 }
