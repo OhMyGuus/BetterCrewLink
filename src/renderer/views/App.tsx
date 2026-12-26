@@ -2,6 +2,7 @@ import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import VoiceView from './VoiceView';
 import Menu from './Menu';
 import { ipcRenderer, shell } from '../lib/electron-bridge';
+import { links } from '../../common/externalLinks';
 import SettingsStore, { setSetting, initSettings } from '../settings/SettingsStore';
 import { GameStateContext, SettingsContext, PlayerColorContext } from '../state/contexts';
 import { gameStore, startGameStore } from '../state/gameStore';
@@ -31,6 +32,7 @@ import 'typeface-varela/index.css';
 import '../language/i18n';
 import { withTranslation, WithTranslation } from 'react-i18next';
 import { ISettings } from '../../common/ISettings';
+import ReleaseNotes from '../components/ReleaseNotes';
 
 let appVersion = '';
 if (typeof window !== 'undefined' && window.location) {
@@ -132,8 +134,8 @@ export default function App({ t }: WithTranslation): React.JSX.Element {
 
 	useEffect(() => {
 		if (!settingsLoaded) return;
-		ipcRenderer.send('enableOverlay', settings.enableOverlay);
-	}, [settingsLoaded, settings.enableOverlay]);
+		ipcRenderer.send('enableOverlay', settings.enableOverlay && gameOpen);
+	}, [settingsLoaded, settings.enableOverlay, gameOpen]);
 
 	useEffect(() => {
 		const onAutoUpdaterStateChange = (_: unknown, state: AutoUpdaterState) => {
@@ -154,6 +156,7 @@ export default function App({ t }: WithTranslation): React.JSX.Element {
 					<StyledEngineProvider injectFirst>
 						<ThemeProvider theme={theme}>
 							<TitleBar />
+							{!gameOpen && (!diaOpen || updaterState.state === 'unavailable') && <ReleaseNotes automatic />}
 							<Dialog fullWidth open={updaterState.state !== 'unavailable' && diaOpen}>
 								{updaterState.state === 'available' && updaterState.info && (
 									<DialogTitle>Update v{updaterState.info.version}</DialogTitle>
@@ -184,7 +187,7 @@ export default function App({ t }: WithTranslation): React.JSX.Element {
 										<Button
 											color="grey"
 											onClick={() => {
-												shell.openExternal('https://github.com/OhMyGuus/BetterCrewLink/releases/latest');
+												shell.openExternal(links.releases);
 											}}
 										>
 											Download Manually
