@@ -50,7 +50,49 @@
 			"host_you": "Bạn",
 			"host_unknown": "Không rõ",
 			"no_lobby": "Chưa vào sảnh. Hãy tham gia hoặc tạo phòng để xem cài đặt.",
-			"mine_notice": "Khi bạn là chủ phòng, cài đặt áp dụng cho mọi người."
+			"mine_notice": "Khi bạn là chủ phòng, cài đặt áp dụng cho mọi người.",
+			"range_mode": "Phạm vi nghe",
+			"voice_rules": {
+				"title": "Quy tắc giọng nói trong lúc thực hiện nhiệm vụ",
+				"crewGhostHear": "Linh hồn có thể nghe ai?",
+				"crewGhostTalk": "Ai có thể nghe linh hồn người đồng đội?",
+				"impostorGhostHear": "Linh hồn impostor có thể nghe ai?",
+				"impostorGhostTalk": "Ai có thể nghe linh hồn impostor?",
+				"ghostHearStatus": "Linh hồn có thể nghe theo trạng thái sống/chết?",
+				"ghostTalkStatus": "Ai có thể nghe linh hồn theo trạng thái sống/chết?",
+				"ghostTalkStatus_help": "Mặc định chỉ linh hồn và, nếu bật, impostor mới nghe được linh hồn. Chọn Mọi người hoặc Chỉ còn sống có thể cho phép người đồng đội còn sống nghe thấy linh hồn nữa. Hạn chế vai trò vẫn áp dụng.",
+				"impostorChannel": "Khoảng cách giữa các impostor còn sống",
+				"impostorChannel_help": "Bạn có thể giới hạn chat nhóm cho những người chơi gần trong khi bị phá hoại liên lạc. Radio riêng hoạt động độc lập.",
+				"ventFilter": "Ai nghe được giọng nói làm mờ quanh ống thông?",
+				"cameraFilter": "Làm mờ giọng qua camera",
+				"cameraFilter_help": "Bật nghe qua camera trước.",
+				"all": "Mọi người",
+				"crew": "Chỉ người đồng đội",
+				"impostors": "Chỉ impostor",
+				"none": "Không ai",
+				"living": "Chỉ còn sống",
+				"dead": "Chỉ linh hồn",
+				"default": "Mặc định",
+				"nearby": "Gần",
+				"global": "Mọi nơi",
+				"globalExceptComms": "Cục bộ nếu liên lạc thất bại",
+				"inside": "Chỉ trong ống thông",
+				"outside": "Chỉ ngoài ống thông",
+				"off": "Không ai"
+			},
+			"range_live": "Bán kính ánh sáng của bạn là {{radius}} đơn vị. Phạm vi nghe của bạn là {{distance}} đơn vị.",
+			"range_unavailable": "Bán kính ánh sáng không khả dụng. Phạm vi nghe là một đơn vị.",
+			"range_fixed": "Cố định",
+			"range_vision": "Bán kính thị giác cục bộ",
+			"range_legacy": "Thị giác (tương thích)",
+			"range_help": "1× theo bán kính ánh sáng hiện tại của bạn trong khi chơi. Hướng đèn pin bị bỏ qua. Giá trị thiếu sử dụng một đơn vị.",
+			"distance_scale": "{{ratio}}× phạm vi BCL mặc định",
+			"muffle_closed_doors": "Làm mờ giọng nói qua cửa đóng thay vì tắt mic",
+			"global_ghost_voice": "Quỷ có thể nghe thấy nhau trên toàn bản đồ",
+			"external_voice": "Sử dụng BCL cùng ứng dụng trò chuyện thoại khác",
+			"external_voice_description": "BCL im lặng trong sảnh chờ. Chỉ quỷ mới nghe thấy nhau trong cuộc họp. Trong khi làm nhiệm vụ, quỷ nghe được người chơi sống nhưng hãy dùng ứng dụng khác để nói chuyện với nhau. Quản lý ứng dụng khác riêng biệt.",
+			"voice_disguise": "Độ mạnh giả mạo giọng nói",
+			"voice_disguise_hint": "Thay đổi giọng nói trong khi làm nhiệm vụ nếu người chơi đang đeo mặt nạ. Đặt về 0% để tắt tính năng này."
 		},
 		"players": {
 			"title": "Người chơi",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "Kiểm tra micrô",
 			"test_microphone_stop": "Dừng kiểm tra micrô",
-			"mode": "Chế độ thoại"
+			"mode": "Chế độ thoại",
+			"mute_cue_sounds": "Tắt mic và tắt âm thanh đến",
+			"listen_all": "Nghe tất cả các giọng nói được phép",
+			"listen_living": "Chỉ nghe người chơi còn sống",
+			"listen_ghosts": "Chỉ nghe những linh hồn (người đã chết)"
 		},
 		"keyboard": {
 			"title": "Keyboard Shortcuts",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Nhấp phím tắt, rồi nhấn phím hoặc nút chuột. Escape sẽ tắt nó.",
 			"press_key": "Nhấn một phím…",
-			"disabled": "Đã tắt"
+			"disabled": "Đã tắt",
+			"focus": "Hiển thị hoặc thu nhỏ BetterCrewLink",
+			"ghost_chat": "Với tư cách là một con quỷ, bật/tắt khả năng nghe người chơi sống",
+			"living_chat": "Bật/tắt chỉ nghe tiếng nói của người sống khi đã chết"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Right with Background",
 				"left": "Left",
 				"left1": "Left with Background"
-			}
+			},
+			"custom": "Vị trí tùy chỉnh",
+			"place_hint": "Kéo BCL để chọn vị trí. Vị trí trong trò sẽ kết thúc sau 20 giây.",
+			"place_live": "Di chuyển trong trò chơi",
+			"place_reset": "Đặt lại vị trí",
+			"place_offline": "Giao diện phủ đã bị ẩn. Hãy sử dụng chế độ xem trước.",
+			"layout": "Bố cục cuộc họp",
+			"auto": "Tự động",
+			"classic": "Cổ điển (2 cột)",
+			"standard": "Chuẩn (3 cột)"
 		},
 		"advanced": {
 			"title": "Advanced",
@@ -124,7 +182,29 @@
 			"voice_server": "Voice Server",
 			"invalid_url": "Invalid URL",
 			"voice_server_warning": "This option is for advanced users only. Other servers can steal your info or crash BetterCrewLink.",
-			"reset_default": "Reset to Default"
+			"reset_default": "Reset to Default",
+			"srv_find": "Phát hiện qua DNS",
+			"srv_found": "Đã tìm thấy máy chủ. Vui lòng kiểm tra địa chỉ trước khi lưu.",
+			"srv_missing": "Không tìm thấy mục tiêu SRV. Nhập tên miền không có cổng hoặc nhập trực tiếp địa chỉ.",
+			"ice_title": "Hồ sơ STUN và TURN",
+			"ice_hint": "Chọn máy chủ kết nối cho thiết bị này.",
+			"ice_manage": "Quản lý",
+			"ice_help": "Đang lưu lại kết nối thoại. Yêu cầu chuyển tiếp máy chủ sẽ được ưu tiên. Sửa lỗi NAT yêu cầu TURN.",
+			"ice_active": "Hồ sơ đang hoạt động",
+			"ice_server": "Máy chủ thoại mặc định",
+			"ice_new": "Hồ sơ mới",
+			"ice_remove": "Xóa",
+			"ice_name": "Tên hồ sơ",
+			"ice_urls": "Một URL máy chủ trên mỗi dòng",
+			"ice_user": "Tên người dùng TURN",
+			"ice_password": "Mật khẩu TURN",
+			"ice_invalid": "Kiểm tra tất cả hồ sơ. Sử dụng tên duy nhất và URL STUN hoặc TURN hợp lệ. Chỉ cung cấp tên người dùng và mật khẩu cho TURN.",
+			"ice_read": "Không thể đọc hồ sơ. Đặt lại sẽ xóa tất cả hồ sơ kết nối.",
+			"ice_write": "Không thể lưu an toàn. Vui lòng kiểm tra kho khóa hệ thống của bạn.",
+			"ice_reset": "Xóa tất cả hồ sơ",
+			"protocol": "Mở liên kết bettercrewlink:// bằng ứng dụng này",
+			"protocol_hint": "Windows sẽ sử dụng BCL để mở các liên kết này. Bạn phải xác nhận bất kỳ máy chủ HTTPS thoại nào được đề xuất trước khi chuyển đổi.",
+			"protocol_error": "Windows không thể thay đổi liên kết kết nối."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Restore to Default",
 			"restore_warning": "This will reset ALL settings to their default values.",
 			"warning": "Not available as host in game!"
+		},
+		"translators": "Được dịch bởi {{names}}",
+		"release_notes": {
+			"title": "Có gì mới?",
+			"audio": "Thanh trượt âm lượng cung cấp điều khiển tinh tế hơn cho những giọng nói nhỏ. Các mức độ bạn đã lưu vẫn giữ nguyên.",
+			"lobby": "Chủ nhà có thể làm mờ giọng nói qua cửa đóng, cho phép linh hồn trò chuyện xuyên bản đồ hoặc kết hợp BCL với một ứng dụng thoại thứ hai.",
+			"shortcuts": "Các phím tắt mới đưa BCL lên trước hoặc ẩn giọng nói của người chơi còn sống khi bạn là linh hồn.",
+			"game": "BCL phát hiện chế độ tự do và bản đồ được chọn trên các phiên bản Steam và Epic tương thích. Các điểm nổi bật trong cuộc họp thích ứng với cửa sổ rộng."
+		},
+		"servers": {
+			"list": "Máy chủ đã lưu · ưu tiên yêu thích, sau đó là mới nhất",
+			"add": "Máy chủ mới",
+			"name": "Tên máy chủ (tùy chọn)",
+			"favorite": "Yêu thích",
+			"remove": "Xóa",
+			"use": "Lưu và sử dụng",
+			"probe": "Kiểm tra kết nối",
+			"checking": "Đang kiểm tra kết nối…",
+			"online": "Đã kết nối · tín hiệu tương thích",
+			"legacy": "Đã kết nối · giao thức chưa được xác nhận",
+			"incompatible": "Đã kết nối · tín hiệu không tương thích",
+			"offline": "Không thể truy cập máy chủ",
+			"ice": "Hồ sơ ICE cho máy chủ này",
+			"inherit": "Sử dụng cài đặt ICE đang hoạt động",
+			"conflict": "Địa chỉ này đã được lưu. Hãy chọn nó từ danh sách.",
+			"invalid": "Nhập nguồn HTTP hoặc HTTPS mà không có đường dẫn, tham số truy vấn hoặc đăng nhập.",
+			"failed": "Không thể lưu cài đặt máy chủ. Vui lòng mở lại hộp thoại này và thử lại."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "Không thể tiếp cận máy chủ sảnh chờ. Vui lòng kiểm tra máy chủ thoại trong cài đặt."
 	},
 	"buttons": {
 		"default": "Default",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "Có bản cập nhật {{version}} mới",
+		"download": "Tải xuống trong nền",
+		"later": "Sau này",
+		"ready": "Bản cập nhật {{version}} đã sẵn sàng",
+		"prompt": "Khởi động lại BetterCrewLink ngay bây giờ hoặc cài đặt bản cập nhật khi bạn thoát.",
+		"install": "Khởi động lại và cài đặt",
+		"defer": "Cài đặt khi thoát",
+		"error": "Cập nhật thất bại",
+		"manual": "Tải xuống thủ công",
+		"dismiss": "Đóng"
+	}
 }

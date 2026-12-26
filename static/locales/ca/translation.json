@@ -50,7 +50,49 @@
 			"host_you": "Tu",
 			"host_unknown": "Desconegut",
 			"no_lobby": "No ets en cap sala. Uneix-t'hi o crea'n una per veure els ajustos.",
-			"mine_notice": "Els teus ajustos s'apliquen a tothom quan ets l'amfitrió."
+			"mine_notice": "Els teus ajustos s'apliquen a tothom quan ets l'amfitrió.",
+			"range_mode": "Abast d'audició",
+			"voice_rules": {
+				"title": "Regles de veu durant tasques",
+				"crewGhostHear": "Qui poden escoltar els fantasmes dels tripulants?",
+				"crewGhostTalk": "Qui pot escoltar els fantasmes tripulants?",
+				"impostorGhostHear": "Qui poden escoltar els fantasmes dels impostors?",
+				"impostorGhostTalk": "Qui pot escoltar els fantasmes impostors?",
+				"ghostHearStatus": "Qui poden escoltar els fantasmes segons l'estat de vida?",
+				"ghostTalkStatus": "Qui pot escoltar els fantasmes segons l'estat de vida?",
+				"ghostTalkStatus_help": "Per defecte, només els fantasmes i, si està habilitat, els impostors escolten els fantasmes. Triar Tothom o Només Vius també permet que els tripulants vius escoltin els fantasmes. Les restriccions de rol encara s'apliquen.",
+				"impostorChannel": "Abast entre impostors vius",
+				"impostorChannel_help": "Pots limitar el xat d'equip a jugadors propers durant sabotatges de comunicacions. El ràdio privat funciona independentment.",
+				"ventFilter": "Qui escolta les veus atenuades al voltant dels conductes?",
+				"cameraFilter": "Atenua veus a través de càmeres",
+				"cameraFilter_help": "Habilita l'audició a través de càmeres primer.",
+				"all": "Tothom",
+				"crew": "Només tripulants",
+				"impostors": "Només impostors",
+				"none": "Ningú",
+				"living": "Només vius",
+				"dead": "Només fantasmes",
+				"default": "Per defecte",
+				"nearby": "Propers",
+				"global": "A tot arreu",
+				"globalExceptComms": "Local si fallen les comunicacions",
+				"inside": "Només dins dels conductes",
+				"outside": "Només fora dels conductes",
+				"off": "Ningú"
+			},
+			"range_live": "El teu radi de llum és {{radius}} unitats. El teu abast d'audició és {{distance}} unitats.",
+			"range_unavailable": "Radi de llum no disponible. L'abast d'audició és una unitat.",
+			"range_fixed": "Fixat",
+			"range_vision": "Radi de visió local",
+			"range_legacy": "Visió (compatibilitat)",
+			"range_help": "1× segueix el teu radi de llum actual durant el joc. La direcció del farcell es ignora. Una lectura absent utilitza una unitat.",
+			"distance_scale": "{{ratio}}× l'abast per defecte de BCL",
+			"muffle_closed_doors": "Muteix les veus a través de portes tancades en lloc de mutar-les",
+			"global_ghost_voice": "Els fantasmes es poden sentir entre ells al mapa",
+			"external_voice": "Utilitza BCL juntament amb un altre xat veu",
+			"external_voice_description": "BCL està silenciada a la sala d'espera. Només els fantasmes es senten entre ells en les reunions. Durant les tasques, els fantasmes escolten els jugadors vius, però utilitzeu l'altra aplicació per parlar entre vosaltres. Gestioneu l'altra aplicació separatament.",
+			"voice_disguise": "Força de disfressa de veu",
+			"voice_disguise_hint": "Alterar veus durant tasques quan un jugador porta disfressa. Estableix a 0% per desactivar-ho."
 		},
 		"players": {
 			"title": "Jugadors",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Parar de Provar l'altaveu",
 			"test_microphone_start": "Prova el micròfon",
 			"test_microphone_stop": "Atura la prova del micròfon",
-			"mode": "Mode de veu"
+			"mode": "Mode de veu",
+			"mute_cue_sounds": "Mutar i desmutar sons",
+			"listen_all": "Sentir totes les veus permeses",
+			"listen_living": "Sentir només els jugadors vius",
+			"listen_ghosts": "Sentir només els fantasmes"
 		},
 		"keyboard": {
 			"title": "Dreceres de Teclat",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Fes clic a una drecera i prem una tecla o botó del ratolí. Escape la desactiva.",
 			"press_key": "Prem una tecla…",
-			"disabled": "Desactivat"
+			"disabled": "Desactivat",
+			"focus": "Mostrar o minimitzar BetterCrewLink",
+			"ghost_chat": "Com a fantasma, alternar la capacitat d'escoltar jugadors vius",
+			"living_chat": "Alternar veus dels vius només mentre estiguis mort"
 		},
 		"overlay": {
 			"title": "Superposició",
@@ -114,7 +163,16 @@
 				"right1": "Fons-Dret",
 				"left": "Esquerra",
 				"left1": "Fons-Esquerre"
-			}
+			},
+			"custom": "Posició personalitzada",
+			"place_hint": "Arrossega BCL per triar una posició. La ubicació dins del joc finalitza després de 20 segons.",
+			"place_live": "Moure's al joc",
+			"place_reset": "Restaurar la posició",
+			"place_offline": "La superposició està amagada. Utilitzeu la vista prèvia.",
+			"layout": "Disseny de reunió",
+			"auto": "Automàtic",
+			"classic": "Clàssic (2 columnes)",
+			"standard": "Estàndard (3 columnes)"
 		},
 		"advanced": {
 			"title": "Avançat",
@@ -124,7 +182,29 @@
 			"voice_server": "Servidor de Veu",
 			"invalid_url": "URL invàlida",
 			"voice_server_warning": "Aquesta opció és només per usuaris avançats. Altres servidors poden robar la teva informació o fer que CrewLink falli.",
-			"reset_default": "Reiniciar a predeterminat"
+			"reset_default": "Reiniciar a predeterminat",
+			"srv_find": "Descobrir via DNS",
+			"srv_found": "Servidor trobat. Comproveu l'adreça abans d'estalviar-la.",
+			"srv_missing": "No s'ha trobat cap objectiu SRV. Introdueix un domini sense port o estalvia l'adreça directament.",
+			"ice_title": "Perfils STUN i TURN",
+			"ice_hint": "Triar servidors de connexió per a aquest dispositiu.",
+			"ice_manage": "Gestionar",
+			"ice_help": "Estalviant la reconnectivitat del xat veu. Un requisit de relleu de servidor té prioritat. NAT Fix requereix TURN.",
+			"ice_active": "Perfil actiu",
+			"ice_server": "Servidor de xat veu per defecte",
+			"ice_new": "Nou perfil",
+			"ice_remove": "Eliminar",
+			"ice_name": "Nom del perfil",
+			"ice_urls": "Una URL de servidor per línia",
+			"ice_user": "Usuari TURN",
+			"ice_password": "Contrasenya TURN",
+			"ice_invalid": "Comproveu tots els perfils. Utilitzeu noms únics i URLs STUN o TURN vàlids. Proporcioneu un usuari i una contrasenya només per a TURN.",
+			"ice_read": "No s'ha pogut llegir els perfils. Restablir elimina tots els perfils de connexió.",
+			"ice_write": "No s'ha pogut estalviar de manera segura. Comproveu el vostre anell clau del sistema.",
+			"ice_reset": "Eliminar tots els perfils",
+			"protocol": "Obriu els enllaços bettercrewlink:// amb aquesta aplicació",
+			"protocol_hint": "Windows utilitzarà BCL per obrir aquests enllaços. Heu de confirmar qualsevol servidor de xat veu HTTPS suggerit abans de canviar.",
+			"protocol_error": "Windows no ha pogut canviar l'associació d'enllaç."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Restaurar Predeterminats",
 			"restore_warning": "Això reiniciarà TOTES les opcions als seus valors predeterminats.",
 			"warning": "No disponible com a amfitrió del joc!"
+		},
+		"translators": "Traduït per {{names}}",
+		"release_notes": {
+			"title": "Què de nou?",
+			"audio": "Els controladors de volum ofereixen un control més precís per a veus baixes. Els teus nivells guardats romanen iguals.",
+			"lobby": "Els amfitrions poden atenuar les veus a través de portes tancades, permetre que els fantasmes parlin al voltant del mapa o combinar BCL amb una segona aplicació de veu.",
+			"shortcuts": "Els nous dreceres porten BCL al primer pla o oculten les veus dels jugadors vius mentre ets un fantasma.",
+			"game": "BCL detecta el joc lliure i el mapa seleccionat en versions compatibles de Steam i Epic. Els resums de la reunió s'adapten a finestres amples."
+		},
+		"servers": {
+			"list": "Servidors estalviats · primer els favorits, després els més utilitzats recentment",
+			"add": "Nou servidor",
+			"name": "Nom del servidor (opcional)",
+			"favorite": "Favorit",
+			"remove": "Eliminar",
+			"use": "Guardar i utilitzar",
+			"probe": "Comprovar connexió",
+			"checking": "S'està comprovant la connexió…",
+			"online": "Connectat · senyalització compatible",
+			"legacy": "Connectat · protocol no confirmat",
+			"incompatible": "Connectat · senyalització incompatible",
+			"offline": "Servidor inaccessible",
+			"ice": "Perfil ICE per a aquest servidor",
+			"inherit": "Utilitzar configuració ICE activa",
+			"conflict": "Aquesta adresa ja està guardada. Selecciona-la de la llista.",
+			"invalid": "Introdueix un origen HTTP o HTTPS sense camí, consulta ni inici de sessió.",
+			"failed": "No s'han pogut guardar les configuracions del servidor. Obre aquest diàleg i torna-ho a provar."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "No s'ha pogut arribar al servidor de la sala d'espera. Comproveu el servidor de xat veu a la configuració."
 	},
 	"buttons": {
 		"default": "Predeterminat",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "Actualització {{version}} disponible",
+		"download": "Descarregar en segon pla",
+		"later": "Més tard",
+		"ready": "L'actualització {{version}} està llesta",
+		"prompt": "Reinicia BetterCrewLink ara o instal·la l'actualització quan surtis.",
+		"install": "Reiniciar i instal·lar",
+		"defer": "Instal·lar a la sortida",
+		"error": "Ha fallat l'actualització",
+		"manual": "Descarrega manualment",
+		"dismiss": "Tancar"
+	}
 }

@@ -7,6 +7,7 @@ import Tooltip from '@mui/material/Tooltip';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import { ISettings } from '../../../common/ISettings';
+import { createObsSecret } from '../../lib/obsSecret';
 import { SettingRow, SettingsSection, SwitchRow } from '../SettingsControls';
 
 export interface StreamingSectionProps {
@@ -16,12 +17,14 @@ export interface StreamingSectionProps {
 }
 
 function obsUrl(settings: ISettings): string {
-	const protocol = settings.serverURL.includes('https') ? 'https' : 'http';
-	return (
-		`${protocol}://obs.bettercrewlink.app/?compact=${settings.compactOverlay ? '1' : '0'}` +
-		`&position=${settings.overlayPosition}&meeting=${settings.meetingOverlay ? '1' : '0'}` +
-		`&secret=${settings.obsSecret}&server=${settings.serverURL}`
-	);
+	const protocol = settings.serverURL.startsWith('http:') ? 'http:' : 'https:';
+	const url = new URL(`${protocol}//obs.bettercrewlink.app/`);
+	url.searchParams.set('compact', settings.compactOverlay ? '1' : '0');
+	url.searchParams.set('position', settings.overlayPosition === 'custom' ? 'left' : settings.overlayPosition);
+	url.searchParams.set('meeting', settings.meetingOverlay ? '1' : '0');
+	url.searchParams.set('secret', settings.obsSecret);
+	url.searchParams.set('server', settings.serverURL);
+	return url.href;
 }
 
 const StreamingSection: React.FC<StreamingSectionProps> = function ({ t, settings, setSettings }) {
@@ -47,8 +50,8 @@ const StreamingSection: React.FC<StreamingSectionProps> = function ({ t, setting
 				checked={settings.obsOverlay}
 				onChange={(checked) => {
 					setSettings('obsOverlay', checked);
-					if (!settings.obsSecret) {
-						setSettings('obsSecret', Math.random().toString(36).substring(2, 11).toUpperCase());
+					if (checked && !/^[A-Z0-9]{9}$/.test(settings.obsSecret)) {
+						setSettings('obsSecret', createObsSecret());
 					}
 				}}
 			/>

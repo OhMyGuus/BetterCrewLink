@@ -50,7 +50,49 @@
 			"host_you": "Vi",
 			"host_unknown": "Neznano",
 			"no_lobby": "Niste v lobiju. Pridružite se ali ga ustvarite za ogled nastavitev.",
-			"mine_notice": "Ko ste gostitelj, vaše nastavitve veljajo za vse."
+			"mine_notice": "Ko ste gostitelj, vaše nastavitve veljajo za vse.",
+			"range_mode": "Razdalja slišanja",
+			"voice_rules": {
+				"title": "Glasovna pravila med opravili",
+				"crewGhostHear": "Kdo lahko sliši duhove članov posadke?",
+				"crewGhostTalk": "Kdo lahko sliši duhove članov posadke?",
+				"impostorGhostHear": "Kdo lahko sliši duhove impostorjev?",
+				"impostorGhostTalk": "Kdo lahko sliši duhove impostorjev?",
+				"ghostHearStatus": "Kdo lahko sliši duhove glede življenjskega statusa?",
+				"ghostTalkStatus": "Kdo lahko sliši duhove glede življenjskega statusa?",
+				"ghostTalkStatus_help": "Po privzetih nastavitvah le duhovi in, če je omogočeno, impostorji slišijo duhove. Izbira Vsi ali Le živi lahko omogoči tudi, da živci člani posadke slišijo duhove. Omejitve vlog še vedno veljajo.",
+				"impostorChannel": "Razdalja med živimi impostorji",
+				"impostorChannel_help": "Omejite ekipni chat na bližnje igralce med sabotažo komunikacij. Privatna radio deluje neodvisno.",
+				"ventFilter": "Kdo sliši utišane glasove okoli ventilov?",
+				"cameraFilter": "Utišaj glasove preko kamer",
+				"cameraFilter_help": "Omogočite slišanje skozi kamere prvi.",
+				"all": "Vsi",
+				"crew": "Samo člani posadke",
+				"impostors": "Samo impostorji",
+				"none": "Nikogar",
+				"living": "Le živi",
+				"dead": "Le duhovi",
+				"default": "Privzeto",
+				"nearby": "Bližnji",
+				"global": "Vsakodje",
+				"globalExceptComms": "Lokalno, če odpove komunikacija",
+				"inside": "Samo znotraj ventilov",
+				"outside": "Samo zunaj ventilov",
+				"off": "Nikogar"
+			},
+			"range_live": "Vaš polmer svetlobe je {{radius}} enot. Vaša razdalja slišanja je {{distance}} enot.",
+			"range_unavailable": "Polmer svetlobe ni na voljo. Razdalja slišanja je ena enota.",
+			"range_fixed": "Fiksno",
+			"range_vision": "Lokalni polmer vida",
+			"range_legacy": "Vid (združljivost)",
+			"range_help": "1× sledi vašemu trenutnemu polmeru svetlobe med igranjem. Smernica ročnega žarnice je ignorirana. Manjkajoči branje uporabi eno enoto.",
+			"distance_scale": "{{ratio}}× privzetega razdalja BCL",
+			"muffle_closed_doors": "Zamašči glasove skozi zaprte vrati namesto njihovega utišanja",
+			"global_ghost_voice": "Duši se lahko slišijo med sabo po celotni kadi",
+			"external_voice": "Uporabi BCL skupaj z drugo aplikacijo za glasovno komunikacijo",
+			"external_voice_description": "BCL je v lobi tiho. Duši se med sabo slišijo le na sestankih. Med opravili duši slišijo žive igralce, a uporabite drugo aplikacijo za pogovor med sabo. Drugo aplikacijo upravljajte ločeno.",
+			"voice_disguise": "Moč glasovne maskiranja",
+			"voice_disguise_hint": "Spremenjaj glasove med opravili, ko igralec nosi masko. Nastavite na 0 %, da izklopite."
 		},
 		"players": {
 			"title": "Igralci",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Ustavi preizkus zvočnikov",
 			"test_microphone_start": "Preizkusi mikrofon",
 			"test_microphone_stop": "Ustavi preizkus",
-			"mode": "Glasovni način"
+			"mode": "Glasovni način",
+			"mute_cue_sounds": "Utišaj in zamašiš zvok",
+			"listen_all": "Sliši vse dovoljene glasove",
+			"listen_living": "Sliši samo žive igralce",
+			"listen_ghosts": "Sliši samo duhove"
 		},
 		"keyboard": {
 			"title": "Bližjice na tipkovnici",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Vsiljivčev oddajnik",
 			"hint": "Kliknite bližnjico in pritisnite tipko ali gumb miške. Escape jo izklopi.",
 			"press_key": "Pritisnite tipko…",
-			"disabled": "Izklopljeno"
+			"disabled": "Izklopljeno",
+			"focus": "Prikaži ali minimiziraj BetterCrewLink",
+			"ghost_chat": "Kot duša preklopi slišanje živih igralcev",
+			"living_chat": "Vklopi glasove živega osebja le med smrtjo"
 		},
 		"overlay": {
 			"title": "Prikaz govorca",
@@ -114,7 +163,16 @@
 				"right1": "Desno z ozadjem",
 				"left": "Levo",
 				"left1": "Levo z ozadjem"
-			}
+			},
+			"custom": "Prilagojen položaj",
+			"place_hint": "Prevleci BCL za izbiro položaja. Položaj v igri se konča po 20 sekundah.",
+			"place_live": "Premik v igri",
+			"place_reset": "Ponastavi položaj",
+			"place_offline": "Prekritje je skrito. Uporabi predogled.",
+			"layout": "Razporeditev sestanka",
+			"auto": "Samodejno",
+			"classic": "Klasična (2 stolpci)",
+			"standard": "Standardna (3 stolpci)"
 		},
 		"advanced": {
 			"title": "Napredno",
@@ -124,7 +182,29 @@
 			"voice_server": "Glasovni strežnik",
 			"invalid_url": "Neveljaven URL",
 			"voice_server_warning": "Nadaljujte na lastno odgovornost. Ostali strežniki vam lahko kradejo podatke ali onemogočijo delovanje aplikacije.",
-			"reset_default": "Ponastavi na privzeto"
+			"reset_default": "Ponastavi na privzeto",
+			"srv_find": "Odkrij preko DNS",
+			"srv_found": "Strežnik najden. Pred shranjevanjem preveri naslov.",
+			"srv_missing": "Cilj SRV ni najden. Vnesi domeno brez vrste ali shrani naslov neposredno.",
+			"ice_title": "Profiloma STUN in TURN",
+			"ice_hint": "Izberi strežnike za povezavo za to napravo.",
+			"ice_manage": "Upravljanje",
+			"ice_help": "Shranjevanje ponastavi glas. Zahteva prenosa strežnika ima prednost. Popravilo NAT zahteva TURN.",
+			"ice_active": "Aktiven profil",
+			"ice_server": "Privzeti strežnik za glas",
+			"ice_new": "Nov profil",
+			"ice_remove": "Izbriši",
+			"ice_name": "Ime profila",
+			"ice_urls": "En naslov strežnika na vrstico",
+			"ice_user": "Uporabniško ime TURN",
+			"ice_password": "Geslo TURN",
+			"ice_invalid": "Preveri vse profile. Uporabi edinstvena imena in veljavne naslove STUN ali TURN. Za TURN zagotovi uporabniško ime in geslo.",
+			"ice_read": "Profilov ni bilo mogoče prebrati. Ponastavitev izbriše vse profile za povezavo.",
+			"ice_write": "Varnega shranjevanja ni bilo mogoče. Preveri svoj sistemski ključnik.",
+			"ice_reset": "Izbriši vse profile",
+			"protocol": "Odpri povezave bettercrewlink:// s to aplikacijo",
+			"protocol_hint": "Windows bo uporabil BCL za odpiranje teh povezav. Pred preklopom potrdite vsak predlagani HTTPS strežnik za glas.",
+			"protocol_error": "Windows ni mogel spremeniti povezave zveze."
 		},
 		"beta": {
 			"title": "BETA/Dodatne nastavitve",
@@ -154,6 +234,33 @@
 			"restore": "Ponastavi na privzete vrednosti",
 			"restore_warning": "To bo ponastavilo VSE nastavitve na njihove privzete vrednosti.",
 			"warning": "Ni na voljo, ker je gostitelj že v igri!"
+		},
+		"translators": "Prevzeto od {{names}}",
+		"release_notes": {
+			"title": "Kaj je novega?",
+			"audio": "Sprežniki glasnosti omogočajo natančnejšo nadzorovanje za tihe glasove. Vaše shranjene ravni ostanejo nespremenjene.",
+			"lobby": "Vodje lahko utišajo glasove skozi zaprte vrata, dovolijo, da duhovi govorijo čez celotno mapo ali združijo BCL z drugo aplikacijo za glasovni chat.",
+			"shortcuts": "Novi skrajšani ukazi prinesejo BCL na ospredje ali skrijejo glasove živih igralcev, ko ste vi duh.",
+			"game": "BCL zazna prosto igranje in izbrano mapo na podprtih zgradbah Steam in Epic. Poudarki srečanja se prilagodijo širokim oknom."
+		},
+		"servers": {
+			"list": "Shranjeni strežniki · najprej priljubljeni, nato najnoveje uporabljeni",
+			"add": "Nov strežnik",
+			"name": "Ime strežnika (neobvezno)",
+			"favorite": "Priljubljen",
+			"remove": "Odstrani",
+			"use": "Shrani in uporabi",
+			"probe": "Preveri povezavo",
+			"checking": "Preverjanje povezave…",
+			"online": "Povezano · združljiva signalizacija",
+			"legacy": "Povezano · protokol ni potrjen",
+			"incompatible": "Povezano · nezdružljiva signalizacija",
+			"offline": "Strežnik nedosegljiv",
+			"ice": "ICE profil za ta strežnik",
+			"inherit": "Uporabi aktivno nastavitve ICE",
+			"conflict": "Ta naslov je že shranjen. Izberite ga iz seznama.",
+			"invalid": "Vnesite HTTP ali HTTPS izhodišče brez poti, vprašanja ali prijave.",
+			"failed": "Niso bile shranjene nastavitve strežnika. Ponovno odprite to pogovorno okno in poskusite znova."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Igralci",
 			"mods": "Modifikacije",
 			"language": "Jezik"
-		}
+		},
+		"unavailable": "Do strežnika lobi ni bilo mogoče doseči. Preveri strežnik za glas v nastavitvah."
 	},
 	"buttons": {
 		"default": "Privzeto",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Po meri"
 	},
-	"translator_name": "Stročji fižol"
+	"translator_name": "Stročji fižol",
+	"updater": {
+		"available": "Dostopna posodobitev {{version}}",
+		"download": "Prenos v ozadju",
+		"later": "Pozneje",
+		"ready": "Posodobitev {{version}} je pripravljena",
+		"prompt": "Znova zagnajte BetterCrewLink ali namestite posodobitev, ko zaprete program.",
+		"install": "Znova zagnaj in namesti",
+		"defer": "Namesti ob izhodu",
+		"error": "Posodobitev ni uspela",
+		"manual": "Prenesite ročno",
+		"dismiss": "Zapri"
+	}
 }

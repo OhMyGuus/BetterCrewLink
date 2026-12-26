@@ -50,7 +50,49 @@
 			"host_you": "Vi",
 			"host_unknown": "Nekonata",
 			"no_lobby": "Vi ne estas en ludejo. Aliĝu aŭ gastigu ludon por vidi agordojn.",
-			"mine_notice": "Viaj agordoj validas por ĉiuj kiam vi gastigas."
+			"mine_notice": "Viaj agordoj validas por ĉiuj kiam vi gastigas.",
+			"range_mode": "Aŭskulta distanco",
+			"voice_rules": {
+				"title": "Voĉaj reguloj dum taskoj",
+				"crewGhostHear": "Kiu povas fantomaj membroj de la ekipo aŭdi?",
+				"crewGhostTalk": "Kiu povas aŭdi fantomajn membrojn de la ekipo?",
+				"impostorGhostHear": "Kiu povas fantomaj impostoroj aŭdi?",
+				"impostorGhostTalk": "Kiu povas aŭdi fantomajn impostorojn?",
+				"ghostHearStatus": "Kiu povas fantomoj aŭdi laŭ vivo-stato?",
+				"ghostTalkStatus": "Kiu povas aŭdi fantomojn laŭ vivo-stato?",
+				"ghostTalkStatus_help": "De fakto nur fantomoj kaj, se ebligita, impostoroj aŭdas fantomojn. Elektado de Ĉiuj aŭ Nur Vivantaj ankaŭ permesos al vivantaj membroj de la ekipo aŭdi fantomojn. Rolaj limigoj tamen aplikiĝas.",
+				"impostorChannel": "Distanco inter vivantaj impostoroj",
+				"impostorChannel_help": "Vi povas limigi teaman ĉaton al najbaraj ludantoj dum sabotado de komunikilo. Privata radio funkcias sendepende.",
+				"ventFilter": "Kiu aŭdas malfortigitajn voĉojn ĉirkaŭ ventiloj?",
+				"cameraFilter": "Malfortigu voĉojn super kameroj",
+				"cameraFilter_help": "Ebligu aŭskultadon tra kameroj unue.",
+				"all": "Ĉiuj",
+				"crew": "Nur membroj de la ekipo",
+				"impostors": "Nur impostoroj",
+				"none": "Neniu",
+				"living": "Nur vivantaj",
+				"dead": "Nur fantomoj",
+				"default": "Defaŭlta",
+				"nearby": "Najbara",
+				"global": "Ĉie",
+				"globalExceptComms": "Loka se komunikiloj fiaskas",
+				"inside": "En ventiloj nur",
+				"outside": "Ekster ventiloj nur",
+				"off": "Neniu"
+			},
+			"range_live": "Via lumradio estas {{radius}} unuoj. Via aŭskulta distanco estas {{distance}} unuoj.",
+			"range_unavailable": "Lumradio ne disponeblas. Aŭskulta distanco estas unu unuo.",
+			"range_fixed": "Fiksa",
+			"range_vision": "Loka vidradiono",
+			"range_legacy": "Vido (kompatiblo)",
+			"range_help": "1× sekvas vian nunan lumradion dum ludo. Lampdirekto estas ignorata. Manke legado uzas unu unuon.",
+			"distance_scale": "{{ratio}}× la defaŭlta BCL-distanco",
+			"muffle_closed_doors": "Muffle la voĉojn tra fermitaj pordoj anstataŭ malaktivigi ilin",
+			"global_ghost_voice": "Fantomoj povas aŭdi unu la alian trans la mapo",
+			"external_voice": "Uzu BCL kune kun alia voĉa ĉatilo",
+			"external_voice_description": "BCL estas silenta en la salono. Nur fantomoj aŭdas unu la alian dum renkontiĝoj. Dum taskoj fantomoj aŭdas vivantajn ludantojn, sed uzu la alian aplikaĵon por paroli inter si. Administru la alian aplikaĵon aparte.",
+			"voice_disguise": "Forto de voĉa maskado",
+			"voice_disguise_hint": "Modifigu voĉojn dum taskoj, kiam ludanto portas maskon. Metu al 0% por malŝalti."
 		},
 		"players": {
 			"title": "Ludantoj",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Ĉesi testi la laŭtparolilon",
 			"test_microphone_start": "Testi mikrofonon",
 			"test_microphone_stop": "Ĉesigi mikrofonteston",
-			"mode": "Voĉreĝimo"
+			"mode": "Voĉreĝimo",
+			"mute_cue_sounds": "Malaktivigu kaj malakuzigu sonojn",
+			"listen_all": "Aŭdi ĉiujn permesitajn voĉojn",
+			"listen_living": "Aŭdi nur vivajn ludantojn",
+			"listen_ghosts": "Aŭdi nur fantomojn"
 		},
 		"keyboard": {
 			"title": "Fulmoklavoj",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Trompista radio",
 			"hint": "Alklaku fulmoklavon kaj premu klavon aŭ musbutonon. Escape malŝaltas ĝin.",
 			"press_key": "Premu klavon…",
-			"disabled": "Malŝaltita"
+			"disabled": "Malŝaltita",
+			"focus": "Montru aŭ malgrandigu BetterCrewLink",
+			"ghost_chat": "Kiel fantomo, ŝaltu aŭ malŝaltu aŭdi vivantajn ludantojn",
+			"living_chat": "Ŝalti vivajn voĉojn nur dum mortaj"
 		},
 		"overlay": {
 			"title": "Plustavolo",
@@ -114,7 +163,16 @@
 				"right1": "Dekstre, kun fono",
 				"left": "Maldekstre",
 				"left1": "Maldekstre, kun fono"
-			}
+			},
+			"custom": "Propra pozicio",
+			"place_hint": "Tragu BCL por elekti pozicion. En-luduma pozicio finiĝas post 20 sekundoj.",
+			"place_live": "Movu en la ludo",
+			"place_reset": "Reestabli pozicion",
+			"place_offline": "La superkovro estas kaŝita. Uzu la antaŭvidon.",
+			"layout": "Renkontiĝa aranĝo",
+			"auto": "Aŭtomata",
+			"classic": "Klasika (2 kolonoj)",
+			"standard": "Norma (3 kolonoj)"
 		},
 		"advanced": {
 			"title": "Alio",
@@ -124,7 +182,29 @@
 			"voice_server": "Voĉservilo",
 			"invalid_url": "Malĝusta retadreso",
 			"voice_server_warning": "Tiu ĉi agordo evitindas por nespertuloj. Aliaj serviloj povas provi ŝteli viajn informojn aŭ misfunkciigi BetterCrewLink.",
-			"reset_default": "Redefaŭltigi"
+			"reset_default": "Redefaŭltigi",
+			"srv_find": "Malkovru per DNS",
+			"srv_found": "Servilo trovita. Kontrolu la adreson antaŭ konservado.",
+			"srv_missing": "Neniu SRV-celo trovita. Enigu domajnon sen pordo aŭ konservu la adreson rekte.",
+			"ice_title": "STUN kaj TURN profiloj",
+			"ice_hint": "Elektu konektajn servilojn por ĉi tiu aparato.",
+			"ice_manage": "Administri",
+			"ice_help": "Konservado rekoneblas voĉon. Servila relajza postulo havas antaŭecon. NAT-Fikso bezonas TURN.",
+			"ice_active": "Aktiva profilo",
+			"ice_server": "Voĉa servilo laŭdefaŭlte",
+			"ice_new": "Nova profilo",
+			"ice_remove": "Forigi",
+			"ice_name": "Nomo de profilo",
+			"ice_urls": "Unu servila URL por linio",
+			"ice_user": "TURN-uzantnomo",
+			"ice_password": "TURN-pasvorto",
+			"ice_invalid": "Kontrolu ĉiujn profilojn. Uzu unikajn nomojn kaj validajn STUN aŭ TURN-URL-ojn. Fourniru uzantnomon kaj pasvorton nur por TURN.",
+			"ice_read": "Ne eble legis profilojn. Reestabligado forigas ĉiujn konektajn profilojn.",
+			"ice_write": "Ne eble sekure konservi. Kontrolu vian sisteman ŝlosilaran ringon.",
+			"ice_reset": "Forigu ĉiujn profilojn",
+			"protocol": "Malfermu bettercrewlink:// ligilojn per ĉi tiu aplikaĵo",
+			"protocol_hint": "Windows uzos BCL por malfermi ĉi tiujn ligilojn. Vi devas konfirmi ĉiun sugestionitan HTTPS-voĉan servilon antaŭ ŝanĝado.",
+			"protocol_error": "Windows ne povis ŝanĝi la ligilan asociigon."
 		},
 		"beta": {
 			"title": "BETA/SENCIMIGO",
@@ -154,6 +234,33 @@
 			"restore": "Redefaŭltigi",
 			"restore_warning": "Tio ŝanĝos ĈIUJN agordojn al la defaŭltaj.",
 			"warning": "La agordoj ne ŝanĝeblas dum ludoj!"
+		},
+		"translators": "Tradukita de {{names}}",
+		"release_notes": {
+			"title": "Kio estas nova?",
+			"audio": "La volumslidiloj ofertas pli precizan kontrolon por malsonaj voĉoj. Viaj konservitaj niveloj restas la samaj.",
+			"lobby": "Gastigantoj povas malfortigi voĉojn tra fermitaj pordoj, lasi fantomojn paroli trans la mapon aŭ kombini BCL kun dua aplikaĵo por voĉa ĉatado.",
+			"shortcuts": "Novaj rapidaj ŝaltiloj alportas BCL antaŭen aŭ kaŝas la voĉojn de vivantaj ludantoj dum vi estas fantomo.",
+			"game": "BCL detektas liberan ludon kaj la elektitan mapon en subtenitaj Steam- kaj Epic-versioj. Renkontiĝaj altecoj adaptiĝas al larvaj fenestroj."
+		},
+		"servers": {
+			"list": "Konservitaj serviloj · favoratoj unue, poste plej laste uzitaj",
+			"add": "Nova servilo",
+			"name": "Servila nomo (ne nepota)",
+			"favorite": "Favorato",
+			"remove": "Forigi",
+			"use": "Konservi kaj uzi",
+			"probe": "Kontrolu konekton",
+			"checking": "Kontrolo de konekto…",
+			"online": "Konektita · kongrua signalado",
+			"legacy": "Konektita · protokolo nekonfirmita",
+			"incompatible": "Konektita · nekongrua signalado",
+			"offline": "Servilo nealirebla",
+			"ice": "ICE-profilo por tiu servilo",
+			"inherit": "Uzu aktivan ICE-konfiguradon",
+			"conflict": "Tiu adreso jam estas konservita. Elektu ĝin el la listo.",
+			"invalid": "Enigu HTTP- aŭ HTTPS-origino sen vojo, demando aŭ enirejo.",
+			"failed": "Ne eblis konservi servilajn agordojn. Re malfermu tiun dialogon kaj provu denove."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Ludantoj",
 			"mods": "Modifoj",
 			"language": "Lingvo"
-		}
+		},
+		"unavailable": "Ne eble atingi la salon-servilon. Kontrolu la voĉan servilon en agordoj."
 	},
 	"buttons": {
 		"default": "Defaŭlte",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Agordita"
 	},
-	"translator_name": "Ajno and Jano Miĥalako"
+	"translator_name": "Ajno and Jano Miĥalako",
+	"updater": {
+		"available": "Eblas ĝisdatigo {{version}}",
+		"download": "Elŝutu en fona reĝimo",
+		"later": "Poste",
+		"ready": "Ĝisdatigo {{version}} estas pretigita",
+		"prompt": "Rilancu BetterCrewLink nun aŭ instalu la ĝisdatigon, kiam vi forlasos.",
+		"install": "Rilanci kaj instali",
+		"defer": "Instalu je eliro",
+		"error": "Ĝisdatigo malsukcesis",
+		"manual": "Elŝutu mane",
+		"dismiss": "Fermi"
+	}
 }

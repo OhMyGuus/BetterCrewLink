@@ -50,7 +50,49 @@
 			"host_you": "Du",
 			"host_unknown": "Okänd",
 			"no_lobby": "Inte i en lobby. Gå med eller skapa ett spel för att se inställningarna.",
-			"mine_notice": "Dina inställningar gäller för alla när du är värd."
+			"mine_notice": "Dina inställningar gäller för alla när du är värd.",
+			"range_mode": "Höravstånd",
+			"voice_rules": {
+				"title": "Röstregler under uppgifter",
+				"crewGhostHear": "Vem kan besättningsmedlems-spökar höra?",
+				"crewGhostTalk": "Vem kan höra besättningsmedlems-spökar?",
+				"impostorGhostHear": "Vem kan impostor-spökar höra?",
+				"impostorGhostTalk": "Vem kan höra impostor-spökar?",
+				"ghostHearStatus": "Vem kan spökar höra efter livsläge?",
+				"ghostTalkStatus": "Vem kan höra spökar efter livsläge?",
+				"ghostTalkStatus_help": "Som standard hör endast spökar, och om aktiverat impostorer, spökar. Valet Alla eller Endast levande kan också låta levande besättningsmedlemmar höra spökar. Rollbegränsningar gäller fortfarande.",
+				"impostorChannel": "Avstånd mellan levande impostorer",
+				"impostorChannel_help": "Du kan begränsa lagradsamtal till närliggande spelare under kommunikationssabotage. Privatradio fungerar oberoende.",
+				"ventFilter": "Vem hörs dämpade röster runt ventiler?",
+				"cameraFilter": "Dämpa röster över kameror",
+				"cameraFilter_help": "Aktivera hörsel genom kameror först.",
+				"all": "Alla",
+				"crew": "Endast besättningsmedlemmar",
+				"impostors": "Endast impostorer",
+				"none": "Ingen",
+				"living": "Endast levande",
+				"dead": "Endast spökar",
+				"default": "Standard",
+				"nearby": "Nära",
+				"global": "Varje ställe",
+				"globalExceptComms": "Lokalt vid kommunikationsfel",
+				"inside": "Endast inuti ventiler",
+				"outside": "Endast utanför ventiler",
+				"off": "Ingen"
+			},
+			"range_live": "Din ljusradius är {{radius}} enheter. Din höravstånd är {{distance}} enheter.",
+			"range_unavailable": "Ljusradius inte tillgänglig. Höravstånd är en enhet.",
+			"range_fixed": "Fast",
+			"range_vision": "Lokalt synområde",
+			"range_legacy": "Syn (kompatibilitet)",
+			"range_help": "1× följer din nuvarande ljusradius under lek. Ficklampa-riktning ignoreras. En saknad läsning använder en enhet.",
+			"distance_scale": "{{ratio}}× standard BCL-avstånd",
+			"muffle_closed_doors": "Dämpa röster genom stängda dörrar istället för att tysta dem",
+			"global_ghost_voice": "Ghosts kan höra varandra över hela kartan",
+			"external_voice": "Använd BCL tillsammans med en annan röstchat",
+			"external_voice_description": "BCL är tyst i lobbyn. Endast ghosts hör varandra under möten. Under uppgifter hör ghosts levande spelare, men använd den andra appen för att prata med varandra. Hantera den andra appen separat.",
+			"voice_disguise": "Röstmaskeringsstyrka",
+			"voice_disguise_hint": "Ändra röster under uppgifter när en spelare bär en mask. Ställ in på 0 % för att avstänga."
 		},
 		"players": {
 			"title": "Spelare",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Sluta Testa Högtalaren",
 			"test_microphone_start": "Testa mikrofon",
 			"test_microphone_stop": "Stoppa mikrofontest",
-			"mode": "Röstläge"
+			"mode": "Röstläge",
+			"mute_cue_sounds": "Tysta och dämpa ljud",
+			"listen_all": "Hör alla tillåtna röster",
+			"listen_living": "Hör endast levande spelare",
+			"listen_ghosts": "Hör endast spöken"
 		},
 		"keyboard": {
 			"title": "Tangentbordsgenvägar",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Klicka på en genväg och tryck en tangent eller musknapp. Escape stänger av den.",
 			"press_key": "Tryck en tangent…",
-			"disabled": "Avstängt"
+			"disabled": "Avstängt",
+			"focus": "Visa eller minimera BetterCrewLink",
+			"ghost_chat": "Som ghost, växla hörsel av levande spelare",
+			"living_chat": "Växla mellan att höra levande röster endast när man är död"
 		},
 		"overlay": {
 			"title": "Överlägg",
@@ -114,7 +163,16 @@
 				"right1": "Höger med bakgrund",
 				"left": "Vänster",
 				"left1": "Vänster med bakgrund"
-			}
+			},
+			"custom": "Anpassad position",
+			"place_hint": "Dra BCL för att välja en position. Placering i spelet avslutas efter 20 sekunder.",
+			"place_live": "Flytta i spelet",
+			"place_reset": "Återställ position",
+			"place_offline": "Overlayet är dolt. Använd förhandsgranskningen.",
+			"layout": "Möt-layout",
+			"auto": "Automatisk",
+			"classic": "Klassisk (2 kolumner)",
+			"standard": "Standard (3 kolumner)"
 		},
 		"advanced": {
 			"title": "Avancerat",
@@ -124,7 +182,29 @@
 			"voice_server": "Röstserver",
 			"invalid_url": "Ogiltig URL",
 			"voice_server_warning": "Detta alternativ är endast för avancerade användare. Andra servrar kan stjäla din information eller krascha BetterCrewLink.",
-			"reset_default": "Återställ till standard"
+			"reset_default": "Återställ till standard",
+			"srv_find": "Upptäck via DNS",
+			"srv_found": "Server hittad. Kontrollera adressen innan du sparar.",
+			"srv_missing": "Ingen SRV-mål hittad. Ange ett domän utan port eller spara adressen direkt.",
+			"ice_title": "STUN- och TURN-profiler",
+			"ice_hint": "Välj anslutningsserver för denna enhet.",
+			"ice_manage": "Hantera",
+			"ice_help": "Sparar återanslutning av röst. Ett server-relaykrav har företräde. NAT Fix kräver TURN.",
+			"ice_active": "Aktiv profil",
+			"ice_server": "Standardröstserver",
+			"ice_new": "Ny profil",
+			"ice_remove": "Ta bort",
+			"ice_name": "Profilnamn",
+			"ice_urls": "En server-URL per rad",
+			"ice_user": "TURN-användarnamn",
+			"ice_password": "TURN-lösenord",
+			"ice_invalid": "Kontrollera alla profiler. Använd unika namn och giltiga STUN- eller TURN-URL:er. Ange ett användarnamn och lösenord endast för TURN.",
+			"ice_read": "Kunde inte läsa profiler. Återställning tar bort alla anslutningsprofiler.",
+			"ice_write": "Kunde inte spara säkert. Kontrollera ditt systemnyckellager.",
+			"ice_reset": "Radera alla profiler",
+			"protocol": "Öppna bettercrewlink://-länkar med denna app",
+			"protocol_hint": "Windows kommer att använda BCL för att öppna dessa länkar. Du måste bekräfta varje föreslagen HTTPS-röstserver innan du byter.",
+			"protocol_error": "Windows kunde inte ändra länkassociationen."
 		},
 		"beta": {
 			"title": "BETA/FELSÖKA",
@@ -154,6 +234,33 @@
 			"restore": "Återställ till standardvärden",
 			"restore_warning": "Detta kommer att återställa ALLA inställningar till deras standardvärden.",
 			"warning": "Inte tillgänglig som spelvärd i spelet!"
+		},
+		"translators": "Översatt av {{names}}",
+		"release_notes": {
+			"title": "Vad är nytt?",
+			"audio": "Volymreglage ger finare kontroll för tysta röster. Dina sparade nivåer förblir oförändrade.",
+			"lobby": "Värdar kan dämpa röster genom stängda dörrar, låta spökar prata över kartan eller kombinera BCL med en annan röstapp.",
+			"shortcuts": "Nyhållna genvägar tar fram BCL i förgrunden eller döljer levande spelares röster när du är ett spök.",
+			"game": "BCL upptäckar fri lek och den valda kartan på stödda Steam- och Epic-versioner. Mötesframhävningar anpassar sig till breda fönster."
+		},
+		"servers": {
+			"list": "Sparade servrar · favorit först, sedan mest nyligen använda",
+			"add": "Ny server",
+			"name": "Servernamn (valfritt)",
+			"favorite": "Favorit",
+			"remove": "Ta bort",
+			"use": "Spara och använd",
+			"probe": "Kontrollera anslutning",
+			"checking": "Kontrollerar anslutning…",
+			"online": "Ansluten · kompatibel signalering",
+			"legacy": "Ansluten · protokoll inte bekräftat",
+			"incompatible": "Ansluten · inkompatibel signalering",
+			"offline": "Servern är otillgänglig",
+			"ice": "ICE-profil för denna server",
+			"inherit": "Använd aktiv ICE-inställning",
+			"conflict": "Den här adressen är redan sparad. Välj den från listan.",
+			"invalid": "Ange en HTTP- eller HTTPS-origin utan sökväg, frågesträng eller inloggning.",
+			"failed": "Kunde inte spara serverinställningar. Öppna dialogrutan igen och försök igen."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Spelare",
 			"mods": "Mods",
 			"language": "Språk"
-		}
+		},
+		"unavailable": "Kunde inte nå lobbyservern. Kontrollera röstservern i inställningarna."
 	},
 	"buttons": {
 		"default": "Standard",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Anpassad"
 	},
-	"translator_name": "NoikzGaming feat. Intancote"
+	"translator_name": "NoikzGaming feat. Intancote",
+	"updater": {
+		"available": "Uppdatering {{version}} tillgänglig",
+		"download": "Ladda ner i bakgrunden",
+		"later": "Senare",
+		"ready": "Uppdatering {{version}} är redo",
+		"prompt": "Starta om BetterCrewLink nu eller installera uppdateringen när du avslutar.",
+		"install": "Starta om och installera",
+		"defer": "Installera vid avslut",
+		"error": "Upptäckt misslyckades",
+		"manual": "Ladda ner manuellt",
+		"dismiss": "Stäng"
+	}
 }

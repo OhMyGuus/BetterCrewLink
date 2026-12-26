@@ -11,6 +11,7 @@ import { ISettings, SocketConfig } from '../../../common/ISettings';
 import { DEFAULT_PLAYERCOLORS, RainbowColorId } from '../../../common/playerColors';
 import { setSetting } from '../SettingsStore';
 import { SettingsSection, SliderRow } from '../SettingsControls';
+import { volumeGain, volumeLabel, volumePosition, volumeScale } from '../volumeScale';
 
 const DEFAULT_CONFIG: SocketConfig = { volume: 1, isMuted: false };
 
@@ -86,11 +87,10 @@ const PlayersSection: React.FC<PlayersSectionProps> = function ({ t, gameState, 
 		return <Alert severity="info">{t('settings.players.empty')}</Alert>;
 	}
 
-	const configFor = (player: Player): SocketConfig =>
-		settings.playerConfigMap?.[player.playerConfigId] ?? DEFAULT_CONFIG;
+	const configFor = (player: Player): SocketConfig => settings.playerConfigs?.[player.playerConfigId] ?? DEFAULT_CONFIG;
 
 	const updateConfig = (player: Player, partial: Partial<SocketConfig>, persist = true) => {
-		setSetting(`playerConfigMap.${player.playerConfigId}`, { ...configFor(player), ...partial }, persist);
+		setSetting(`playerConfigs.${player.playerConfigId}`, { ...configFor(player), ...partial }, persist);
 	};
 
 	return (
@@ -104,11 +104,9 @@ const PlayersSection: React.FC<PlayersSectionProps> = function ({ t, gameState, 
 						description={player.disconnected ? t('settings.players.disconnected') : undefined}
 						disabled={player.disconnected}
 						icon={<PlayerSwatch player={player} playerColors={playerColors} />}
-						value={config.volume}
-						min={0}
-						max={2}
-						step={0.02}
-						format={(value) => (config.isMuted ? t('settings.players.muted') : `${Math.floor(value * 100)}%`)}
+						value={volumePosition(config.volume)}
+						{...volumeScale}
+						format={config.isMuted ? () => t('settings.players.muted') : volumeLabel}
 						leading={
 							<MuteButton
 								muted={config.isMuted}
@@ -118,7 +116,7 @@ const PlayersSection: React.FC<PlayersSectionProps> = function ({ t, gameState, 
 							/>
 						}
 						sliderDisabled={config.isMuted}
-						onChange={(volume, persist) => updateConfig(player, { volume }, persist)}
+						onChange={(position, persist) => updateConfig(player, { volume: volumeGain(position) }, persist)}
 					/>
 				);
 			})}

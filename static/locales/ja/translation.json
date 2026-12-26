@@ -50,7 +50,49 @@
 			"host_you": "あなた",
 			"host_unknown": "不明",
 			"no_lobby": "ロビーに未接続です。参加または作成すると設定を確認できます。",
-			"mine_notice": "ホスト中はあなたの設定が全員に適用されます。"
+			"mine_notice": "ホスト中はあなたの設定が全員に適用されます。",
+			"range_mode": "聴取範囲",
+			"voice_rules": {
+				"title": "タスク中のボイスルール",
+				"crewGhostHear": "クルーメイトゴーストが誰を聞けるか？",
+				"crewGhostTalk": "クルーメイトゴーストが誰に聞かれるか？",
+				"impostorGhostHear": "インポスターゴーストが誰を聞けるか？",
+				"impostorGhostTalk": "インポスターゴーストが誰に聞かれるか？",
+				"ghostHearStatus": "生命状態によるゴーストの聴取対象",
+				"ghostTalkStatus": "生命状態によるゴーストへの聴取対象",
+				"ghostTalkStatus_help": "デフォルトではゴーストのみ、有効化された場合はインポスターもゴーストを聞けます。「Everyone」または「Living only」を選ぶと生きているクルーメイトもゴーストを聞けるようになります。ロール制限は引き続き適用されます。",
+				"impostorChannel": "生きているインポスター間の距離",
+				"impostorChannel_help": "通信サボタージュ中は近隣プレイヤーへのチームチャットのみを制限できます。プライベートラジオは独立して動作します。",
+				"ventFilter": "換気口周辺のマフリングされた声は誰が聞けるか？",
+				"cameraFilter": "カメラ越しに声をマフリング",
+				"cameraFilter_help": "まずカメラ越しの聴取を有効にする。",
+				"all": "全員",
+				"crew": "クルーメイトのみ",
+				"impostors": "インポスターのみ",
+				"none": "誰もいない",
+				"living": "生きているプレイヤーのみ",
+				"dead": "ゴーストのみ",
+				"default": "デフォルト",
+				"nearby": "近隣",
+				"global": "全域",
+				"globalExceptComms": "通信失敗時はローカル",
+				"inside": "換気口内のみ",
+				"outside": "換気口外のみ",
+				"off": "誰もいない"
+			},
+			"range_live": "あなたのライト半径は {{radius}} ユニットです。聴取範囲は {{distance}} ユニットです。",
+			"range_unavailable": "ライト半径が利用できません。聴取範囲は 1 ユニットです。",
+			"range_fixed": "固定",
+			"range_vision": "ローカルビジョン半径",
+			"range_legacy": "ビジョン（互換性）",
+			"range_help": "プレイ中は現在のライト半径に 1× 従います。フラッシュライトの方向は無視されます。読み取りがない場合は 1 ユニットを使用します。",
+			"distance_scale": "デフォルト BCL 範囲の {{ratio}} 倍",
+			"muffle_closed_doors": "扉を閉めても声が聞こえるようにする（ミュートではなく）",
+			"global_ghost_voice": "ゴースト同士はマップ全体で互いに聞こえる",
+			"external_voice": "別のボイスチャットアプリと併用する",
+			"external_voice_description": "ロビーでは静粛。会議中はゴースト同士のみが互いに聞こえる。作業中、ゴーストは生きているプレイヤーに聞こえるが、互いの会話には別アプリを使用する。別アプリは個別に管理する。",
+			"voice_disguise": "ボイス変装強度",
+			"voice_disguise_hint": "プレイヤーが変装を着用している間、タスク中に声を変化させます。0% に設定するとオフになります。"
 		},
 		"players": {
 			"title": "プレイヤー",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "スピーカーテスト停止",
 			"test_microphone_start": "マイクをテスト",
 			"test_microphone_stop": "マイクテストを停止",
-			"mode": "音声モード"
+			"mode": "音声モード",
+			"mute_cue_sounds": "音声をミュートまたはディフェン（入ってくる音を無効化）",
+			"listen_all": "許可されたすべての声を聞く",
+			"listen_living": "生きているプレイヤーの声のみを聞く",
+			"listen_ghosts": "幽霊の声のみを聞く"
 		},
 		"keyboard": {
 			"title": "キーボードショートカット",
@@ -97,7 +143,10 @@
 			"impostor_radio": "インポスターラジオ",
 			"hint": "ショートカットをクリックし、キーかマウスボタンを押してください。Escapeで無効にできます。",
 			"press_key": "キーを押してください…",
-			"disabled": "無効"
+			"disabled": "無効",
+			"focus": "BetterCrewLink を表示または最小化",
+			"ghost_chat": "ゴーストとして、生きているプレイヤーへの聴取を切り替え",
+			"living_chat": "死者のみをミュートする（生きているプレイヤーのみを聞く）"
 		},
 		"overlay": {
 			"title": "オーバーレイ",
@@ -114,7 +163,16 @@
 				"right1": "背景付き右",
 				"left": "左",
 				"left1": "背景付き左"
-			}
+			},
+			"custom": "カスタム位置",
+			"place_hint": "BCL をドラッグして位置を選択。ゲーム内での配置は 20 秒後に終了する。",
+			"place_live": "ゲーム内で移動",
+			"place_reset": "位置をリセット",
+			"place_offline": "オーバーレイは非表示です。プレビューを使用してください。",
+			"layout": "会議レイアウト",
+			"auto": "自動",
+			"classic": "クラシック（2 カラム）",
+			"standard": "標準（3 カラム）"
 		},
 		"advanced": {
 			"title": "詳細設定",
@@ -124,7 +182,29 @@
 			"voice_server": "ボイスサーバー",
 			"invalid_url": "無効なURL",
 			"voice_server_warning": "このオプションは、上級ユーザーのみが対象です。他のサーバーがあなたの情報を盗んだり、BetterCrewLinkをクラッシュさせる可能性があります。",
-			"reset_default": "デフォルトに戻す"
+			"reset_default": "デフォルトに戻す",
+			"srv_find": "DNS で発見",
+			"srv_found": "サーバーが見つかりました。保存前にアドレスを確認してください。",
+			"srv_missing": "SRV ターゲットが見つかりません。ポートなしのドメインを入力するか、アドレスを直接保存してください。",
+			"ice_title": "STUN および TURN プロファイル",
+			"ice_hint": "このデバイスの接続サーバーを選択",
+			"ice_manage": "管理",
+			"ice_help": "再接続でボイスが保存されます。サーバーリレー要件が優先されます。NAT Fix には TURN が必須です。",
+			"ice_active": "アクティブなプロファイル",
+			"ice_server": "ボイスサーバーデフォルト",
+			"ice_new": "新しいプロファイル",
+			"ice_remove": "削除",
+			"ice_name": "プロファイル名",
+			"ice_urls": "各行に 1 つのサーバー URL",
+			"ice_user": "TURN ユーザー名",
+			"ice_password": "TURN パスワード",
+			"ice_invalid": "すべてのプロファイルを確認してください。一意の名前と有効な STUN または TURN URL を使用します。TURN のみユーザー名とパスワードを指定してください。",
+			"ice_read": "プロファイルの読み込みに失敗しました。リセットするとすべての接続プロファイルが削除されます。",
+			"ice_write": "安全に保存できませんでした。システムキーリングを確認してください。",
+			"ice_reset": "すべてのプロファイルを削除",
+			"protocol": "このアプリで bettercrewlink:// リンクを開く",
+			"protocol_hint": "Windows は BCL を使用してこれらのリンクを開きます。HTTPS ボイスサーバーの提案されたアドレスを切り替える前に確認する必要があります。",
+			"protocol_error": "Windows がリンク関連付けを変更できませんでした。"
 		},
 		"beta": {
 			"title": "ベータ/デバッグ",
@@ -154,6 +234,33 @@
 			"restore": "デフォルトに戻す",
 			"restore_warning": "すべての設定がリセットされます。",
 			"warning": "ゲーム内ではホストとして利用できません！"
+		},
+		"translators": "{{names}} による翻訳",
+		"release_notes": {
+			"title": "新機能とは？",
+			"audio": "ボリュームスライダーで静かな声も細かく調整可能。保存された設定はそのまま維持されます。",
+			"lobby": "ホストは閉じたドア越しに声をマフリングでき、ゴーストがマップ全体で会話したり、BCL を別のボイスアプリと併用できます。",
+			"shortcuts": "新しいショートカットで BCL を前面表示したり、ゴースト時に生きているプレイヤーの声だけを非表示にできます。",
+			"game": "BCL は対応する Steam および Epic ビルドのフリープレイと選択されたマップを検出します。会議ハイライトは広いウィンドウに適応します。"
+		},
+		"servers": {
+			"list": "保存されたサーバー（お気に入りを優先、次に最近使用）",
+			"add": "新しいサーバー",
+			"name": "サーバー名（オプション）",
+			"favorite": "お気に入り",
+			"remove": "削除",
+			"use": "保存して使用",
+			"probe": "接続を確認",
+			"checking": "接続確認中…",
+			"online": "接続済み · 互換性の高いシグナリング",
+			"legacy": "接続済み · プロトコル未確認",
+			"incompatible": "接続済み · 互換性のないシグナリング",
+			"offline": "サーバーに到達できません",
+			"ice": "このサーバー用の ICE プロファイル",
+			"inherit": "アクティブな ICE 設定を使用",
+			"conflict": "そのアドレスは既に保存されています。リストから選択してください。",
+			"invalid": "パス、クエリ、ログインなしの HTTP または HTTPS のオリジンを入力してください。",
+			"failed": "サーバー設定を保存できませんでした。このダイアログを再開して再度お試しください。"
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "プレイヤー",
 			"mods": "Mods",
 			"language": "言語"
-		}
+		},
+		"unavailable": "ロビーサーバーに到達できません。設定でボイスサーバーを確認してください。"
 	},
 	"buttons": {
 		"default": "デフォルト",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "その他"
 	},
-	"translator_name": "Aorin and Sakurai"
+	"translator_name": "Aorin and Sakurai",
+	"updater": {
+		"available": "アップデート {{version}} が利用可能です",
+		"download": "バックグラウンドでダウンロード",
+		"later": "後で",
+		"ready": "アップデート {{version}} が準備できました",
+		"prompt": "BetterCrewLink を再起動するか、終了時にアップデートをインストールします。",
+		"install": "再起動してインストール",
+		"defer": "終了時にインストール",
+		"error": "アップデートに失敗しました",
+		"manual": "手動でダウンロード",
+		"dismiss": "閉じる"
+	}
 }

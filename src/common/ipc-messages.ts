@@ -1,4 +1,4 @@
-import type { ProgressInfo, UpdateInfo } from 'builder-util-runtime';
+import type { ProgressInfo } from 'builder-util-runtime';
 
 // Renderer --> Main (send/on)
 export enum IpcMessages {
@@ -10,6 +10,8 @@ export enum IpcMessages {
 	SEND_TO_OVERLAY = 'SEND_TO_OVERLAY',
 	SEND_TO_MAINWINDOW = 'SEND_TO_MAINWINDOW',
 	SEND_TO_SETTINGS = 'SEND_TO_SETTINGS',
+	UPDATE_STATUS = 'UPDATE_STATUS',
+	DOWNLOAD_UPDATE = 'DOWNLOAD_UPDATE',
 	RESTART_AND_UPDATE = 'RESTART_AND_UPDATE',
 	REQUEST_MOD = 'REQUEST_MOD',
 	REQUEST_GAME_INFO = 'REQUEST_GAME_INFO',
@@ -21,6 +23,7 @@ export enum IpcSyncMessages {
 }
 
 export enum IpcOverlayMessages {
+	EDITING = 'OVERLAY_EDITING',
 	NOTIFY_GAME_STATE_CHANGED = 'NOTIFY_GAME_STATE_CHANGED',
 	NOTIFY_VOICE_STATE_CHANGED = 'NOTIFY_VOICE_STATE_CHANGED',
 	NOTIFY_SETTINGS_CHANGED = 'NOTIFY_SETTINGS_CHANGED',
@@ -36,6 +39,13 @@ export enum IpcHandlerMessages {
 	JOIN_LOBBY_ERROR = 'JOIN_LOBBY_ERROR',
 	OPEN_LOBBYBROWSER = 'OPEN_LOBBYBROWSER',
 	OPEN_SETTINGS = 'OPEN_SETTINGS',
+	LINK_PROTOCOL = 'LINK_PROTOCOL',
+	EDIT_OVERLAY = 'EDIT_OVERLAY',
+	DISCOVER_SERVER = 'DISCOVER_SERVER',
+	SERVER_CHANGE = 'SERVER_CHANGE',
+	ICE_PROFILE_NAMES = 'ICE_PROFILE_NAMES',
+	ICE_PROFILES = 'ICE_PROFILES',
+	ACTIVE_ICE = 'ACTIVE_ICE',
 }
 
 export enum IpcSettingsMessages {
@@ -48,19 +58,22 @@ export enum IpcSettingsMessages {
 
 // Main --> Renderer (send/on)
 export enum IpcRendererMessages {
+	ICE_CHANGED = 'ICE_CHANGED',
 	NOTIFY_GAME_OPENED = 'NOTIFY_GAME_OPENED',
 	NOTIFY_GAME_STATE_CHANGED = 'NOTIFY_GAME_STATE_CHANGED',
 	TOGGLE_DEAFEN = 'TOGGLE_DEAFEN',
 	TOGGLE_MUTE = 'TOGGLE_MUTE',
+	TOGGLE_GHOST_CHAT = 'TOGGLE_GHOST_CHAT',
+	TOGGLE_LIVING_CHAT = 'TOGGLE_LIVING_CHAT',
+	MOD_CHANGED = 'MOD_CHANGED',
 	PUSH_TO_TALK = 'PUSH_TO_TALK',
 	IMPOSTOR_RADIO = 'IMPOSTOR_RADIO',
 	ERROR = 'ERROR',
 	AUTO_UPDATER_STATE = 'AUTO_UPDATER_STATE',
 }
 
-export interface AutoUpdaterState {
-	state: 'error' | 'available' | 'downloading' | 'downloaded' | 'unavailable';
-	error?: string;
-	progress?: ProgressInfo;
-	info?: UpdateInfo;
-}
+export type AutoUpdaterState =
+	| { state: 'unavailable' }
+	| { state: 'available' | 'downloaded'; version: string }
+	| { state: 'downloading'; progress?: ProgressInfo }
+	| { state: 'error'; error: string };

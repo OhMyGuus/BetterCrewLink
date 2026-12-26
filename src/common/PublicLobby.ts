@@ -9,6 +9,7 @@ export interface PublicLobby {
 	language: string;
 	mods: string;
 	isPublic: boolean;
+	mobileHost?: boolean;
 	gameState: GameState;
 	stateTime: number;
 }

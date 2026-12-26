@@ -97,7 +97,9 @@ export async function GenerateAvatars(colors: string[][]): Promise<void> {
 
 export async function GenerateHat(imagePath: URL, colors: string[][], colorId: number) {
 	try {
-		const img = await Jimp.read(imagePath.href);
+		const response = await fetch(imagePath, { redirect: 'error', signal: AbortSignal.timeout(10000) });
+		if (!response.ok) throw new Error(`Hat request returned ${response.status}`);
+		const img = await Jimp.read(Buffer.from(await response.arrayBuffer()));
 		const originalData = new Uint8Array(img.bitmap.data);
 		const color = colors[colorId][0];
 		const shadow = colors[colorId][1];

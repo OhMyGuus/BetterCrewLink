@@ -50,7 +50,49 @@
 			"host_you": "나",
 			"host_unknown": "알 수 없음",
 			"no_lobby": "로비에 연결되지 않았습니다. 참가하거나 방을 열어 설정을 확인하세요.",
-			"mine_notice": "방장일 때 내 설정이 모두에게 적용됩니다."
+			"mine_notice": "방장일 때 내 설정이 모두에게 적용됩니다.",
+			"range_mode": "청취 범위",
+			"voice_rules": {
+				"title": "작업 중 음성 규칙",
+				"crewGhostHear": "크루메이트 유령이 누구를 들을 수 있나요?",
+				"crewGhostTalk": "크루메이트 유령이 누구를 들을 수 있나요?",
+				"impostorGhostHear": "임포스터 유령이 누구를 들을 수 있나요?",
+				"impostorGhostTalk": "임포스터 유령이 누구를 들을 수 있나요?",
+				"ghostHearStatus": "유령이 생명 상태별로 누구를 들을 수 있나요?",
+				"ghostTalkStatus": "유령이 생명 상태별로 누구를 들을 수 있나요?",
+				"ghostTalkStatus_help": "기본적으로 유령과 임포스터 (활성화 시) 만 유령의 목소리를 들을 수 있습니다. '모두' 또는 '생존자만'을 선택하면 생존 크루메이트도 유령의 목소리를 들을 수 있습니다. 역할 제한은 여전히 적용됩니다.",
+				"impostorChannel": "생존 임포스터 간 거리",
+				"impostorChannel_help": "통신 방해 중 팀 채팅을 근처 플레이어만 대상으로 제한할 수 있습니다. 개인 라디오는 독립적으로 작동합니다.",
+				"ventFilter": "벤트 주변에서 낮춰진 목소리를 누가 들을 수 있나요?",
+				"cameraFilter": "카메라를 통한 목소리 낮춤",
+				"cameraFilter_help": "먼저 카메라를 통한 청취를 활성화하세요.",
+				"all": "모두",
+				"crew": "크루메이트만",
+				"impostors": "임포스터만",
+				"none": "아무도",
+				"living": "생존자만",
+				"dead": "유령만",
+				"default": "기본값",
+				"nearby": "근처",
+				"global": "전체 맵",
+				"globalExceptComms": "통신 실패 시 로컬",
+				"inside": "벤트 내부만",
+				"outside": "벤트 외부만",
+				"off": "아무도"
+			},
+			"range_live": "빛 반경은 {{radius}} 단위입니다. 청취 범위는 {{distance}} 단위입니다.",
+			"range_unavailable": "빛 반경이 사용 불가능합니다. 청취 범위는 1 단위입니다.",
+			"range_fixed": "고정",
+			"range_vision": "로컬 시야 반경",
+			"range_legacy": "시야 (호환성)",
+			"distance_scale": "기본 BCL 범위의 {{ratio}} 배",
+			"range_help": "게임 중 현재 조명 반경에 따라 1 회 추적됩니다. 손전등 방향은 무시됩니다. 누락된 읽기는 1 단위 사용.",
+			"muffle_closed_doors": "문 닫힌 채로 목소리 흐리게 하기 대신 차단하기",
+			"global_ghost_voice": "유령은 맵 전체에서 서로 들을 수 있음",
+			"external_voice": "다른 음성 채팅 앱과 함께 BCL 사용",
+			"external_voice_description": "로비에서는 BCL이 무음 상태입니다. 회의 중에는 유령끼리만 서로 들립니다. 작업 중에는 유령이 생존자를 들을 수 있지만, 서로 대화하려면 다른 앱을 사용하세요. 다른 앱은 별도로 관리합니다.",
+			"voice_disguise": "목소리 위장 강도",
+			"voice_disguise_hint": "플레이어가 위장을 착용하고 있을 때 작업 중 목소리를 변경합니다. 0%로 설정하면 끕니다."
 		},
 		"players": {
 			"title": "플레이어",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "스피커 테스트 중지",
 			"test_microphone_start": "마이크 테스트",
 			"test_microphone_stop": "마이크 테스트 중지",
-			"mode": "음성 모드"
+			"mode": "음성 모드",
+			"mute_cue_sounds": "소리 차단 및 귀마개",
+			"listen_all": "허용된 모든 목소리 듣기",
+			"listen_living": "살아있는 플레이어만 듣기",
+			"listen_ghosts": "유령만 듣기"
 		},
 		"keyboard": {
 			"title": "키보드 단축키",
@@ -97,7 +143,10 @@
 			"impostor_radio": "임포스터용 라디오",
 			"hint": "단축키를 클릭한 뒤 키나 마우스 버튼을 누르세요. Escape로 끌 수 있습니다.",
 			"press_key": "키를 누르세요…",
-			"disabled": "비활성화"
+			"disabled": "비활성화",
+			"focus": "BetterCrewLink 표시 또는 최소화",
+			"ghost_chat": "유령으로서 생존자 청취 전환",
+			"living_chat": "죽은 상태일 때 살아있는 목소리만 전환"
 		},
 		"overlay": {
 			"title": "오버레이",
@@ -114,7 +163,16 @@
 				"right1": "우측 및 배경",
 				"left": "좌측",
 				"left1": "좌측 및 배경"
-			}
+			},
+			"custom": "사용자 지정 위치",
+			"place_hint": "BCL 을 드래그하여 위치 선택. 게임 내 배치 시간은 20 초로 제한됩니다.",
+			"place_live": "게임 내 이동",
+			"place_reset": "위치 초기화",
+			"place_offline": "오버레이가 숨겨져 있습니다. 미리보기 사용.",
+			"layout": "회의 레이아웃",
+			"auto": "자동",
+			"classic": "클래식 (2 열)",
+			"standard": "표준 (3 열)"
 		},
 		"advanced": {
 			"title": "고급",
@@ -124,7 +182,29 @@
 			"voice_server": "음성 서버",
 			"invalid_url": "유효하지 않은 URL",
 			"voice_server_warning": "이 설정은 고급 사용자용입니다. 다른 서버에서는 정보를 탈취하거나 BetterCrewLink에 오류를 발생시킬 수도 있습니다.",
-			"reset_default": "기본값으로 초기화"
+			"reset_default": "기본값으로 초기화",
+			"srv_find": "DNS 를 통해 발견",
+			"srv_found": "서버 발견됨. 저장하기 전에 주소 확인.",
+			"srv_missing": "SRV 타겟을 찾을 수 없습니다. 포트 없이 도메인을 입력하거나 주소를 직접 저장하세요.",
+			"ice_title": "STUN 및 TURN 프로필",
+			"ice_hint": "이 장치의 연결 서버 선택",
+			"ice_manage": "관리",
+			"ice_help": "재연결 시 음성이 저장됩니다. 서버 릴레이 요구 사항이 우선합니다. NAT 수정에는 TURN 이 필요합니다.",
+			"ice_active": "활성 프로필",
+			"ice_server": "음성 서버 기본값",
+			"ice_new": "새로운 프로필",
+			"ice_remove": "삭제",
+			"ice_name": "프로필 이름",
+			"ice_urls": "각 줄마다 하나의 서버 URL",
+			"ice_user": "TURN 사용자 이름",
+			"ice_password": "TURN 비밀번호",
+			"ice_invalid": "모든 프로필 확인. 고유한 이름과 유효한 STUN 또는 TURN URL 사용. TURN 에만 사용자 이름과 비밀번호를 입력하세요.",
+			"ice_read": "프로필을 읽을 수 없습니다. 초기화 시 모든 연결 프로필이 삭제됩니다.",
+			"ice_write": "안전하게 저장할 수 없습니다. 시스템 키링 확인.",
+			"ice_reset": "모든 프로필 삭제",
+			"protocol": "이 앱으로 bettercrewlink:// 링크 열기",
+			"protocol_hint": "Windows 는 이 링크를 BCL 로 엽니다. HTTPS 음성 서버 전환 시 제안된 모든 서버를 확인해야 합니다.",
+			"protocol_error": "Windows 가 링크 연결을 변경할 수 없습니다."
 		},
 		"beta": {
 			"title": "베타/디버그",
@@ -154,6 +234,33 @@
 			"restore": "기본값 복원",
 			"restore_warning": "모든 설정이 기본값으로 초기화됩니다.",
 			"warning": "게임 도중 호스트가 이용할 수 없습니다!"
+		},
+		"translators": "{{names}} 에 의해 번역됨",
+		"release_notes": {
+			"title": "새로운 기능은 무엇인가요?",
+			"audio": "볼륨 슬라이더를 통해 작은 목소리도 더 정밀하게 조절할 수 있습니다. 저장된 레벨 설정은 그대로 유지됩니다.",
+			"lobby": "호스트는 닫힌 문 너머의 목소리를 낮출 수 있으며, 유령이 맵 전체에서 대화하거나 BCL 을 두 번째 음성 앱과 함께 사용할 수도 있습니다.",
+			"shortcuts": "새로운 단축키로 BCL 을 화면 앞쪽으로 불러오거나, 유령일 때 생존 플레이어들의 목소리를 숨길 수 있습니다.",
+			"game": "BCL 은 지원되는 Steam 및 Epic 빌드에서 자유 플레이와 선택된 맵을 감지합니다. 미팅 하이라이트는 넓은 창에 맞춰 조정됩니다."
+		},
+		"servers": {
+			"list": "저장된 서버 · 즐겨찾기 우선, 그 다음 최근 사용",
+			"add": "새로운 서버",
+			"name": "서버 이름 (선택)",
+			"favorite": "즐겨찾기",
+			"remove": "삭제",
+			"use": "저장 및 사용",
+			"probe": "연결 확인",
+			"checking": "연결 확인 중…",
+			"online": "연결됨 · 호환 신호",
+			"legacy": "연결됨 · 프로토콜 미확인",
+			"incompatible": "연결됨 · 비호환 신호",
+			"offline": "서버에 도달 불가",
+			"ice": "이 서버의 ICE 프로필",
+			"inherit": "활성 ICE 설정 사용",
+			"conflict": "해당 주소는 이미 저장되어 있습니다. 목록에서 선택하세요.",
+			"invalid": "경로, 쿼리 또는 로그인 없이 HTTP 또는 HTTPS 원본을 입력하세요.",
+			"failed": "서버 설정을 저장할 수 없습니다. 이 대화 상자를 다시 열고 다시 시도하세요."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "플레이어",
 			"mods": "모드",
 			"language": "언어"
-		}
+		},
+		"unavailable": "로비 서버에 연결할 수 없습니다. 설정에서 음성 서버 확인."
 	},
 	"buttons": {
 		"default": "기본값",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "사용자 지정"
 	},
-	"translator_name": "DNSE"
+	"translator_name": "DNSE",
+	"updater": {
+		"available": "{{version}} 업데이트 사용 가능",
+		"download": "백그라운드에서 다운로드",
+		"later": "나중에",
+		"ready": "{{version}} 업데이트 준비 완료",
+		"prompt": "지금 BetterCrewLink 을 재시작하거나 종료 시 업데이트를 설치하세요.",
+		"install": "재시작 및 설치",
+		"defer": "종료 시 설치",
+		"error": "업데이트 실패",
+		"manual": "수동 다운로드",
+		"dismiss": "닫기"
+	}
 }

@@ -7,6 +7,8 @@ import { TypedEmitter } from '../lib/TypedEmitter';
 import VAD from '../lib/vad';
 import SettingsStore from '../settings/SettingsStore';
 import { calculateVoiceAudio } from './spatialAudio';
+import { disguiseStrength, VoiceEffects } from './voiceEffects';
+import { connectMixLimiter } from './mixLimiter';
 import { ExtendedAudioElement, LegacyAudioConstraints, PeerAudioNodes, VadNode } from './types';
 
 interface AudioControllerEvents extends Record<string, unknown[]> {
@@ -21,15 +23,18 @@ const REVERB_URL = import.meta.env.DEV
 	: 'app://bundle/sounds/reverb.ogx';
 
 const GAIN_RAMP_SECONDS = 0.02;
+const PAN_DEPTH = 0.5;
 
-function rampGain(node: GainNode, target: number): void {
-	const param = node.gain;
+function rampGain(peer: PeerAudioNodes, target: number): void {
+	// AudioParam.value can still be at the start of a scheduled fade.
+	if (peer.targetGain === target) return;
+	const param = peer.gain.gain;
 	const current = param.value;
-	if (current === target) return;
-	const now = node.context.currentTime;
+	const now = peer.gain.context.currentTime;
 	param.cancelScheduledValues(now);
 	param.setValueAtTime(current, now);
 	param.linearRampToValueAtTime(target, now + GAIN_RAMP_SECONDS);
+	peer.targetGain = target;
 }
 
 export class AudioController extends TypedEmitter<AudioControllerEvents> {
@@ -39,6 +44,7 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 	private stream?: MediaStream;
 	private context?: AudioContext;
 	private masterGain?: GainNode;
+	private mixLimiter?: WaveShaperNode;
 	private masterDestination?: MediaStreamAudioDestinationNode;
 	private masterElement?: ExtendedAudioElement;
 	private useContextSink = false;
@@ -46,16 +52,19 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 	private inputSource?: MediaStreamAudioSourceNode;
 	private inputDestination?: MediaStreamAudioDestinationNode;
 	private audioListener?: VadNode;
-	private convolverBuffer: AudioBuffer | null = null;
+	private ghostReverb?: ConvolverNode;
+	private readonly effects = new VoiceEffects();
 	private peers = new Map<string, PeerAudioNodes>();
 	private ipcHandlers: [string, (...args: unknown[]) => void][] = [];
 
 	private pushToTalkMode: number = pushToTalkOptions.VOICE;
 	private pushToTalkPressed = false;
 	private radioTransmitting = false;
+	private phaseMuted = false;
 	private mutedState = false;
 	private deafenedState = false;
 	private maxDistance = 2;
+	private exactRange = false;
 
 	get outboundStream(): MediaStream | undefined {
 		return this.stream;
@@ -244,6 +253,7 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		this.deafenedState = false;
 		this.pushToTalkPressed = false;
 		this.radioTransmitting = false;
+		this.phaseMuted = false;
 		this.removeAllListeners();
 	}
 
@@ -252,15 +262,15 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		if (!context) return;
 
 		const masterGain = context.createGain();
-		masterGain.gain.value = 1;
 		this.masterGain = masterGain;
+		this.mixLimiter = connectMixLimiter(masterGain);
 
 		this.useContextSink = 'setSinkId' in AudioContext.prototype;
 		if (this.useContextSink) {
-			masterGain.connect(context.destination);
+			this.mixLimiter.connect(context.destination);
 		} else {
 			const masterDestination = context.createMediaStreamDestination();
-			masterGain.connect(masterDestination);
+			this.mixLimiter.connect(masterDestination);
 			const element = document.createElement('audio') as ExtendedAudioElement;
 			document.body.appendChild(element);
 			element.setAttribute('autoplay', '');
@@ -273,8 +283,12 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 	}
 
 	private teardownGraph(): void {
+		this.ghostReverb?.disconnect();
+		this.ghostReverb = undefined;
 		this.masterGain?.disconnect();
 		this.masterGain = undefined;
+		this.mixLimiter?.disconnect();
+		this.mixLimiter = undefined;
 		this.masterDestination?.disconnect();
 		this.masterDestination = undefined;
 
@@ -311,10 +325,11 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		try {
 			const response = await fetch(REVERB_URL);
 			const buffer = await context.decodeAudioData(await response.arrayBuffer());
-			this.convolverBuffer = buffer;
-			for (const peer of this.peers.values()) {
-				peer.reverb.buffer = buffer;
-			}
+			if (context !== this.context || !this.masterGain) return;
+			const reverb = context.createConvolver();
+			reverb.buffer = buffer;
+			reverb.connect(this.masterGain);
+			this.ghostReverb = reverb;
 		} catch (error) {
 			console.warn('Failed to load reverb impulse response', error);
 		}
@@ -344,7 +359,7 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 	private applyTrackEnabled(): void {
 		const track = this.inputStream?.getAudioTracks()[0];
 		if (!track) return;
-		if (this.deafenedState || this.mutedState) {
+		if (this.deafenedState || this.mutedState || this.phaseMuted) {
 			track.enabled = false;
 			return;
 		}
@@ -361,6 +376,12 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 
 	setPushToTalkMode(mode: number): void {
 		this.pushToTalkMode = mode;
+		this.applyTrackEnabled();
+	}
+
+	setPhaseMuted(muted: boolean): void {
+		if (this.phaseMuted === muted) return;
+		this.phaseMuted = muted;
 		this.applyTrackEnabled();
 	}
 
@@ -399,11 +420,19 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		}
 	}
 
-	setMaxDistance(maxDistance: number): void {
+	setMaxDistance(maxDistance: number, exact = false): void {
+		if (this.maxDistance === maxDistance && this.exactRange === exact) return;
 		this.maxDistance = maxDistance;
+		this.exactRange = exact;
 		for (const peer of this.peers.values()) {
-			peer.pan.maxDistance = maxDistance;
+			this.configureRange(peer.pan);
 		}
+	}
+
+	private configureRange(pan: PannerNode): void {
+		// Web Audio measures in 3D while the game radius lies in the XY plane.
+		pan.refDistance = this.exactRange ? PAN_DEPTH : 0.1;
+		pan.maxDistance = this.exactRange ? Math.hypot(this.maxDistance, PAN_DEPTH) : this.maxDistance;
 	}
 
 	hasPeer(peerId: string): boolean {
@@ -431,17 +460,14 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		gain.gain.value = 0;
 
 		const pan = context.createPanner();
-		pan.refDistance = 0.1;
+		this.configureRange(pan);
 		pan.panningModel = 'equalpower';
 		pan.distanceModel = 'linear';
-		pan.maxDistance = this.maxDistance;
 		pan.rolloffFactor = 1;
+		pan.positionZ.value = -PAN_DEPTH;
 
 		const muffle = context.createBiquadFilter();
 		muffle.type = 'lowpass';
-
-		const reverb = context.createConvolver();
-		reverb.buffer = this.convolverBuffer;
 
 		source.connect(pan);
 		pan.connect(gain);
@@ -451,8 +477,10 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 			stream,
 			dummyAudioElement,
 			gain,
+			targetGain: 0,
+			positionX: 0,
+			positionY: 0,
 			pan,
-			reverb,
 			muffle,
 			muffleConnected: false,
 			reverbConnected: false,
@@ -466,12 +494,12 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 		const peer = this.peers.get(peerId);
 		if (!peer) return;
 		this.peers.delete(peerId);
+		this.effects.remove(peer);
 
 		this.teardownAudioElement(peer.dummyAudioElement);
 		peer.source.disconnect();
 		peer.pan.disconnect();
 		peer.gain.disconnect();
-		peer.reverb?.disconnect();
 		peer.muffle?.disconnect();
 	}
 
@@ -488,21 +516,21 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 
 	silenceAllPeers(): void {
 		for (const peer of this.peers.values()) {
-			rampGain(peer.gain, 0);
+			rampGain(peer, 0);
 		}
 	}
 
 	silencePeersExcept(peerIds: string[]): void {
 		for (const [peerId, peer] of this.peers) {
 			if (!peerIds.includes(peerId)) {
-				rampGain(peer.gain, 0);
+				rampGain(peer, 0);
 			}
 		}
 	}
 
 	setPeerGain(peerId: string, gain: number): void {
 		const peer = this.peers.get(peerId);
-		if (peer) rampGain(peer.gain, gain);
+		if (peer) rampGain(peer, gain);
 	}
 
 	/**
@@ -534,67 +562,35 @@ export class AudioController extends TypedEmitter<AudioControllerEvents> {
 			inGracePeriod,
 		});
 
-		if (result.panMaxDistance !== null) {
-			pan.maxDistance = result.panMaxDistance;
-		}
-
 		if (result.muffle) {
-			muffle.type = result.muffle.type;
-			muffle.frequency.value = result.muffle.frequency;
-			muffle.Q.value = result.muffle.q;
+			const { type, frequency, q } = result.muffle;
+			if (muffle.type !== type) muffle.type = type;
+			if (muffle.frequency.value !== frequency) muffle.frequency.value = frequency;
+			if (muffle.Q.value !== q) muffle.Q.value = q;
 		}
 
 		const wantReverb = result.reverb === null ? peer.reverbConnected : result.reverb;
 		const wantMuffle = result.muffle === null ? peer.muffleConnected : result.muffle !== false;
-		rebuildEffectChain(peer, destination, wantReverb, wantMuffle);
+		this.effects.route(
+			peer,
+			destination,
+			wantReverb ? this.ghostReverb : undefined,
+			wantMuffle,
+			result.gain > 0 ? disguiseStrength(state.gameState, other, activeLobbySettings.voiceDisguise) : 0
+		);
 
 		if (result.panPosition) {
-			const time = pan.context.currentTime;
-			pan.positionX.setValueAtTime(result.panPosition[0], time);
-			pan.positionY.setValueAtTime(result.panPosition[1], time);
-			pan.positionZ.setValueAtTime(-0.5, time);
+			const [x, y] = result.panPosition;
+			if (peer.positionX !== x || peer.positionY !== y) {
+				const time = pan.context.currentTime;
+				if (peer.positionX !== x) pan.positionX.setValueAtTime(x, time);
+				if (peer.positionY !== y) pan.positionY.setValueAtTime(y, time);
+				peer.positionX = x;
+				peer.positionY = y;
+			}
 		}
 
 		return result.gain;
-	}
-}
-
-function rebuildEffectChain(
-	peer: PeerAudioNodes,
-	destination: AudioNode,
-	wantReverb: boolean,
-	wantMuffle: boolean
-): void {
-	if (peer.reverbConnected === wantReverb && peer.muffleConnected === wantMuffle) return;
-
-	for (const node of [peer.gain, peer.muffle, peer.reverb]) {
-		try {
-			node.disconnect();
-		} catch {
-			/* not connected */
-		}
-	}
-
-	const chain: AudioNode[] = [peer.gain];
-	if (wantMuffle) chain.push(peer.muffle);
-	if (wantReverb) chain.push(peer.reverb);
-	chain.push(destination);
-
-	try {
-		for (let index = 0; index < chain.length - 1; index++) {
-			chain[index].connect(chain[index + 1]);
-		}
-		peer.reverbConnected = wantReverb;
-		peer.muffleConnected = wantMuffle;
-	} catch (error) {
-		console.warn('Failed to rebuild audio effect chain', error);
-		peer.reverbConnected = false;
-		peer.muffleConnected = false;
-		try {
-			peer.gain.connect(destination);
-		} catch {
-			/* destination already gone */
-		}
 	}
 }
 

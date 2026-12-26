@@ -8,13 +8,6 @@ import { IpcHandlerMessages, IpcMessages, IpcRendererMessages, IpcSyncMessages }
 
 const store = new Store<ISettings>();
 
-const currentPlayerConfigMap = store.get('playerConfigMap', {});
-const playerConfigMapLength = Object.keys(currentPlayerConfigMap).length;
-console.log('CONFIG count: ', playerConfigMapLength);
-if (playerConfigMapLength > 50) {
-	store.set('playerConfigMap', {});
-}
-
 let readingGame = false;
 export let gameReader: GameReader;
 
@@ -25,7 +18,13 @@ let impostorRadioShortcut: K | undefined;
 let keySender: WebContents | undefined;
 let pushToTalkHeld = false;
 let impostorRadioHeld = false;
-const toggleGrants = new Map<number, { mute: boolean; deafen: boolean }>();
+let focusShortcut: K = 'Disabled';
+let ghostChatShortcut: K = 'Disabled';
+let livingChatShortcut: K = 'Disabled';
+const toggleGrants = new Map<
+	number,
+	{ mute: boolean; deafen: boolean; focus: boolean; ghostChat: boolean; livingChat: boolean }
+>();
 
 function releaseHeldKeys(): void {
 	if (pushToTalkHeld) {
@@ -44,6 +43,12 @@ function resetKeyHooks(): void {
 	deafenShortcut = store.get('deafenShortcut', 'RControl') as K;
 	muteShortcut = store.get('muteShortcut', 'RAlt') as K;
 	impostorRadioShortcut = store.get('impostorRadioShortcut', 'F') as K;
+	focusShortcut = store.get('focusShortcut', 'Disabled') as K;
+	ghostChatShortcut = store.get('ghostChatShortcut', 'Disabled') as K;
+	livingChatShortcut = store.get('livingChatShortcut', 'Disabled') as K;
+	addKeyHandler(livingChatShortcut);
+	addKeyHandler(focusShortcut);
+	addKeyHandler(ghostChatShortcut);
 	addKeyHandler(pushToTalkShortcut);
 	addKeyHandler(deafenShortcut);
 	addKeyHandler(muteShortcut);
@@ -73,7 +78,7 @@ ipcMain.on(IpcSyncMessages.GET_INITIAL_STATE, (event) => {
 });
 
 ipcMain.handle(IpcMessages.REQUEST_MOD, () => {
-	return gameReader.loadedMod.id;
+	return gameReader?.loadedMod.id ?? 'NONE';
 });
 
 ipcMain.handle(IpcMessages.REQUEST_GAME_INFO, () => {
@@ -100,6 +105,9 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 				toggleGrants.set(keyId, {
 					mute: keyCodeMatches(muteShortcut!, keyId),
 					deafen: keyCodeMatches(deafenShortcut!, keyId),
+					focus: keyCodeMatches(focusShortcut, keyId),
+					ghostChat: keyCodeMatches(ghostChatShortcut, keyId),
+					livingChat: keyCodeMatches(livingChatShortcut, keyId),
 				});
 			}
 		});
@@ -111,6 +119,17 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 			}
 			const grant = toggleGrants.get(keyId);
 			toggleGrants.delete(keyId);
+			if (grant?.focus) {
+				const win = global.mainWindow;
+				if (win?.isFocused()) win.minimize();
+				else if (win) {
+					if (win.isMinimized()) win.restore();
+					win.show();
+					win.focus();
+				}
+			}
+			if (grant?.ghostChat) event.sender.send(IpcRendererMessages.TOGGLE_GHOST_CHAT);
+			else if (grant?.livingChat) event.sender.send(IpcRendererMessages.TOGGLE_LIVING_CHAT);
 			if (grant?.deafen) {
 				event.sender.send(IpcRendererMessages.TOGGLE_DEAFEN);
 			}
@@ -128,8 +147,13 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 		// Read game memory
 		gameReader = new GameReader(event.sender.send.bind(event.sender));
 		let gotError = false;
+		let previousMod = gameReader.loadedMod.id;
 		const frame = async () => {
 			const err = await gameReader.loop();
+			if (previousMod !== gameReader.loadedMod.id) {
+				previousMod = gameReader.loadedMod.id;
+				global.lobbyBrowser?.webContents.send(IpcRendererMessages.MOD_CHANGED, previousMod);
+			}
 			if (err) {
 				// readingGame = false;
 				gotError = true;
@@ -146,8 +170,7 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 		};
 		await frame();
 	} else if (gameReader) {
-		gameReader.amongUs = null;
-		gameReader.checkProcessDelay = 0;
+		gameReader.requestReconnect();
 	}
 });
 
@@ -216,6 +239,35 @@ const keycodeMap = {
 	F10: 0x79,
 	F11: 0x7a,
 	F12: 0x7b,
+	F13: 0x7c,
+	F14: 0x7d,
+	F15: 0x7e,
+	F16: 0x7f,
+	F17: 0x80,
+	F18: 0x81,
+	F19: 0x82,
+	F20: 0x83,
+	F21: 0x84,
+	F22: 0x85,
+	F23: 0x86,
+	F24: 0x87,
+	Insert: 0x2d,
+	PrintScreen: 0x2c,
+	ScrollLock: 0x91,
+	Pause: 0x13,
+	NumLock: 0x90,
+	ContextMenu: 0x5d,
+	Semicolon: 0xba,
+	Equal: 0xbb,
+	Comma: 0xbc,
+	Minus: 0xbd,
+	Period: 0xbe,
+	Slash: 0xbf,
+	Backquote: 0xc0,
+	BracketLeft: 0xdb,
+	Backslash: 0xdc,
+	BracketRight: 0xdd,
+	Quote: 0xde,
 	MouseButton4: 0x05,
 	MouseButton5: 0x06,
 	Numpad0: 0x60,
@@ -233,6 +285,7 @@ const keycodeMap = {
 	NumpadSubtract: 0x6d,
 	NumpadDecimal: 0x6e,
 	NumpadDivide: 0x6f,
+	NumpadEnter: 0x0d,
 	CapsLock: 0x14,
 	Disabled: -1,
 };

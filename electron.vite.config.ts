@@ -19,6 +19,7 @@ export default defineConfig({
 		plugins: [externalizeDepsPlugin()],
 		build: {
 			rollupOptions: {
+				output: { format: 'cjs', entryFileNames: '[name].cjs' },
 				input: {
 					index: resolve(__dirname, 'src/preload/index.ts'),
 				},
@@ -38,6 +39,23 @@ export default defineConfig({
 		define: {
 			global: 'globalThis',
 		},
-		plugins: [react()],
+		plugins: [
+			react(),
+			{
+				name: 'renderer-content-policy',
+				apply: 'build',
+				transformIndexHtml: () => [
+					{
+						tag: 'meta',
+						injectTo: 'head-prepend',
+						attrs: {
+							'http-equiv': 'Content-Security-Policy',
+							content:
+								"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' app: http: https: ws: wss:; img-src 'self' data: static: generate: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' app: blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+						},
+					},
+				],
+			},
+		],
 	},
 });

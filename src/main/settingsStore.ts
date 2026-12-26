@@ -1,10 +1,23 @@
 import Store from 'electron-store';
 import { ipcMain, BrowserWindow } from 'electron';
+import { meetingLayouts } from '../common/meetingLayout';
 import { GamePlatform } from '../common/GamePlatform';
-import { ILobbySettings, ISettings } from '../common/ISettings';
+import { IpcHandlerMessages, IpcRendererMessages } from '../common/ipc-messages';
+import { changeServer, readServerBook, type ServerBook, type ServerChange, serverOrigin } from '../common/serverBook';
+import { ILobbySettings, ISettings, playerConfigs, SocketConfig, StoredPlayerConfig } from '../common/ISettings';
 import { pushToTalkOptions } from '../common/pushToTalkOptions';
+import { defaultVoiceRules, voiceRuleOptions } from '../common/voiceRules';
 
 export { pushToTalkOptions };
+
+const PLAYER_CONFIG_PREFIX = 'playerConfigs.';
+const PLAYER_CONFIG_LIMIT = 200;
+const voiceRuleProperties = Object.fromEntries(
+	Object.entries(voiceRuleOptions).map(([key, options]) => [
+		key,
+		{ type: 'string', enum: options, default: defaultVoiceRules[key] },
+	])
+);
 
 export const settingsStore = new Store<ISettings>({
 	migrations: {
@@ -96,6 +109,17 @@ export const settingsStore = new Store<ISettings>({
 		'3.1.5': (store) => {
 			store.set('playerConfigMap', {});
 		},
+		'3.2.3': (store) => {
+			if (Object.keys(store.get('playerConfigs', {})).length > 0) return;
+			// @ts-ignore
+			const legacy = (store.get('playerConfigMap', {}) ?? {}) as Record<string, SocketConfig>;
+			const carried = Object.entries(legacy)
+				.slice(0, PLAYER_CONFIG_LIMIT)
+				.map(([id, config], index) => [id, { volume: config.volume, isMuted: config.isMuted, index }]);
+			store.set('playerConfigs', Object.fromEntries(carried) as playerConfigs);
+			// @ts-ignore
+			store.delete('playerConfigMap');
+		},
 	},
 	schema: {
 		alwaysOnTop: {
@@ -123,6 +147,10 @@ export const settingsStore = new Store<ISettings>({
 			default: 'https://bettercrewl.ink',
 			format: 'uri',
 		},
+		voiceServers: { type: 'array', default: [] },
+		focusShortcut: { type: 'string', default: 'Disabled' },
+		ghostChatShortcut: { type: 'string', default: 'Disabled' },
+		livingChatShortcut: { type: 'string', default: 'Disabled' },
 		pushToTalkShortcut: {
 			type: 'string',
 			default: 'V',
@@ -151,6 +179,13 @@ export const settingsStore = new Store<ISettings>({
 			type: 'string',
 			default: 'right',
 		},
+		overlayPoint: {
+			type: 'object',
+			properties: { x: { type: 'number', minimum: 0, maximum: 1 }, y: { type: 'number', minimum: 0, maximum: 1 } },
+			required: ['x', 'y'],
+			default: { x: 1, y: 0.5 },
+		},
+		meetingLayout: { type: 'string', enum: [...meetingLayouts], default: 'auto' },
 		meetingOverlay: {
 			type: 'boolean',
 			default: true,
@@ -216,6 +251,10 @@ export const settingsStore = new Store<ISettings>({
 			type: 'boolean',
 			default: true,
 		},
+		muteCueSounds: {
+			type: 'boolean',
+			default: true,
+		},
 		noiseSuppression: {
 			type: 'boolean',
 			default: true,
@@ -228,7 +267,7 @@ export const settingsStore = new Store<ISettings>({
 			type: 'boolean',
 			default: false,
 		},
-		playerConfigMap: {
+		playerConfigs: {
 			type: 'object',
 			default: {},
 			additionalProperties: {
@@ -242,12 +281,18 @@ export const settingsStore = new Store<ISettings>({
 						type: 'boolean',
 						default: false,
 					},
+					index: {
+						type: 'number',
+						default: 0,
+					},
 				},
 			},
 		},
 		myLobbySettings: {
 			type: 'object',
 			properties: {
+				...voiceRuleProperties,
+				cameraFilter: { type: 'boolean', default: defaultVoiceRules.cameraFilter },
 				maxDistance: {
 					type: 'number',
 					default: 5.32,
@@ -292,6 +337,8 @@ export const settingsStore = new Store<ISettings>({
 					type: 'number',
 					default: 0,
 				},
+				visionMultiplier: { type: 'number', default: 0 },
+				voiceDisguise: { type: 'number', minimum: 0, maximum: 100, default: 0 },
 				visionHearing: {
 					type: 'boolean',
 					default: false,
@@ -300,6 +347,9 @@ export const settingsStore = new Store<ISettings>({
 					type: 'boolean',
 					default: false,
 				},
+				muffleClosedDoors: { type: 'boolean', default: false },
+				globalGhostVoice: { type: 'boolean', default: false },
+				externalVoiceChat: { type: 'boolean', default: false },
 				wallsBlockAudio: {
 					type: 'boolean',
 					default: false,
@@ -322,17 +372,23 @@ export const settingsStore = new Store<ISettings>({
 				},
 			},
 			default: {
+				...defaultVoiceRules,
 				maxDistance: 5.32,
 				haunting: false,
 				commsSabotage: false,
 				hearImpostorsInVents: false,
 				hearThroughCameras: false,
 				wallsBlockAudio: false,
+				muffleClosedDoors: false,
+				globalGhostVoice: false,
+				externalVoiceChat: false,
 				deadOnly: false,
 				meetingGhostOnly: false,
 				ghostsCanTalkIngame: false,
 				gracePeriod: 0,
+				voiceDisguise: 0,
 				visionHearing: false,
+				visionMultiplier: 0,
 				publicLobby_on: false,
 				publicLobby_title: '',
 				publicLobby_language: 'en',
@@ -396,6 +452,23 @@ adoptLegacyLobbySettings();
 
 const unsavedSettings = new Map<string, unknown>();
 
+function storedPlayerConfigs(): [string, StoredPlayerConfig][] {
+	return Object.entries(settingsStore.get('playerConfigs', {}) as playerConfigs);
+}
+
+function nextPlayerConfigIndex(): number {
+	let highest = -1;
+	for (const [, config] of storedPlayerConfigs()) if ((config?.index ?? -1) > highest) highest = config.index;
+	return highest + 1;
+}
+
+function evictOldestPlayerConfigs(): void {
+	const entries = storedPlayerConfigs();
+	if (entries.length <= PLAYER_CONFIG_LIMIT) return;
+	const kept = entries.sort(([, a], [, b]) => (b?.index ?? 0) - (a?.index ?? 0)).slice(0, PLAYER_CONFIG_LIMIT);
+	settingsStore.set('playerConfigs', Object.fromEntries(kept) as playerConfigs);
+}
+
 function assignPath(target: Record<string, unknown>, path: string, value: unknown): void {
 	const segments = path.split('.');
 	let cursor = target;
@@ -428,12 +501,66 @@ function broadcastSettings(): void {
 	}
 }
 
+function serverBook() {
+	return readServerBook(settingsStore.get('serverURL'), settingsStore.get('voiceServers'));
+}
+
+function saveServerBook({ serverURL, voiceServers }: ServerBook) {
+	settingsStore.set({ serverURL, voiceServers });
+	broadcastSettings();
+}
+
+export const serverIceBinding = {
+	active: () => serverBook().voiceServers[0].iceProfile,
+	retain(names: Set<string>) {
+		const book = serverBook();
+		const stale = book.voiceServers.filter((entry) => entry.iceProfile && !names.has(entry.iceProfile));
+		if (!stale.length) return;
+		for (const entry of stale) entry.iceProfile = '';
+		settingsStore.set('voiceServers', book.voiceServers);
+		broadcastSettings();
+	},
+};
+
+export function setVoiceServer(server: string): void {
+	const origin = serverOrigin(server);
+	if (!origin) return;
+	saveServerBook(readServerBook(origin, serverBook().voiceServers));
+}
+
 export function initSettingsIpc(): void {
+	const legacyKey = 'serverURLs' as keyof ISettings;
+	const legacy = settingsStore.get(legacyKey);
+	if (Array.isArray(legacy) && !settingsStore.get('voiceServers')?.length) {
+		settingsStore.set('voiceServers', readServerBook(settingsStore.get('serverURL'), legacy).voiceServers);
+		settingsStore.delete(legacyKey);
+	}
+	ipcMain.handle(IpcHandlerMessages.SERVER_CHANGE, (event, current: string, change: ServerChange) => {
+		if (event.sender !== global.settingsWindow?.webContents) return false;
+		const previous = serverBook();
+		if (current !== previous.serverURL) return false;
+		const next = changeServer(previous, change);
+		if (!next) return false;
+		saveServerBook(next);
+		if (
+			previous.serverURL === next.serverURL &&
+			previous.voiceServers[0].iceProfile !== next.voiceServers[0].iceProfile
+		) {
+			global.mainWindow?.webContents.send(IpcRendererMessages.ICE_CHANGED);
+		}
+		return true;
+	});
 	ipcMain.handle('settings:get', () => currentSettings());
 	ipcMain.on('settings:set', (_event, key: string, value: unknown, persist = true) => {
+		if (/^(?:voiceServers|serverURL)(?:\.|$)/.test(key)) return;
 		if (persist) {
 			unsavedSettings.delete(key);
-			settingsStore.set(key as never, value as never);
+			if (key.startsWith(PLAYER_CONFIG_PREFIX)) {
+				settingsStore.set(key as never, { ...(value as SocketConfig), index: nextPlayerConfigIndex() } as never);
+				evictOldestPlayerConfigs();
+			} else {
+				settingsStore.set(key as never, value as never);
+			}
 		} else {
 			unsavedSettings.set(key, value);
 		}

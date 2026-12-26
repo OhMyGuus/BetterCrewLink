@@ -3,6 +3,8 @@ import { TFunction } from 'i18next';
 import Button from '@mui/material/Button';
 import { ISettings } from '../../../common/ISettings';
 import languages from '../../language/languages';
+import { translators } from '../../language/translators';
+import ReleaseNotes from '../../components/ReleaseNotes';
 import { ConfirmApi, SelectRow, SettingRow, SettingsSection } from '../SettingsControls';
 
 export interface GeneralSectionProps {
@@ -22,15 +24,18 @@ const GeneralSection: React.FC<GeneralSectionProps> = function ({
 	resetDefaults,
 	confirm,
 }) {
+	const credits = translators(settings.language);
 	return (
 		<>
 			<SettingsSection title={t('settings.general')}>
 				<SelectRow
 					label={t('settings.language')}
+					description={credits ? t('settings.translators', { names: credits }) : undefined}
 					value={settings.language}
 					options={Object.entries(languages).map(([key, value]) => ({ value: key, label: value.name }))}
 					onChange={(value) => setSettings('language', value)}
 				/>
+				<ReleaseNotes />
 			</SettingsSection>
 
 			<SettingsSection title={t('settings.troubleshooting.title')}>

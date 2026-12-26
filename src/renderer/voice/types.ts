@@ -1,6 +1,8 @@
 import { AudioConnected, ClientBoolMap, SocketClientMap, numberStringMap } from '../../common/AmongUsState';
 import { ILobbySettings } from '../../common/ISettings';
+import { defaultVoiceRules } from '../../common/voiceRules';
 import { VADOptions } from '../lib/vad';
+import type { ListeningMode } from './listening';
 
 export interface ExtendedAudioElement extends HTMLAudioElement {
 	setSinkId: (sinkId: string) => Promise<void>;
@@ -10,18 +12,17 @@ export interface PeerAudioNodes {
 	stream: MediaStream;
 	dummyAudioElement: HTMLAudioElement;
 	gain: GainNode;
+	targetGain: number;
+	positionX: number;
+	positionY: number;
 	pan: PannerNode;
-	reverb: ConvolverNode;
 	muffle: BiquadFilterNode;
 	source: MediaStreamAudioSourceNode;
 	reverbConnected: boolean;
 	muffleConnected: boolean;
 }
 
-export interface ClientPeerConfig {
-	forceRelayOnly: boolean;
-	iceServers: RTCIceServer[];
-}
+export type { PeerConfig as ClientPeerConfig } from '../../common/protocol/events';
 
 export const DEFAULT_ICE_CONFIG: RTCConfiguration = {
 	iceTransportPolicy: 'all',
@@ -44,6 +45,7 @@ export const DEFAULT_ICE_CONFIG_TURN: RTCConfiguration = {
 };
 
 export const defaultLobbySettings: ILobbySettings = {
+	...defaultVoiceRules,
 	maxDistance: 5.32,
 	haunting: false,
 	hearImpostorsInVents: false,
@@ -54,14 +56,25 @@ export const defaultLobbySettings: ILobbySettings = {
 	deadOnly: false,
 	hearThroughCameras: false,
 	wallsBlockAudio: false,
+	muffleClosedDoors: false,
+	globalGhostVoice: false,
+	externalVoiceChat: false,
 	meetingGhostOnly: false,
 	ghostsCanTalkIngame: false,
 	gracePeriod: 0,
+	voiceDisguise: 0,
 	visionHearing: false,
+	visionMultiplier: 0,
 	publicLobby_on: false,
 	publicLobby_title: '',
 	publicLobby_language: 'en',
 };
+
+const lobbyKeys = Object.keys(defaultLobbySettings) as (keyof ILobbySettings)[];
+
+export function lobbySettingsChanged(previous: ILobbySettings | null, current: ILobbySettings): boolean {
+	return !previous || lobbyKeys.some((key) => previous[key] !== current[key]);
+}
 
 export const GRACE_PERIOD_MIN = 0;
 export const GRACE_PERIOD_MAX = 10;
@@ -74,6 +87,7 @@ export function clampGracePeriod(value: unknown): number {
 }
 
 export interface VoiceSnapshot {
+	listeningMode: ListeningMode;
 	connected: boolean;
 	error: string;
 	talking: boolean;

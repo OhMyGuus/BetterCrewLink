@@ -1,5 +1,5 @@
 import { app, dialog, ipcMain, shell } from 'electron';
-import { platform, homedir } from 'os';
+import { platform } from 'os';
 import registryJs from 'registry-js';
 const { enumerateValues, enumerateKeys, HKEY } = registryJs;
 import {
@@ -9,15 +9,36 @@ import {
 	GamePlatformMap,
 	PlatformRunType,
 } from '../common/GamePlatform';
-import vdfParser from 'vdf-parser';
-const { parse } = vdfParser;
-import spawn from 'cross-spawn';
+import { hasLinuxSteamGame } from './linuxSteam';
+import { links } from '../common/externalLinks';
+import { commandDescription, validCustomPlatform } from './gameLaunch';
+import { trustedSender } from './rendererSecurity';
+import { settingsStore } from './settingsStore';
+import { spawn } from 'cross-spawn';
 import path from 'path';
 import fs from 'fs';
 
 import { IpcMessages, IpcOverlayMessages, IpcSettingsMessages } from '../common/ipc-messages';
 
-// Listeners are fire and forget, they do not have "responses" or return values
+let launchers: GamePlatformMap = {};
+const approvedCommands = new Set<string>();
+
+async function confirmCustomLaunch(platform: GamePlatformInstance) {
+	const command = commandDescription(platform);
+	if (approvedCommands.has(command)) return true;
+	const result = await dialog.showMessageBox(global.mainWindow, {
+		type: 'question',
+		message: 'Allow this custom game command for this session?',
+		detail: command,
+		buttons: ['Cancel', 'Allow'],
+		cancelId: 0,
+		defaultId: 0,
+	});
+	if (result.response !== 1) return false;
+	approvedCommands.add(command);
+	return true;
+}
+
 export const initializeIpcListeners = (): void => {
 	ipcMain.on(IpcMessages.SHOW_ERROR_DIALOG, (e, opts: { title: string; content: string }) => {
 		if (typeof opts === 'object' && opts && typeof opts.title === 'string' && typeof opts.content === 'string') {
@@ -25,15 +46,18 @@ export const initializeIpcListeners = (): void => {
 		}
 	});
 
-	ipcMain.on(IpcMessages.OPEN_AMONG_US_GAME, (_, platform: GamePlatformInstance) => {
+	ipcMain.on(IpcMessages.OPEN_AMONG_US_GAME, async (event, key: string) => {
+		if (!trustedSender(event) || event.sender !== global.mainWindow?.webContents) return;
+		if (typeof key !== 'string' || !Object.hasOwn(launchers, key)) return;
+		const platform = launchers[key];
 		const error = () => dialog.showErrorBox('Error', 'Could not start the game.');
 
 		if (platform.launchType === PlatformRunType.URI) {
-			// Just open the URI if we can to launch the game
-			// TODO: Try to add error checking here
-			shell.openExternal(platform.runPath);
+			shell.openExternal(platform.runPath).catch(error);
 		} else if (platform.launchType === PlatformRunType.EXE) {
 			try {
+				if (!platform.default && !(await confirmCustomLaunch(platform))) return;
+				if (!trustedSender(event)) return;
 				const process = spawn(path.join(platform.runPath, platform.execute[0]), platform.execute.slice(1), {
 					detached: true,
 					stdio: 'ignore',
@@ -51,7 +75,13 @@ export const initializeIpcListeners = (): void => {
 		app.quit();
 	});
 
-	ipcMain.on(IpcMessages.SEND_TO_OVERLAY, (_, event: IpcOverlayMessages, ...args: unknown[]) => {
+	ipcMain.on(IpcMessages.SEND_TO_OVERLAY, (sender, event: IpcOverlayMessages, ...args: unknown[]) => {
+		if (
+			!trustedSender(sender) ||
+			sender.sender !== global.mainWindow?.webContents ||
+			!Object.values(IpcOverlayMessages).includes(event)
+		)
+			return;
 		try {
 			if (global.overlay) global.overlay.webContents.send(event, ...args);
 		} catch {
@@ -59,7 +89,13 @@ export const initializeIpcListeners = (): void => {
 		}
 	});
 
-	ipcMain.on(IpcMessages.SEND_TO_SETTINGS, (_, event: IpcSettingsMessages, ...args: unknown[]) => {
+	ipcMain.on(IpcMessages.SEND_TO_SETTINGS, (sender, event: IpcSettingsMessages, ...args: unknown[]) => {
+		if (
+			!trustedSender(sender) ||
+			sender.sender !== global.mainWindow?.webContents ||
+			!Object.values(IpcSettingsMessages).includes(event)
+		)
+			return;
 		try {
 			if (global.settingsWindow) global.settingsWindow.webContents.send(event, ...args);
 		} catch {
@@ -67,17 +103,18 @@ export const initializeIpcListeners = (): void => {
 		}
 	});
 
-	ipcMain.on(
-		IpcMessages.SEND_TO_MAINWINDOW,
-		(_, event: IpcOverlayMessages | IpcSettingsMessages, ...args: unknown[]) => {
-			console.log('SEND TO MAINWINDOW CALLLED');
-			try {
-				if (global.mainWindow) global.mainWindow.webContents.send(event, ...args);
-			} catch {
-				/*empty*/
-			}
+	ipcMain.on(IpcMessages.SEND_TO_MAINWINDOW, (sender, event: IpcOverlayMessages | IpcSettingsMessages) => {
+		if (!trustedSender(sender)) return;
+		const overlay = sender.sender === global.overlay?.webContents && event === IpcOverlayMessages.REQUEST_INITVALUES;
+		const settings =
+			sender.sender === global.settingsWindow?.webContents && event === IpcSettingsMessages.REQUEST_INITVALUES;
+		if (!overlay && !settings) return;
+		try {
+			if (global.mainWindow) global.mainWindow.webContents.send(event);
+		} catch {
+			/*empty*/
 		}
-	);
+	});
 
 	ipcMain.on(IpcMessages.QUIT_CREWLINK, () => {
 		try {
@@ -103,7 +140,12 @@ export const initializeIpcListeners = (): void => {
 // or the caller should be "await"'ing them.  If neither of these are the case
 // consider making it a "listener" instead for performance and readability
 export const initializeIpcHandlers = (): void => {
-	ipcMain.handle(IpcMessages.REQUEST_PLATFORMS_AVAILABLE, (_, customPlatforms: GamePlatformMap) => {
+	ipcMain.handle('open-external', (event, url: string) => {
+		if (!trustedSender(event) || !Object.values(links).includes(url)) return;
+		return shell.openExternal(url);
+	});
+	ipcMain.handle(IpcMessages.REQUEST_PLATFORMS_AVAILABLE, async (event) => {
+		if (!trustedSender(event) || event.sender !== global.mainWindow?.webContents) return {};
 		const desktop_platform = platform();
 
 		// Assume all game platforms are unavailable unless proven otherwise
@@ -149,28 +191,15 @@ export const initializeIpcHandlers = (): void => {
 					availableGamePlatforms[GamePlatform.MICROSOFT].runPath = value_found.data as string;
 				}
 			}
-		} else if (desktop_platform === 'linux') {
-			// Add platform to availableGamePlatforms and setup data if platform is available, do nothing otherwise
-			try {
-				const vdfString = fs.readFileSync(homedir() + '/.steam/registry.vdf').toString();
-				const vdfObject = parse(vdfString) as {
-					Registry: { HKCU: { Software: { Valve: { Steam: { Apps: { 945360: { installed: number } } } } } } };
-				};
-				//checks if Among Us's listed as installed in the .vdf-file
-				if (vdfObject['Registry']['HKCU']['Software']['Valve']['Steam']['Apps']['945360']['installed'] == 1) {
-					availableGamePlatforms[GamePlatform.STEAM] = DefaultGamePlatforms[GamePlatform.STEAM];
-				}
-			} catch {
-				/* empty */
-			}
+		} else if (desktop_platform === 'linux' && (await hasLinuxSteamGame())) {
+			availableGamePlatforms[GamePlatform.STEAM] = DefaultGamePlatforms[GamePlatform.STEAM];
 		}
 
-		// Deal with custom client-added platforms
-		for (const key in customPlatforms) {
-			const game_platform = customPlatforms[key];
+		const customPlatforms: GamePlatformMap = settingsStore.get('customPlatforms');
+		for (const [key, game_platform] of Object.entries(customPlatforms)) {
+			if (!validCustomPlatform(key, game_platform)) continue;
 
 			if (game_platform.launchType === PlatformRunType.URI) {
-				// I really have no clue how to check this, so we're trusting they exist
 				availableGamePlatforms[key] = game_platform;
 			} else if (game_platform.launchType === PlatformRunType.EXE) {
 				try {
@@ -182,6 +211,7 @@ export const initializeIpcHandlers = (): void => {
 			}
 		}
 
+		launchers = availableGamePlatforms;
 		return availableGamePlatforms;
 	});
 };

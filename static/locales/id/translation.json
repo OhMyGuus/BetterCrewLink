@@ -50,7 +50,49 @@
 			"host_you": "Kamu",
 			"host_unknown": "Tidak diketahui",
 			"no_lobby": "Belum masuk lobi. Gabung atau buat game untuk melihat setelan.",
-			"mine_notice": "Setelanmu berlaku untuk semua saat kamu menjadi host."
+			"mine_notice": "Setelanmu berlaku untuk semua saat kamu menjadi host.",
+			"range_mode": "Jangkauan pendengaran",
+			"voice_rules": {
+				"title": "Aturan suara selama tugas",
+				"crewGhostHear": "Siapa yang bisa mendengar hantu kru?",
+				"crewGhostTalk": "Siapa yang bisa mendengar hantu kru?",
+				"impostorGhostHear": "Siapa yang bisa mendengar hantu imposter?",
+				"impostorGhostTalk": "Siapa yang bisa mendengar hantu imposter?",
+				"ghostHearStatus": "Siapa yang bisa mendengar berdasarkan status hidup?",
+				"ghostTalkStatus": "Siapa yang bisa mendengar hantu berdasarkan status hidup?",
+				"ghostTalkStatus_help": "Secara default hanya hantu dan, jika diaktifkan, imposter yang mendengar hantu. Memilih Semua atau Hanya Hidup juga memungkinkan kru yang hidup mendengar hantu. Batasan peran tetap berlaku.",
+				"impostorChannel": "Jarak antara imposter yang hidup",
+				"impostorChannel_help": "Anda dapat membatasi obrolan tim ke pemain terdekat selama sabotase komunikasi. Radio pribadi berfungsi secara independen.",
+				"ventFilter": "Siapa yang mendengar suara meredup di sekitar ventilasi?",
+				"cameraFilter": "Redupkan suara melalui kamera",
+				"cameraFilter_help": "Aktifkan pendengaran melalui kamera terlebih dahulu.",
+				"all": "Semua orang",
+				"crew": "Kru saja",
+				"impostors": "Imposter saja",
+				"none": "Tidak ada",
+				"living": "Hanya yang hidup",
+				"dead": "Hanya hantu",
+				"default": "Default",
+				"nearby": "Dekat",
+				"global": "Di mana saja",
+				"globalExceptComms": "Lokal jika komunikasi gagal",
+				"inside": "Hanya di dalam ventilasi",
+				"outside": "Hanya di luar ventilasi",
+				"off": "Tidak ada"
+			},
+			"range_live": "Jari-jari cahaya Anda adalah {{radius}} unit. Jangkauan pendengaran Anda adalah {{distance}} unit.",
+			"range_unavailable": "Jari-jari cahaya tidak tersedia. Jangkauan pendengaran adalah satu unit.",
+			"range_fixed": "Tetap",
+			"range_vision": "Jari-jari visi lokal",
+			"range_legacy": "Visi (kompatibilitas)",
+			"distance_scale": "{{ratio}}× jangkauan default BCL",
+			"range_help": "1x mengikuti radius cahaya saat ini Anda selama bermain. Arah senter diabaikan. Bacaan yang hilang menggunakan satu unit.",
+			"muffle_closed_doors": "Peredam suara melalui pintu tertutup tanpa mematikan mereka",
+			"global_ghost_voice": "Hantu dapat saling mendengar di seluruh peta",
+			"external_voice": "Gunakan BCL bersamaan dengan aplikasi obrolan suara lain",
+			"external_voice_description": "BCL diam di lobi. Hanya hantu yang saling mendengar saat rapat. Saat tugas, hantu mendengar pemain hidup, tapi gunakan aplikasi lain untuk berbicara satu sama lain. Kelola aplikasi lain secara terpisah.",
+			"voice_disguise": "Kekuatan penyamaran suara",
+			"voice_disguise_hint": "Ubah suara selama tugas ketika pemain memakai penyamaran. Atur ke 0% untuk mematikan."
 		},
 		"players": {
 			"title": "Pemain",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Hentikan Uji Speaker",
 			"test_microphone_start": "Tes Mikrofon",
 			"test_microphone_stop": "Hentikan Tes Mikrofon",
-			"mode": "Mode Suara"
+			"mode": "Mode Suara",
+			"mute_cue_sounds": "Matikan dan bisukan suara",
+			"listen_all": "Dengarkan semua suara yang diizinkan",
+			"listen_living": "Hanya dengarkan pemain yang masih hidup",
+			"listen_ghosts": "Hanya dengarkan hantu"
 		},
 		"keyboard": {
 			"title": "Pintasan Keyboard",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Radio Penipu",
 			"hint": "Klik pintasan, lalu tekan tombol papan ketik atau tetikus. Escape menonaktifkannya.",
 			"press_key": "Tekan tombol…",
-			"disabled": "Nonaktif"
+			"disabled": "Nonaktif",
+			"focus": "Tampilkan atau minimalkan BetterCrewLink",
+			"ghost_chat": "Sebagai hantu, aktifkan/matikan pendengaran terhadap pemain hidup",
+			"living_chat": "Hidupkan suara pemain yang masih hidup saat mati"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Kanan dengan Latar",
 				"left": "Kiri",
 				"left1": "Kiri dengan Latar"
-			}
+			},
+			"custom": "Posisi kustom",
+			"place_hint": "Seret BCL untuk memilih posisi. Penempatan dalam game berakhir setelah 20 detik.",
+			"place_live": "Gerakkan di dalam game",
+			"place_reset": "Atur ulang posisi",
+			"place_offline": "Overlay disembunyikan. Gunakan pratinjau.",
+			"layout": "Tata letak rapat",
+			"auto": "Otomatis",
+			"classic": "Klasik (2 kolom)",
+			"standard": "Standar (3 kolom)"
 		},
 		"advanced": {
 			"title": "Lanjutan",
@@ -124,7 +182,29 @@
 			"voice_server": "Server Suara",
 			"invalid_url": "URL tidak valid",
 			"voice_server_warning": "Opsi ini hanya untuk pengguna tingkat lanjut. Server lain bisa mencuri info Anda atau merusak BetterCrewLink.",
-			"reset_default": "Setel Ulang Bawaan"
+			"reset_default": "Setel Ulang Bawaan",
+			"srv_find": "Temukan via DNS",
+			"srv_found": "Server ditemukan. Periksa alamat sebelum menyimpan.",
+			"srv_missing": "Tidak ada target SRV yang ditemukan. Masukkan domain tanpa port atau simpan alamat langsung.",
+			"ice_title": "Profil STUN dan TURN",
+			"ice_hint": "Pilih server koneksi untuk perangkat ini.",
+			"ice_manage": "Kelola",
+			"ice_help": "Menyimpan akan menghubungkan suara kembali. Kebutuhan relay server memiliki prioritas. NAT Fix memerlukan TURN.",
+			"ice_active": "Profil aktif",
+			"ice_server": "Server suara default",
+			"ice_new": "Profil baru",
+			"ice_remove": "Hapus",
+			"ice_name": "Nama profil",
+			"ice_urls": "Satu URL server per baris",
+			"ice_user": "Username TURN",
+			"ice_password": "Kata sandi TURN",
+			"ice_invalid": "Periksa semua profil. Gunakan nama unik dan URL STUN atau TURN yang valid. Berikan username dan kata sandi hanya untuk TURN.",
+			"ice_read": "Tidak dapat membaca profil. Mengatur ulang akan menghapus semua profil koneksi.",
+			"ice_write": "Tidak dapat menyimpan dengan aman. Periksa keyring sistem Anda.",
+			"ice_reset": "Hapus semua profil",
+			"protocol": "Buka tautan bettercrewlink:// dengan aplikasi ini",
+			"protocol_hint": "Windows akan menggunakan BCL untuk membuka tautan ini. Anda harus mengonfirmasi setiap server suara HTTPS yang disarankan sebelum beralih.",
+			"protocol_error": "Windows tidak dapat mengubah asosiasi tautan."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Pulihkan Bawaan",
 			"restore_warning": "Ini akan menyetel ulang SEMUA penyetelan ke nilai bawaannya.",
 			"warning": "Tidak tersedia sebagai host dalam permainan!"
+		},
+		"translators": "Diterjemahkan oleh {{names}}",
+		"release_notes": {
+			"title": "Apa yang baru?",
+			"audio": "Pengatur volume menawarkan kontrol lebih halus untuk suara pelan. Tingkat tersimpan Anda tetap sama.",
+			"lobby": "Host dapat meredupkan suara melalui pintu tertutup, memungkinkan hantu berbicara di seluruh peta, atau menggabungkan BCL dengan aplikasi suara kedua.",
+			"shortcuts": "Pintasan baru menghadirkan BCL ke depan atau menyembunyikan suara pemain yang hidup saat Anda menjadi hantu.",
+			"game": "BCL mendeteksi permainan bebas dan peta yang dipilih pada versi Steam dan Epic yang didukung. Sorotan pertemuan menyesuaikan dengan jendela lebar."
+		},
+		"servers": {
+			"list": "Server disimpan · favorit terlebih dahulu, lalu yang paling baru digunakan",
+			"add": "Server baru",
+			"name": "Nama server (opsional)",
+			"favorite": "Favorit",
+			"remove": "Hapus",
+			"use": "Simpan dan gunakan",
+			"probe": "Periksa koneksi",
+			"checking": "Memeriksa koneksi…",
+			"online": "Terhubung · sinyal kompatibel",
+			"legacy": "Terhubung · protokol belum dikonfirmasi",
+			"incompatible": "Terhubung · sinyal tidak kompatibel",
+			"offline": "Server tidak dapat dijangkau",
+			"ice": "Profil ICE untuk server ini",
+			"inherit": "Gunakan pengaturan ICE aktif",
+			"conflict": "Alamat tersebut sudah disimpan. Pilih dari daftar.",
+			"invalid": "Masukkan asal HTTP atau HTTPS tanpa jalur, kueri, atau login.",
+			"failed": "Gagal menyimpan pengaturan server. Buka dialog ini lagi dan coba lagi."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Pemain",
 			"mods": "Modifikasi",
 			"language": "Bahasa"
-		}
+		},
+		"unavailable": "Tidak dapat mencapai server lobi. Periksa server suara di pengaturan."
 	},
 	"buttons": {
 		"default": "Bawaan",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Kustom"
 	},
-	"translator_name": "LaneGL"
+	"translator_name": "LaneGL",
+	"updater": {
+		"available": "Pembaruan {{version}} tersedia",
+		"download": "Unduh di latar belakang",
+		"later": "Nanti",
+		"ready": "Pembaruan {{version}} siap",
+		"prompt": "Mulai ulang BetterCrewLink sekarang atau instal pembaruan saat keluar.",
+		"install": "Mulai ulang dan instal",
+		"defer": "Instal saat keluar",
+		"error": "Pembaruan gagal",
+		"manual": "Unduh secara manual",
+		"dismiss": "Tutup"
+	}
 }

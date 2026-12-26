@@ -1,48 +1,235 @@
-import React, { useEffect, useState } from 'react';
-import Alert from '@mui/material/Alert';
-import { DialogContent, DialogTitle, DialogActions, Dialog, Button, TextField } from '@mui/material';
-import type { SxProps, Theme } from '@mui/material';
-import { isHttpUri, isHttpsUri } from 'valid-url';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+	Alert,
+	Button,
+	Checkbox,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
+	FormControlLabel,
+	MenuItem,
+	Stack,
+	TextField,
+} from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { ipcRenderer } from '../lib/electron-bridge';
+import { IpcHandlerMessages } from '../../common/ipc-messages';
+import {
+	defaultVoiceServer,
+	newServer,
+	readServerBook,
+	serverConflict,
+	serverNameLimit,
+	serverOrigin,
+	sortedServers,
+	type ServerBook,
+	type ServerChange,
+	type VoiceServer,
+} from '../../common/serverBook';
+import { probeServer, type ProbeResult } from '../../common/serverProbe';
 
-type URLInputProps = {
-	t: (key: string) => string;
-	initialURL: string;
-	onValidURL: (url: string) => void;
-	sx?: SxProps<Theme>;
-};
-
-function validateServerUrl(uri: string): boolean {
-	try {
-		if (!isHttpUri(uri) && !isHttpsUri(uri)) return false;
-		const url = new URL(uri);
-		if (url.hostname === 'discord.gg') return false;
-		if (url.pathname !== '/') return false;
-		return true;
-	} catch {
-		return false;
-	}
+interface ServerDialogProps {
+	book: ServerBook;
+	close: () => void;
 }
 
-const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, onValidURL, sx }: URLInputProps) {
-	const [isValidURL, setURLValid] = useState(true);
-	const [currentURL, setCurrentURL] = useState(initialURL);
-	const [open, setOpen] = useState(false);
-
+function ServerDialog({ book, close }: ServerDialogProps) {
+	const { t } = useTranslation();
+	const label = (key: string) => t('settings.servers.' + key);
+	const [original, setOriginal] = useState(book.serverURL);
+	const [entry, setEntry] = useState(book.voiceServers[0]);
+	const [profiles, setProfiles] = useState<string[]>([]);
+	const [iceError, setIceError] = useState(false);
+	const [notice, setNotice] = useState('');
+	const [pending, setPending] = useState(false);
+	const [result, setResult] = useState<ProbeResult | 'checking'>();
+	const probe = useRef<AbortController | null>(null);
+	const conflict = serverConflict(book, original, entry.url);
+	const origin = serverOrigin(entry.url);
+	const disabled = pending || !origin || conflict;
 	useEffect(() => {
-		setCurrentURL(initialURL);
-		setURLValid(true);
-	}, [initialURL]);
+		let disposed = false;
+		void ipcRenderer
+			.invoke(IpcHandlerMessages.ICE_PROFILE_NAMES)
+			.then((names) => {
+				if (!disposed && Array.isArray(names)) setProfiles(names);
+			})
+			.catch(() => {
+				if (!disposed) setIceError(true);
+			});
+		return () => {
+			disposed = true;
+			probe.current?.abort();
+		};
+	}, []);
 
-	function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-		const url = event.target.value.trim();
-		setCurrentURL(url);
-		if (validateServerUrl(url)) {
-			setURLValid(true);
-		} else {
-			setURLValid(false);
+	function edit(changes: Partial<VoiceServer>) {
+		if ('url' in changes) {
+			probe.current?.abort();
+			setResult(undefined);
+			setNotice('');
+		}
+		setEntry({ ...entry, ...changes });
+	}
+
+	function select(url: string) {
+		const item = book.voiceServers.find((server) => server.url === url);
+		setOriginal(item?.url ?? '');
+		edit(item ?? newServer(url));
+	}
+
+	async function check() {
+		probe.current?.abort();
+		const check = new AbortController();
+		probe.current = check;
+		setResult('checking');
+		const status = await probeServer(entry.url, check.signal);
+		if (!check.signal.aborted) setResult(status);
+	}
+
+	async function discover() {
+		setPending(true);
+		try {
+			const target = serverOrigin(await ipcRenderer.invoke(IpcHandlerMessages.DISCOVER_SERVER, entry.url));
+			if (target) edit({ url: target });
+			setNotice(t(target ? 'settings.advanced.srv_found' : 'settings.advanced.srv_missing'));
+		} catch {
+			setNotice(t('settings.advanced.srv_missing'));
+		} finally {
+			setPending(false);
 		}
 	}
 
+	async function save(change: ServerChange) {
+		setPending(true);
+		try {
+			if (await ipcRenderer.invoke(IpcHandlerMessages.SERVER_CHANGE, book.serverURL, change)) return close();
+			setNotice(label('failed'));
+		} catch {
+			setNotice(label('failed'));
+		} finally {
+			setPending(false);
+		}
+	}
+
+	return (
+		<Dialog fullWidth maxWidth="sm" open onClose={pending ? undefined : close}>
+			<DialogTitle>{t('settings.advanced.change_server')}</DialogTitle>
+			<DialogContent>
+				<Stack spacing={2} sx={{ pt: 1 }}>
+					<TextField
+						select
+						label={label('list')}
+						slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+						value={original}
+						onChange={(e) => select(e.target.value)}
+						disabled={pending}
+					>
+						<MenuItem value="">{label('add')}</MenuItem>
+						{sortedServers(book).map((item) => (
+							<MenuItem key={item.url} value={item.url}>
+								{item.favorite ? '★ ' : ''}
+								{item.name ? item.name + ' · ' : ''}
+								{item.url}
+							</MenuItem>
+						))}
+					</TextField>
+					<Stack direction="row" spacing={1}>
+						<Button onClick={() => select('')} disabled={pending}>
+							{label('add')}
+						</Button>
+						<Button
+							disabled={!original || original === book.serverURL || pending}
+							color="error"
+							onClick={() => save({ action: 'remove', original })}
+						>
+							{label('remove')}
+						</Button>
+					</Stack>
+					<TextField
+						label={label('name')}
+						value={entry.name}
+						onChange={(e) => edit({ name: e.target.value })}
+						slotProps={{ htmlInput: { maxLength: serverNameLimit } }}
+						disabled={pending}
+					/>
+					<TextField
+						label={t('settings.advanced.voice_server')}
+						value={entry.url}
+						onChange={(e) => edit({ url: e.target.value })}
+						placeholder="https://voice.example.org"
+						spellCheck={false}
+						disabled={pending}
+						error={conflict || (!!entry.url && !origin)}
+						helperText={conflict ? label('conflict') : entry.url && !origin ? label('invalid') : ''}
+					/>
+					<Stack direction="row" spacing={1}>
+						<Button disabled={!origin || pending} onClick={discover}>
+							{t('settings.advanced.srv_find')}
+						</Button>
+						<Button disabled={!origin || pending || result === 'checking'} onClick={check}>
+							{label('probe')}
+						</Button>
+					</Stack>
+					{result && (
+						<Alert severity={result === 'online' ? 'success' : result === 'checking' ? 'info' : 'warning'}>
+							{label(result)}
+						</Alert>
+					)}
+					{iceError && <Alert severity="warning">{t('settings.advanced.ice_read')}</Alert>}
+					<TextField
+						select
+						label={label('ice')}
+						slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+						value={entry.iceProfile}
+						onChange={(e) => edit({ iceProfile: e.target.value })}
+						disabled={pending || iceError}
+					>
+						<MenuItem value="">{label('inherit')}</MenuItem>
+						{entry.iceProfile && !profiles.includes(entry.iceProfile) && (
+							<MenuItem disabled value={entry.iceProfile}>
+								{entry.iceProfile}
+							</MenuItem>
+						)}
+						{profiles.map((name) => (
+							<MenuItem key={name} value={name}>
+								{name}
+							</MenuItem>
+						))}
+					</TextField>
+					<FormControlLabel
+						control={
+							<Checkbox
+								checked={entry.favorite}
+								disabled={pending}
+								onChange={(e) => edit({ favorite: e.target.checked })}
+							/>
+						}
+						label={label('favorite')}
+					/>
+					{notice && <Alert severity="info">{notice}</Alert>}
+					<Alert severity="warning">{t('settings.advanced.voice_server_warning')}</Alert>
+				</Stack>
+			</DialogContent>
+			<DialogActions sx={{ flexWrap: 'wrap' }}>
+				<Button disabled={pending} onClick={() => select(defaultVoiceServer)}>
+					{t('settings.advanced.reset_default')}
+				</Button>
+				<Button disabled={pending} onClick={close}>
+					{t('buttons.cancel')}
+				</Button>
+				<Button variant="contained" disabled={disabled} onClick={() => save({ action: 'use', original, entry })}>
+					{label('use')}
+				</Button>
+			</DialogActions>
+		</Dialog>
+	);
+}
+
+export default function ServerURLInput({ initialURL, saved }: { initialURL: string; saved?: VoiceServer[] }) {
+	const { t } = useTranslation();
+	const [book, setBook] = useState<ServerBook>();
 	return (
 		<>
 			<Button
@@ -50,66 +237,11 @@ const RawServerURLInput: React.FC<URLInputProps> = function ({ t, initialURL, on
 				color="secondary"
 				size="small"
 				sx={{ whiteSpace: 'nowrap' }}
-				onClick={() => setOpen(true)}
+				onClick={() => setBook(readServerBook(initialURL, saved))}
 			>
 				{t('settings.advanced.change_server')}
 			</Button>
-			<Dialog fullWidth maxWidth="sm" open={open} onClose={() => setOpen(false)}>
-				<DialogTitle>{t('settings.advanced.change_server')}</DialogTitle>
-				<DialogContent sx={sx}>
-					<TextField
-						fullWidth
-						error={!isValidURL}
-						spellCheck={false}
-						label={t('settings.advanced.voice_server')}
-						value={currentURL}
-						onChange={handleChange}
-						variant="outlined"
-						color="primary"
-						helperText={isValidURL ? '' : t('settings.advanced.voice_server')}
-					/>
-					<Alert severity="error">{t('settings.advanced.voice_server_warning')}</Alert>
-					<Button
-						color="primary"
-						variant="contained"
-						onClick={() => {
-							setOpen(false);
-							setURLValid(true);
-							onValidURL('https://bettercrewl.ink');
-						}}
-					>
-						{t('settings.advanced.reset_default')}
-					</Button>
-				</DialogContent>
-				<DialogActions>
-					<Button
-						color="primary"
-						onClick={() => {
-							setURLValid(true);
-							setOpen(false);
-							setCurrentURL(initialURL);
-						}}
-					>
-						{t('buttons.cancel')}
-					</Button>
-					<Button
-						disabled={!isValidURL}
-						color="primary"
-						onClick={() => {
-							setOpen(false);
-							let url = currentURL;
-							if (url.endsWith('/')) url = url.substring(0, url.length - 1);
-							onValidURL(url);
-						}}
-					>
-						{t('buttons.confirm')}
-					</Button>
-				</DialogActions>
-			</Dialog>
+			{book && <ServerDialog book={book} close={() => setBook(undefined)} />}
 		</>
 	);
-};
-
-const ServerURLInput = React.memo(RawServerURLInput);
-
-export default ServerURLInput;
+}

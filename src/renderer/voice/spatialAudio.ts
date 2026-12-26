@@ -1,7 +1,8 @@
 import { AmongUsState, GameState, Player } from '../../common/AmongUsState';
 import { ISettings, ILobbySettings } from '../../common/ISettings';
-import { AmongUsMaps, CameraLocation } from '../../common/AmongusMap';
-import { poseCollide } from '../../common/ColliderMap';
+import { AmongUsMaps, CameraLocation, MapType, onUpperDeck } from '../../common/AmongusMap';
+import { audioObstacle } from '../../common/ColliderMap';
+import { ghostVoiceAllowed, globalImpostorVoice, ventFilterEnabled } from '../../common/voiceRules';
 
 export interface MuffleSetting {
 	type: BiquadFilterType;
@@ -26,7 +27,6 @@ export interface VoiceAudioInput {
 export interface VoiceAudioResult {
 	gain: number;
 	panPosition: [number, number] | null;
-	panMaxDistance: number | null;
 	muffle: MuffleSetting | false | null;
 	reverb: boolean | null;
 }
@@ -41,23 +41,30 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 	const result: VoiceAudioResult = {
 		gain: 0,
 		panPosition: null,
-		panMaxDistance: null,
 		muffle: null,
 		reverb: null,
 	};
 
-	if (other.disconnected || other.isDummy) {
+	if (me.disconnected || other.disconnected || other.isDummy) {
 		return result;
 	}
 
+	if (activeLobbySettings.externalVoiceChat) {
+		if (state.gameState === GameState.LOBBY) return result;
+		if (state.gameState === GameState.DISCUSSION && !(me.isDead && other.isDead)) return result;
+		if (state.gameState === GameState.TASKS && me.isDead && other.isDead) return result;
+	}
+
 	let panPos: [number, number] = [other.x - me.x, other.y - me.y];
-	let endGain = 0;
+	let endGain: number;
 	let wallCheckEnabled = false;
 	let skipDistanceCheck = false;
 	let muffleEnabled = false;
+	let behindDoor = false;
 	const onImpostorRadio =
 		activeLobbySettings.impostorRadioEnabled &&
 		other.isImpostor &&
+		!other.isDead &&
 		impostorRadioClientId !== -1 &&
 		other.clientId === impostorRadioClientId;
 
@@ -69,22 +76,24 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 			endGain = 1;
 			break;
 
-		case GameState.TASKS:
+		case GameState.TASKS: {
+			if (!ghostVoiceAllowed(activeLobbySettings, me, other)) return result;
 			endGain = 1;
 
-			if (activeLobbySettings.meetingGhostOnly) {
-				if (activeLobbySettings.ghostsCanTalkIngame && me.isDead && other.isDead) {
-					// Ghosts reach each other across the whole map, the way everyone does in a meeting.
-					skipDistanceCheck = true;
-				} else if (!inGracePeriod) {
-					endGain = 0;
-				}
+			const globalGhostVoice = activeLobbySettings.meetingGhostOnly
+				? activeLobbySettings.ghostsCanTalkIngame
+				: activeLobbySettings.globalGhostVoice;
+			if (globalGhostVoice && me.isDead && other.isDead) {
+				skipDistanceCheck = true;
+			} else if (activeLobbySettings.meetingGhostOnly && !inGracePeriod) {
+				return result;
 			}
 			if (!me.isDead && activeLobbySettings.commsSabotage && state.comsSabotaged && !me.isImpostor) {
 				endGain = 0;
 			}
 
 			if (
+				!(onImpostorRadio && me.isImpostor) &&
 				other.inVent &&
 				!(activeLobbySettings.hearImpostorsInVents || (activeLobbySettings.impostersHearImpostersInvent && me.inVent))
 			) {
@@ -97,16 +106,17 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 				result.muffle = { type: 'highpass', frequency: 1000, q: 10 };
 			} else if (onImpostorRadio && !me.isDead && activeLobbySettings.impostorRadioPrivate) {
 				endGain = 0;
+			} else if (globalImpostorVoice(activeLobbySettings, me, other, state.comsSabotaged)) {
+				skipDistanceCheck = true;
 			}
 
-			if (!me.isDead && other.isDead && me.isImpostor && activeLobbySettings.haunting) {
+			if (endGain && !me.isDead && other.isDead && me.isImpostor && activeLobbySettings.haunting) {
 				result.reverb = true;
 				wallCheckEnabled = false;
 				endGain = settings.ghostVolumeAsImpostor / 100;
-			} else if (other.isDead && !me.isDead) {
-				endGain = 0;
 			}
 			break;
+		}
 
 		case GameState.DISCUSSION:
 			panPos = [0, 0];
@@ -122,13 +132,7 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 			break;
 	}
 
-	if (state.lightRadiusChanged) {
-		result.panMaxDistance = maxDistance;
-	}
-
-	if (!other.isDead || state.gameState !== GameState.TASKS || !me.isImpostor || me.isDead) {
-		result.reverb = false;
-	}
+	result.reverb ??= false;
 
 	if (activeLobbySettings.deadOnly) {
 		panPos = [0, 0];
@@ -137,52 +141,64 @@ export function calculateVoiceAudio(input: VoiceAudioInput): VoiceAudioResult {
 		}
 	}
 
-	let isOnCamera = state.currentCamera !== CameraLocation.NONE;
-	if (!skipDistanceCheck && distance(panPos) > maxDistance) {
+	if (
+		!skipDistanceCheck &&
+		!activeLobbySettings.deadOnly &&
+		state.gameState !== GameState.DISCUSSION &&
+		(me.bugged || other.bugged || !Number.isFinite(panPos[0]) || !Number.isFinite(panPos[1]))
+	) {
+		return result;
+	}
+
+	// Camera selection belongs to the player who supplied the game state.
+	let isOnCamera = me.isLocal && state.currentCamera !== CameraLocation.NONE;
+	const crossDeck =
+		state.gameState === GameState.TASKS &&
+		state.map === MapType.SUBMERGED &&
+		!activeLobbySettings.deadOnly &&
+		onUpperDeck(me) !== onUpperDeck(other);
+	if (!skipDistanceCheck && (crossDeck || distance(panPos) > maxDistance)) {
 		if (!activeLobbySettings.hearThroughCameras || state.gameState !== GameState.TASKS) {
 			return result;
 		}
 
-		if (state.currentCamera !== CameraLocation.NONE && state.currentCamera !== CameraLocation.Skeld) {
-			const cameraPos = AmongUsMaps[state.map].cameras[state.currentCamera];
-			panPos = [other.x - cameraPos.x, other.y - cameraPos.y];
-		} else if (state.currentCamera === CameraLocation.Skeld) {
-			let closest = 999;
-			let cameraPos = { x: 999, y: 999 };
-			for (const camera of Object.values(AmongUsMaps[state.map].cameras)) {
-				const cameraDist = Math.sqrt(Math.pow(other.x - camera.x, 2) + Math.pow(other.y - camera.y, 2));
-				if (closest > cameraDist) {
-					closest = cameraDist;
-					cameraPos = camera;
-				}
-			}
-			if (closest !== 999) {
-				panPos = [other.x - cameraPos.x, other.y - cameraPos.y];
+		const cameras = AmongUsMaps[state.map]?.cameras;
+		if (!cameras || !isOnCamera) return result;
+		const candidates =
+			state.map === MapType.THE_SKELD && state.currentCamera === CameraLocation.Skeld
+				? Object.values(cameras)
+				: [cameras[state.currentCamera]];
+		let closest = Infinity;
+		for (const camera of candidates) {
+			if (!camera) continue;
+			if (state.map === MapType.SUBMERGED && (state.comsSabotaged || onUpperDeck(camera) !== onUpperDeck(other)))
+				continue;
+			const relative: [number, number] = [other.x - camera.x, other.y - camera.y];
+			const cameraDistance = distance(relative);
+			if (cameraDistance < closest) {
+				closest = cameraDistance;
+				panPos = relative;
 			}
 		}
-
-		if (distance(panPos) > maxDistance) {
-			return result;
-		}
+		if (!Number.isFinite(closest) || closest > maxDistance) return result;
 	} else {
-		if (
-			!skipDistanceCheck &&
-			wallCheckEnabled &&
-			poseCollide({ x: me.x, y: me.y }, { x: other.x, y: other.y }, state.map, state.closedDoors)
-		) {
-			return result;
+		if (!skipDistanceCheck && wallCheckEnabled) {
+			const obstacle = audioObstacle(me, other, state.map, state.closedDoors);
+			if (obstacle === 'wall' || (obstacle === 'door' && !activeLobbySettings.muffleClosedDoors)) return result;
+			behindDoor = obstacle === 'door';
 		}
 		isOnCamera = false;
 	}
 
-	const inVentMuffle = (me.inVent && !me.isDead) || (other.inVent && !other.isDead);
-	if ((inVentMuffle || isOnCamera) && state.gameState === GameState.TASKS) {
+	const inVentMuffle = ventFilterEnabled(activeLobbySettings, me, other);
+	const cameraMuffle = isOnCamera && activeLobbySettings.cameraFilter !== false;
+	if (!muffleEnabled && (inVentMuffle || cameraMuffle || behindDoor) && state.gameState === GameState.TASKS) {
 		result.muffle = {
 			type: 'lowpass',
-			frequency: isOnCamera ? 2300 : 2000,
-			q: isOnCamera ? -15 : 20,
+			frequency: cameraMuffle ? 2300 : 2000,
+			q: cameraMuffle ? -15 : 20,
 		};
-		if (endGain === 1) endGain = isOnCamera ? 0.8 : 0.5;
+		if (endGain === 1) endGain = cameraMuffle ? 0.8 : 0.5;
 	} else if (!muffleEnabled) {
 		result.muffle = false;
 	}

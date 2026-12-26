@@ -76,11 +76,9 @@ const LaunchButton: React.FC<LauncherProps> = function ({ t }: LauncherProps) {
 
 	// Grab available platforms from main thread
 	useEffect(() => {
-		ipcRenderer
-			.invoke(IpcMessages.REQUEST_PLATFORMS_AVAILABLE, settings.customPlatforms)
-			.then((result: GamePlatformMap) => {
-				setLaunchPlatforms(result);
-			});
+		ipcRenderer.invoke(IpcMessages.REQUEST_PLATFORMS_AVAILABLE).then((result: GamePlatformMap) => {
+			setLaunchPlatforms(result);
+		});
 	}, [settings.customPlatforms]);
 
 	// If launchPlatformSettings changes: select the first available platform and re-compute list of platforms
@@ -152,7 +150,7 @@ const LaunchButton: React.FC<LauncherProps> = function ({ t }: LauncherProps) {
 					disabled={launchItemList.length === 1 || !launchPlatforms?.[settings.launchPlatform]}
 					onClick={() => {
 						const selected = launchPlatforms?.[settings.launchPlatform];
-						if (selected) ipcRenderer.send(IpcMessages.OPEN_AMONG_US_GAME, selected);
+						if (selected) ipcRenderer.send(IpcMessages.OPEN_AMONG_US_GAME, selected.key);
 					}}
 				>
 					{openMessage}

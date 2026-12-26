@@ -6,11 +6,13 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { AmongUsState } from '../../../common/AmongUsState';
+import { AmongUsState, GameState } from '../../../common/AmongUsState';
+import { voiceRange } from '../../voice/voiceRange';
 import { ILobbySettings } from '../../../common/ISettings';
 import languages from '../../language/languages';
 import { defaultLobbySettings, GRACE_PERIOD_MAX, GRACE_PERIOD_MIN, GRACE_PERIOD_STEP } from '../../voice/types';
 import { ConfirmApi, SelectRow, SettingRow, SettingsSection, SliderRow, SwitchRow } from '../SettingsControls';
+import { VoiceRulesSection } from './VoiceRulesSection';
 
 type LobbyTab = 'current' | 'mine';
 
@@ -39,8 +41,6 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 	const meetingsOnlyCleared: Partial<ILobbySettings> = { ghostsCanTalkIngame: false, gracePeriod: 0 };
 
 	const toggles: { key: keyof ILobbySettings; label: string }[] = [
-		{ key: 'wallsBlockAudio', label: t('settings.lobbysettings.wallsblockaudio') },
-		{ key: 'visionHearing', label: t('settings.lobbysettings.visiononly') },
 		{ key: 'haunting', label: t('settings.lobbysettings.impostorshearsghost') },
 		{ key: 'hearImpostorsInVents', label: t('settings.lobbysettings.hear_imposters_invents') },
 		{ key: 'impostersHearImpostersInvent', label: t('settings.lobbysettings.private_talk_invents') },
@@ -52,20 +52,88 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 	return (
 		<>
 			<SettingsSection title={t('settings.lobbysettings.title')}>
-				<SliderRow
-					label={
-						values.visionHearing
-							? t('settings.lobbysettings.voicedistance_impostor')
-							: t('settings.lobbysettings.voicedistance')
-					}
+				<SelectRow
+					label={t('settings.lobbysettings.range_mode')}
 					disabled={disabled}
 					disabledReason={disabledReason}
-					value={values.maxDistance}
-					min={1}
-					max={10}
-					step={0.1}
-					format={(value) => value.toFixed(1)}
-					onChange={(maxDistance) => update({ maxDistance })}
+					value={!values.visionHearing ? 'fixed' : values.visionMultiplier ? 'vision' : 'legacy'}
+					options={['fixed', 'vision', 'legacy'].map((value) => ({
+						value,
+						label: t('settings.lobbysettings.range_' + value),
+					}))}
+					onChange={(mode) => update({ visionHearing: mode !== 'fixed', visionMultiplier: mode === 'vision' ? 1 : 0 })}
+				/>
+				{values.visionHearing && values.visionMultiplier > 0 ? (
+					<SliderRow
+						label={t('settings.lobbysettings.voicedistance')}
+						description={t('settings.lobbysettings.range_help')}
+						value={values.visionMultiplier}
+						disabled={disabled}
+						disabledReason={disabledReason}
+						min={0.25}
+						max={3}
+						step={0.05}
+						format={(v) => v.toLocaleString(undefined, { maximumFractionDigits: 2 }) + '×'}
+						onChange={(visionMultiplier) => update({ visionMultiplier })}
+					/>
+				) : (
+					<SliderRow
+						label={
+							values.visionHearing
+								? t('settings.lobbysettings.voicedistance_impostor')
+								: t('settings.lobbysettings.voicedistance')
+						}
+						disabled={disabled}
+						disabledReason={disabledReason}
+						value={values.maxDistance}
+						description={t('settings.lobbysettings.distance_scale', {
+							ratio: (values.maxDistance / defaultLobbySettings.maxDistance).toLocaleString(undefined, {
+								maximumFractionDigits: 2,
+							}),
+						})}
+						min={1}
+						max={10}
+						step={0.1}
+						format={(value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+						onChange={(maxDistance) => update({ maxDistance })}
+					/>
+				)}
+				<SwitchRow
+					label={t('settings.lobbysettings.wallsblockaudio')}
+					disabled={disabled}
+					disabledReason={disabledReason}
+					checked={values.wallsBlockAudio}
+					onChange={(wallsBlockAudio) => update({ wallsBlockAudio })}
+				/>
+				{values.wallsBlockAudio && (
+					<SwitchRow
+						label={t('settings.lobbysettings.muffle_closed_doors')}
+						disabled={disabled}
+						disabledReason={disabledReason}
+						checked={values.muffleClosedDoors ?? false}
+						onChange={(muffleClosedDoors) => update({ muffleClosedDoors })}
+					/>
+				)}
+				{!values.meetingGhostOnly && !values.deadOnly && !values.externalVoiceChat && (
+					<SwitchRow
+						label={t('settings.lobbysettings.global_ghost_voice')}
+						disabled={disabled}
+						disabledReason={disabledReason}
+						checked={values.globalGhostVoice ?? false}
+						onChange={(globalGhostVoice) => update({ globalGhostVoice })}
+					/>
+				)}
+				<SliderRow
+					label={t('settings.lobbysettings.voice_disguise')}
+					description={t('settings.lobbysettings.voice_disguise_hint')}
+					value={values.voiceDisguise ?? 0}
+					disabled={disabled}
+					disabledReason={disabledReason}
+					min={0}
+					max={100}
+					step={5}
+					format={(value) => value + '%'}
+					onChange={(voiceDisguise) => update({ voiceDisguise })}
 				/>
 				{toggles.map(({ key, label }) => (
 					<SwitchRow
@@ -88,6 +156,14 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 					onChange={(impostorRadioPrivate) => update({ impostorRadioPrivate })}
 				/>
 				<SwitchRow
+					label={t('settings.lobbysettings.external_voice')}
+					description={t('settings.lobbysettings.external_voice_description')}
+					disabled={disabled || values.deadOnly || values.meetingGhostOnly}
+					disabledReason={disabledReason}
+					checked={values.externalVoiceChat ?? false}
+					onChange={(externalVoiceChat) => update({ externalVoiceChat })}
+				/>
+				<SwitchRow
 					label={t('settings.lobbysettings.ghost_only')}
 					description={t('settings.lobbysettings.ghost_only_warning')}
 					disabled={disabled}
@@ -97,7 +173,13 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 						confirm(
 							t('settings.warning'),
 							t('settings.lobbysettings.ghost_only_warning'),
-							() => update({ meetingGhostOnly: false, deadOnly: checked, ...meetingsOnlyCleared }),
+							() =>
+								update({
+									meetingGhostOnly: false,
+									deadOnly: checked,
+									externalVoiceChat: false,
+									...meetingsOnlyCleared,
+								}),
 							checked
 						)
 					}
@@ -112,7 +194,13 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 						confirm(
 							t('settings.warning'),
 							t('settings.lobbysettings.meetings_only_warning'),
-							() => update({ meetingGhostOnly: checked, deadOnly: false, ...(checked ? {} : meetingsOnlyCleared) }),
+							() =>
+								update({
+									meetingGhostOnly: checked,
+									deadOnly: false,
+									externalVoiceChat: false,
+									...(checked ? {} : meetingsOnlyCleared),
+								}),
 							checked
 						)
 					}
@@ -139,6 +227,7 @@ const LobbySettingRows: React.FC<RowsProps> = function ({ t, values, disabled, d
 				/>
 			</SettingsSection>
 
+			<VoiceRulesSection t={t} values={values} disabled={disabled} disabledReason={disabledReason} update={update} />
 			<SettingsSection title={t('buttons.public_lobby')}>
 				<SwitchRow
 					label={t('settings.lobbysettings.public_lobby.enabled')}
@@ -202,6 +291,14 @@ const LobbySection: React.FC<LobbySectionProps> = function ({
 	const lobbyCode = gameState?.lobbyCode;
 	const inLobby = activeLobbySettings !== null && !!lobbyCode && lobbyCode !== 'MENU';
 	const iAmHost = !!gameState?.isHost;
+	const local = gameState?.players?.find((player) => player.isLocal);
+	const range =
+		local &&
+		gameState.gameState === GameState.TASKS &&
+		activeLobbySettings?.visionHearing &&
+		activeLobbySettings.visionMultiplier > 0
+			? voiceRange(activeLobbySettings, gameState.gameState, gameState.lightRadius, local.isImpostor)
+			: null;
 	const [tab, setTab] = useState<LobbyTab>(inLobby && !gameState?.isHost ? 'current' : 'mine');
 
 	const resolvedHostId = hostId || gameState?.hostId || 0;
@@ -221,6 +318,16 @@ const LobbySection: React.FC<LobbySectionProps> = function ({
 				<Tab value="mine" label={t('settings.lobbysettings.tab_mine')} sx={{ minHeight: 36, py: 0 }} />
 			</Tabs>
 
+			{range && (
+				<Alert severity={range.exact ? 'info' : 'warning'} sx={{ mb: 2 }}>
+					{range.exact
+						? t('settings.lobbysettings.range_live', {
+								radius: gameState.lightRadius.toLocaleString(undefined, { maximumFractionDigits: 2 }),
+								distance: range.distance.toLocaleString(undefined, { maximumFractionDigits: 2 }),
+							})
+						: t('settings.lobbysettings.range_unavailable')}
+				</Alert>
+			)}
 			{tab === 'current' &&
 				(inLobby ? (
 					<>

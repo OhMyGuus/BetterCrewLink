@@ -216,6 +216,27 @@ body,
 	padding: 5px;
 }
 
+.overlay-wrapper.free-placement.overlay_postion_left {
+	margin: 0;
+	padding: 0;
+	max-width: 100vw;
+}
+
+.overlay-wrapper.free-placement.overlay_postion_left .otherplayers {
+	height: auto;
+	max-height: 100vh;
+	overflow: hidden;
+}
+
+.overlay-wrapper.free-placement .player_wrapper {
+	margin: 0;
+	overflow: hidden;
+}
+
+.overlay-wrapper.free-placement.overlay_postion_left .playername {
+	padding-top: min(2vh, 1em);
+}
+
 .volumeicons {
 	position: absolute;
 	left: 0;

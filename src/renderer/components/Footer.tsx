@@ -1,4 +1,5 @@
 import { shell } from '../lib/electron-bridge';
+import { links } from '../../common/externalLinks';
 import React from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -30,7 +31,7 @@ const RawFooter: React.FC = function () {
 				<Button
 					color="grey"
 					onClick={() => {
-						shell.openExternal('https://github.com/OhMyGuus/BetterCrewLink');
+						shell.openExternal(links.repository);
 					}}
 				>
 					<Tooltip title="Our GitHub page!" arrow>
@@ -45,7 +46,7 @@ const RawFooter: React.FC = function () {
 				<Button
 					color="grey"
 					onClick={() => {
-						shell.openExternal('https://discord.gg/qDqTzvj4SH');
+						shell.openExternal(links.discord);
 					}}
 				>
 					<Tooltip title="Join our Discord for support" arrow>
@@ -64,7 +65,7 @@ const RawFooter: React.FC = function () {
 				<Button
 					color="grey"
 					onClick={() => {
-						shell.openExternal('https://ko-fi.com/ohmyguus');
+						shell.openExternal(links.donate);
 					}}
 				>
 					<Tooltip title="Donate to support us!" arrow>

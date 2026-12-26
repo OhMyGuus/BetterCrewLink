@@ -188,6 +188,7 @@ export const SliderRow: React.FC<SliderRowProps> = function ({
 						color={color}
 						disabled={isSliderDisabled}
 						value={localValue}
+						getAriaValueText={format}
 						min={min}
 						max={max}
 						step={step}

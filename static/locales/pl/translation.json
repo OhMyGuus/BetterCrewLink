@@ -50,7 +50,49 @@
 			"host_you": "Ty",
 			"host_unknown": "Nieznany",
 			"no_lobby": "Nie jesteś w lobby. Dołącz lub utwórz grę, by zobaczyć ustawienia.",
-			"mine_notice": "Jako host stosujesz swoje ustawienia dla wszystkich."
+			"mine_notice": "Jako host stosujesz swoje ustawienia dla wszystkich.",
+			"range_mode": "Zasięg słyszenia",
+			"voice_rules": {
+				"title": "Reguły głosowe podczas zadań",
+				"crewGhostHear": "Kto może słyszeć duchy członków załogi?",
+				"crewGhostTalk": "Kto może słyszeć duchów członków załogi?",
+				"impostorGhostHear": "Kto może słyszeć duchy oszustów?",
+				"impostorGhostTalk": "Kto może słyszeć duchów oszustów?",
+				"ghostHearStatus": "Kto może słyszeć duchów w zależności od statusu życia?",
+				"ghostTalkStatus": "Kto może słyszeć duchów w zależności od statusu życia?",
+				"ghostTalkStatus_help": "Domyślnie tylko duchy, a jeśli włączono, to także oszuści, słyszą duchów. Wybór opcji Wszyscy lub Tylko żyjący może pozwolić również na słyszenie duchów przez żyjących członków załogi. Ograniczenia ról nadal obowiązują.",
+				"impostorChannel": "Zasięg między żyjącymi oszustami",
+				"impostorChannel_help": "Możesz ograniczyć czat drużynowy do pobliskich graczy podczas sabotażu komunikacji. Prywatna radio działa niezależnie.",
+				"ventFilter": "Kto słyszy tłumione głosy wokół wentylatorów?",
+				"cameraFilter": "Tłumienie głosów przez kamery",
+				"cameraFilter_help": "Włącz słuchanie przez kamery jako pierwsze.",
+				"all": "Wszyscy",
+				"crew": "Tylko członkowie załogi",
+				"impostors": "Tylko oszuści",
+				"none": "Nikt",
+				"living": "Tylko żyjący",
+				"dead": "Tylko duchy",
+				"default": "Domyślne",
+				"nearby": "Pobliskie",
+				"global": "Wszystkie miejsca",
+				"globalExceptComms": "Lokalne w przypadku awarii komunikacji",
+				"inside": "Tylko wewnątrz wentylatorów",
+				"outside": "Tylko na zewnątrz wentylatorów",
+				"off": "Nikt"
+			},
+			"range_live": "Twój promień światła to {{radius}} jednostek. Twój zasięg słyszenia to {{distance}} jednostek.",
+			"range_unavailable": "Promień światła niedostępny. Zasięg słyszenia to jedna jednostka.",
+			"range_fixed": "Stały",
+			"range_vision": "Lokalny promień widzenia",
+			"range_legacy": "Widzenie (kompatybilność)",
+			"range_help": "1× podąża za obecnym promieniem światła podczas gry. Kierunek latarki jest ignorowany. Brakujące odczytanie używa jednej jednostki.",
+			"distance_scale": "{{ratio}}× domyślnego zasięgu BCL",
+			"muffle_closed_doors": "Przycisz głosy za zamkniętymi drzwiami zamiast ich wyciszać",
+			"global_ghost_voice": "Ghosts mogą słyszeć się nawzajem na mapie",
+			"external_voice": "Użyj BCL obok innego czatu głosowego",
+			"external_voice_description": "BCL jest ciche w lobbii. Tylko Ghosty słyszają się podczas spotkań. Podczas zadań Ghosty słyszą żywych graczy, ale używaj innej aplikacji do rozmowy między sobą. Zarządzaj inną aplikacją oddzielnie.",
+			"voice_disguise": "Moc maskowania głosu",
+			"voice_disguise_hint": "Zmieniaj głosy podczas zadań, gdy gracz nosi maskę. Ustaw na 0%, aby wyłączyć."
 		},
 		"players": {
 			"title": "Gracze",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Zatrzymaj test dźwięku",
 			"test_microphone_start": "Testuj mikrofon",
 			"test_microphone_stop": "Zatrzymaj test mikrofonu",
-			"mode": "Tryb głosu"
+			"mode": "Tryb głosu",
+			"mute_cue_sounds": "Wycisz i przycisz dźwięki",
+			"listen_all": "Słuchaj wszystkich dozwolonych głosów",
+			"listen_living": "Słuchaj tylko żyjących graczy",
+			"listen_ghosts": "Słuchaj tylko duchów"
 		},
 		"keyboard": {
 			"title": "Skróty klawiszowe",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Radio dla impostorów",
 			"hint": "Kliknij skrót i naciśnij klawisz lub przycisk myszy. Escape go wyłącza.",
 			"press_key": "Naciśnij klawisz…",
-			"disabled": "Wyłączone"
+			"disabled": "Wyłączone",
+			"focus": "Pokaż lub zminimalizuj BetterCrewLink",
+			"ghost_chat": "Jako Ghost przełączaj słyszenie żywych graczy",
+			"living_chat": "Przełącz głosy żyjących tylko podczas gdy martwi"
 		},
 		"overlay": {
 			"title": "Nakładka",
@@ -114,7 +163,16 @@
 				"right1": "Prawo z tłem",
 				"left": "Lewo",
 				"left1": "Lewo z tłem"
-			}
+			},
+			"custom": "Niestandardowa pozycja",
+			"place_hint": "Przeciągnij BCL, aby wybrać pozycję. Umieszczenie w grze kończy się po 20 sekundach.",
+			"place_live": "Przesuń w grze",
+			"place_reset": "Resetuj pozycję",
+			"place_offline": "Nakładka jest ukryta. Użyj podglądu.",
+			"layout": "Układ spotkania",
+			"auto": "Automatyczny",
+			"classic": "Klasyczny (2 kolumny)",
+			"standard": "Standardowy (3 kolumny)"
 		},
 		"advanced": {
 			"title": "Zaawansowane",
@@ -124,7 +182,29 @@
 			"voice_server": "Serwer głosowy",
 			"invalid_url": "Nieprawidłowy adres URL",
 			"voice_server_warning": "Ta opcja jest tylko dla zaawansowanych użytkowników. Inne serwery mogą ukraść twoje informacje lub spowodować awarię BetterCrewLink.",
-			"reset_default": "Przywróć domyślne ustawienia"
+			"reset_default": "Przywróć domyślne ustawienia",
+			"srv_find": "Odkryj przez DNS",
+			"srv_found": "Serwer znaleziony. Sprawdź adres przed zapisaniem.",
+			"srv_missing": "Nie znaleziono celu SRV. Wpisz domenę bez portu lub zapisz adres bezpośrednio.",
+			"ice_title": "Profil STUN i TURN",
+			"ice_hint": "Wybierz serwery połączenia dla tego urządzenia.",
+			"ice_manage": "Zarządzaj",
+			"ice_help": "Zapisywanie przywraca czat głosowy. Wymagany serwer retransmitujący ma pierwszeństwo. Naprawa NAT wymaga TURN.",
+			"ice_active": "Aktywny profil",
+			"ice_server": "Domyślny serwer głosowy",
+			"ice_new": "Nowy profil",
+			"ice_remove": "Usuń",
+			"ice_name": "Nazwa profilu",
+			"ice_urls": "Jeden adres URL serwera na linię",
+			"ice_user": "Użytkownik TURN",
+			"ice_password": "Hasło TURN",
+			"ice_invalid": "Sprawdź wszystkie profile. Używaj unikalnych nazw i poprawnych adresów URL STUN lub TURN. Podawaj użytkownika i hasło tylko dla TURN.",
+			"ice_read": "Nie udało się odczytać profili. Resetowanie usuwa wszystkie profile połączenia.",
+			"ice_write": "Nie udało się zapisać bezpiecznie. Sprawdź swój system keyring.",
+			"ice_reset": "Usuń wszystkie profile",
+			"protocol": "Otwórz linki bettercrewlink:// za pomocą tej aplikacji",
+			"protocol_hint": "Windows użyje BCL do otwierania tych linków. Musisz potwierdzić każdy sugerowany serwer głosowy HTTPS przed przełączeniem.",
+			"protocol_error": "Windows nie mógł zmienić skojarzenia linku."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Przywróć domyślne ustawienia",
 			"restore_warning": "Spowoduje to zresetowanie WSZYSTKICH ustawień do ich wartości domyślnych.",
 			"warning": "Niedostępne bo host nie jest w grze!"
+		},
+		"translators": "Przetłumaczone przez {{names}}",
+		"release_notes": {
+			"title": "Co nowego?",
+			"audio": "Suwaki głośności zapewniają precyzyjniejszą kontrolę dla cichych głosów. Twoje zapisane poziomy pozostają bez zmian.",
+			"lobby": "Gospodarze mogą tłumić głosy za zamkniętymi drzwiami, pozwolić duchom rozmawiać na całej mapie lub połączyć BCL z drugą aplikacją głosową.",
+			"shortcuts": "Nowe skróty przynoszą BCL na pierwszy plan lub ukrywają głosy żyjących graczy, gdy jesteś duchem.",
+			"game": "BCL wykrywa grę swobodną oraz wybraną mapę w obsługiwanych wersjach Steam i Epic. Podsumowania spotkań dostosowują się do szerokich okien."
+		},
+		"servers": {
+			"list": "Zapisane serwery · najpierw ulubione, potem ostatnio używane",
+			"add": "Nowy serwer",
+			"name": "Nazwa serwera (opcjonalnie)",
+			"favorite": "Ulubiony",
+			"remove": "Usuń",
+			"use": "Zapisz i użyj",
+			"probe": "Sprawdź połączenie",
+			"checking": "Sprawdzanie połączenia…",
+			"online": "Połączono · zgodny sygnalizator",
+			"legacy": "Połączono · protokół niepotwierdzony",
+			"incompatible": "Połączono · niezgodny sygnalizator",
+			"offline": "Serwer niedostępny",
+			"ice": "Profil ICE dla tego serwera",
+			"inherit": "Użyj ustawienia ICE aktywnego",
+			"conflict": "Ten adres jest już zapisany. Wybierz go z listy.",
+			"invalid": "Wpisz początek HTTP lub HTTPS bez ścieżki, zapytania lub logowania.",
+			"failed": "Nie udało się zapisać ustawień serwera. Otwórz ponownie to okno i spróbuj ponownie."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Gracze",
 			"mods": "Modyfikacje",
 			"language": "Język"
-		}
+		},
+		"unavailable": "Nie udało się dotrzeć do serwera lobbii. Sprawdź serwer głosowy w ustawieniach."
 	},
 	"buttons": {
 		"default": "Domyślny",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Niestandardowe"
 	},
-	"translator_name": "Fixuuu and canicjusz"
+	"translator_name": "Fixuuu and canicjusz",
+	"updater": {
+		"available": "Dostępna aktualizacja {{version}}",
+		"download": "Pobieranie w tle",
+		"later": "Później",
+		"ready": "Aktualizacja {{version}} jest gotowa",
+		"prompt": "Uruchom ponownie BetterCrewLink teraz lub zainstaluj aktualizację po wyjściu.",
+		"install": "Uruchom ponownie i zainstaluj",
+		"defer": "Zainstaluj przy wyjściu",
+		"error": "Aktualizacja nie powiodła się",
+		"manual": "Pobierz ręcznie",
+		"dismiss": "Zamknij"
+	}
 }

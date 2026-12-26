@@ -15,6 +15,7 @@ import VolumeUp from '@mui/icons-material/VolumeUp';
 import IconButton from '@mui/material/IconButton';
 import Grid from '@mui/material/Grid';
 import { ModsType } from '../../common/Mods';
+import { volumeGain, volumeLabel, volumePosition, volumeScale } from '../settings/volumeScale';
 
 const useStyles = () => ({
 	canvas: {
@@ -121,21 +122,21 @@ const PlayerConfigTooltip: React.FC<PlayerConfigTooltipProps> = function ({ name
 				<Grid size="grow">
 					<Slider
 						size="small"
-						value={volume}
-						min={0}
-						max={2}
-						step={0.02}
+						value={volumePosition(volume)}
+						{...volumeScale}
 						onChange={(_, newValue) => {
 							dragging.current = true;
-							setVolume(newValue as number);
-							onChange?.({ ...config, volume: newValue as number }, false);
+							const gain = volumeGain(newValue as number);
+							setVolume(gain);
+							onChange?.({ ...config, volume: gain }, false);
 						}}
 						onChangeCommitted={(_, newValue) => {
 							dragging.current = false;
-							onChange?.({ ...config, volume: newValue as number }, true);
+							onChange?.({ ...config, volume: volumeGain(newValue as number) }, true);
 						}}
 						valueLabelDisplay={'auto'}
-						valueLabelFormat={(value) => Math.floor(value * 100) + '%'}
+						valueLabelFormat={volumeLabel}
+						getAriaValueText={volumeLabel}
 						aria-labelledby="continuous-slider"
 					/>
 				</Grid>

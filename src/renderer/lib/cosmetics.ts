@@ -5,6 +5,7 @@ import rainbowAliveimg from '../../../static/images/avatar/rainbow-alive.png'; /
 import rainbowDeadeimg from '../../../static/images/avatar/rainbow-dead.png';
 
 import { ModsType } from '../../common/Mods';
+import { hatCollection as HAT_COLLECTION_URL } from '../../common/externalLinks';
 import { RainbowColorId } from '../../common/playerColors';
 export const redAlive = redAliveimg;
 
@@ -48,7 +49,7 @@ export function initializeHats() {
 		return;
 	}
 	requestingHats = true;
-	fetch(`${HAT_COLLECTION_URL}/hats.json`)
+	fetch(`${HAT_COLLECTION_URL}hats.json`)
 		.then((response) => response.json())
 		.then((data) => {
 			hatCollection = data;
@@ -81,7 +82,6 @@ export function useHatsLoaded(): boolean {
 	return loaded;
 }
 
-const HAT_COLLECTION_URL = 'https://cdn.jsdelivr.net/gh/OhMyGuus/BetterCrewLink-Hats@master/'; //'https://raw.githubusercontent.com/OhMyGuus/BetterCrewlink-Hats/master';
 function getModHat(color: number, id = '', mod: ModsType, back = false) {
 	if (!initializedHats) {
 		return '';

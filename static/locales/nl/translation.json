@@ -50,7 +50,49 @@
 			"host_you": "Jij",
 			"host_unknown": "Onbekend",
 			"no_lobby": "Niet in een lobby. Neem deel of host een spel om de instellingen te zien.",
-			"mine_notice": "Als host gelden jouw instellingen voor iedereen."
+			"mine_notice": "Als host gelden jouw instellingen voor iedereen.",
+			"range_mode": "Hoorafstand",
+			"voice_rules": {
+				"title": "Stemregels tijdens taken",
+				"crewGhostHear": "Wie kunnen crewmate-ghosts horen?",
+				"crewGhostTalk": "Wie kunnen crewmate-ghosts horen?",
+				"impostorGhostHear": "Wie kunnen impostor-ghosts horen?",
+				"impostorGhostTalk": "Wie kunnen impostor-ghosts horen?",
+				"ghostHearStatus": "Wie kunnen ghosts horen op basis van levensstatus?",
+				"ghostTalkStatus": "Wie kunnen ghosts horen op basis van levensstatus?",
+				"ghostTalkStatus_help": "Standaard horen alleen ghosts en, indien ingeschakeld, impostors ghosts. Het kiezen van 'Iedereen' of 'Levend' kan ervoor zorgen dat levende crewmates ook ghosts horen. Rolbeperkingen blijven gelden.",
+				"impostorChannel": "Afstand tussen levende impostors",
+				"impostorChannel_help": "U kunt teamchat beperken tot nabijgelegen spelers tijdens communicatiesabotage. Privéradio werkt onafhankelijk.",
+				"ventFilter": "Wie horen gedempte stemmen rond ventilaties?",
+				"cameraFilter": "Dempen van stemmen via camera's",
+				"cameraFilter_help": "Schakel eerst het horen door camera's in.",
+				"all": "Iedereen",
+				"crew": "Alleen crewmates",
+				"impostors": "Alleen impostors",
+				"none": "Niemand",
+				"living": "Alleen levend",
+				"dead": "Alleen ghosts",
+				"default": "Standaard",
+				"nearby": "Nabij",
+				"global": "Overal",
+				"globalExceptComms": "Lokaal bij communicatiefalen",
+				"inside": "Alleen binnen ventilaties",
+				"outside": "Alleen buiten ventilaties",
+				"off": "Niemand"
+			},
+			"range_live": "Uw lichtstraal is {{radius}} eenheden. Uw hoorafstand is {{distance}} eenheden.",
+			"range_unavailable": "Lichtstraal niet beschikbaar. Hoorafstand is één eenheid.",
+			"range_fixed": "Vast",
+			"range_vision": "Lokaal zichtbereik",
+			"range_legacy": "Zicht (compatibiliteit)",
+			"range_help": "1× volgt uw huidige lichtstraal tijdens het spel. Richting van de zaklamp wordt genegeerd. Een ontbrekende waarde gebruikt één eenheid.",
+			"distance_scale": "{{ratio}}× het standaard BCL-bereik",
+			"muffle_closed_doors": "Demute de stemmen door gesloten deuren in plaats van ze te dempen",
+			"global_ghost_voice": "Geesten kunnen elkaar overal op de kaart horen",
+			"external_voice": "BCL naast een andere voice-chat gebruiken",
+			"external_voice_description": "BCL is stil in de lobby. Alleen geesten horen elkaar tijdens vergaderingen. Tijdens taken horen geesten levende spelers, maar gebruik de andere app om met elkaar te praten. Beheer de andere app apart.",
+			"voice_disguise": "Sterkte van de stemvermaskering",
+			"voice_disguise_hint": "Verander stemmen tijdens taken wanneer een speler een vermaskering draagt. Zet op 0% om uit te schakelen."
 		},
 		"players": {
 			"title": "Spelers",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "Microfoon testen",
 			"test_microphone_stop": "Microfoontest stoppen",
-			"mode": "Spraakmodus"
+			"mode": "Spraakmodus",
+			"mute_cue_sounds": "Geluiden dempen en uitschakelen",
+			"listen_all": "Hoor alle toegestane stemmen",
+			"listen_living": "Hoor alleen levende spelers",
+			"listen_ghosts": "Hoor alleen geesten"
 		},
 		"keyboard": {
 			"title": "Toetsenbord sneltoetsen",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Klik op een sneltoets en druk op een toets of muisknop. Escape schakelt hem uit.",
 			"press_key": "Druk op een toets…",
-			"disabled": "Uitgeschakeld"
+			"disabled": "Uitgeschakeld",
+			"focus": "BetterCrewLink tonen of minimaliseren",
+			"ghost_chat": "Als geest: horen van levende spelers aan/uit schakelen",
+			"living_chat": "Alleen levende stemmen inschakelen terwijl dood"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Rechts achtergrond",
 				"left": "Links",
 				"left1": "Links Achtergrond"
-			}
+			},
+			"custom": "Aangepaste positie",
+			"place_hint": "Sleep BCL om een positie te kiezen. De in-game plaatsing eindigt na 20 seconden.",
+			"place_live": "Bewegen in het spel",
+			"place_reset": "Positie resetten",
+			"place_offline": "Het overlay is verborgen. Gebruik de voorvertoning.",
+			"layout": "Vergaderindeling",
+			"auto": "Automatisch",
+			"classic": "Klassiek (2 kolommen)",
+			"standard": "Standaard (3 kolommen)"
 		},
 		"advanced": {
 			"title": "Geavanceerd",
@@ -124,7 +182,29 @@
 			"voice_server": "Voice Server",
 			"invalid_url": "Ongeldige URL",
 			"voice_server_warning": "Deze optie is alleen voor gevorderde gebruikers.",
-			"reset_default": "Reset alle instellingen"
+			"reset_default": "Reset alle instellingen",
+			"srv_find": "Ontdekken via DNS",
+			"srv_found": "Server gevonden. Controleer het adres voordat je opslaat.",
+			"srv_missing": "Geen SRV-doel gevonden. Voer een domein in zonder poort of sla het adres direct op.",
+			"ice_title": "STUN- en TURN-profielen",
+			"ice_hint": "Verbindingservers kiezen voor dit apparaat",
+			"ice_manage": "Beheren",
+			"ice_help": "Opslaan herconnecteert de voice. Een server-relay-eis heeft prioriteit. NAT Fix vereist TURN.",
+			"ice_active": "Actief profiel",
+			"ice_server": "Standaard voice-server",
+			"ice_new": "Nieuw profiel",
+			"ice_remove": "Verwijderen",
+			"ice_name": "Profielnaam",
+			"ice_urls": "Een server-URL per regel",
+			"ice_user": "TURN-gebruikersnaam",
+			"ice_password": "Wachtwoord voor TURN",
+			"ice_invalid": "Controleer alle profielen. Gebruik unieke namen en geldige STUN- of TURN-URL's. Lever alleen een gebruikersnaam en wachtwoord op voor TURN.",
+			"ice_read": "Profielen konden niet worden gelezen. Resetten verwijdert alle verbindingprofielen.",
+			"ice_write": "Veilig opslaan mislukt. Controleer uw systeemkeyring.",
+			"ice_reset": "Alle profielen verwijderen",
+			"protocol": "bettercrewlink://-links met deze app openen",
+			"protocol_hint": "Windows gebruikt BCL om deze links te openen. Bevestig elke voorgestelde HTTPS voice-server voordat je wisselt.",
+			"protocol_error": "Windows kon de link-associação niet wijzigen."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Herstel alle instellingen",
 			"restore_warning": "Pas op dit zet alle instellingen terug naar standaard.",
 			"warning": "Niet beschikbaar als host."
+		},
+		"translators": "Vertaald door {{names}}",
+		"release_notes": {
+			"title": "Wat is er nieuw?",
+			"audio": "Volume-glijders bieden fijnere controle voor zachte stemmen. Uw opgeslagen niveaus blijven hetzelfde.",
+			"lobby": "Hosts kunnen stemmen dempen via gesloten deuren, laten ghosts over de kaart praten of BCL combineren met een tweede spraakapp.",
+			"shortcuts": "Nieuwe sneltoetsen brengen BCL naar voren of verbergen de stemmen van levende spelers terwijl u een ghost bent.",
+			"game": "BCL detecteert vrije spelmodus en het geselecteerde kaarttype op ondersteunde Steam- en Epic-versies. Samenvattingen passen zich aan aan brede vensters."
+		},
+		"servers": {
+			"list": "Opgeslagen servers · favorieten eerst, daarna meest recent gebruikt",
+			"add": "Nieuwe server",
+			"name": "Servernaam (optioneel)",
+			"favorite": "Favoriet",
+			"remove": "Verwijder",
+			"use": "Opslaan en gebruiken",
+			"probe": "Verbinding controleren",
+			"checking": "Verbinding wordt gecontroleerd…",
+			"online": "Verbonden · signaal compatibel",
+			"legacy": "Verbonden · protocol niet bevestigd",
+			"incompatible": "Verbonden · signaal incompatibel",
+			"offline": "Server onbereikbaar",
+			"ice": "ICE-profiel voor deze server",
+			"inherit": "Actieve ICE-instelling gebruiken",
+			"conflict": "Dit adres is al opgeslagen. Selecteer het uit de lijst.",
+			"invalid": "Voer een HTTP- of HTTPS-origine in zonder pad, query of login.",
+			"failed": "Serverinstellingen konden niet worden opgeslagen. Open dit dialoogvenster opnieuw en probeer het nog eens."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "Kunnen geen verbinding maken met de lobbyserver. Controleer de voice-server in de instellingen."
 	},
 	"buttons": {
 		"default": "Standaard",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Guus"
+	"translator_name": "Guus",
+	"updater": {
+		"available": "Update {{version}} beschikbaar",
+		"download": "Downloaden op de achtergrond",
+		"later": "Later",
+		"ready": "Update {{version}} is klaar",
+		"prompt": "Herstart BetterCrewLink nu of installeer de update wanneer je afsluit.",
+		"install": "Herstarten en installeren",
+		"defer": "Installeren bij afsluiten",
+		"error": "Update mislukt",
+		"manual": "Handmatig downloaden",
+		"dismiss": "Sluiten"
+	}
 }

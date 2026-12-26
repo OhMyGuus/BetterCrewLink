@@ -50,7 +50,49 @@
 			"host_you": "你",
 			"host_unknown": "未知",
 			"no_lobby": "尚未连接大厅。加入或创建游戏即可查看设置。",
-			"mine_notice": "你是房主时，设置会应用于所有人。"
+			"mine_notice": "你是房主时，设置会应用于所有人。",
+			"range_mode": "听力范围",
+			"voice_rules": {
+				"title": "任务期间的语音规则",
+				"crewGhostHear": "船员幽灵可以听到谁？",
+				"crewGhostTalk": "谁可以听到船员幽灵？",
+				"impostorGhostHear": "内鬼幽灵可以听到谁？",
+				"impostorGhostTalk": "谁可以听到内鬼幽灵？",
+				"ghostHearStatus": "根据生命状态，幽灵可以听到谁？",
+				"ghostTalkStatus": "根据生命状态，谁可以听到幽灵？",
+				"ghostTalkStatus_help": "默认情况下，只有幽灵（若启用则包括内鬼）能听到幽灵。选择“所有人”或“仅存活”时，存活的船员也能听到幽灵。角色限制仍然适用。",
+				"impostorChannel": "存活内鬼之间的范围",
+				"impostorChannel_help": "在通讯破坏期间，您可以将团队聊天限制为附近的玩家。私人无线电独立工作。",
+				"ventFilter": "谁可以听到通风口周围的闷音？",
+				"cameraFilter": "通过摄像头闷住声音",
+				"cameraFilter_help": "首先启用通过摄像头的听力。",
+				"all": "所有人",
+				"crew": "仅船员",
+				"impostors": "仅内鬼",
+				"none": "无人",
+				"living": "仅存活",
+				"dead": "仅幽灵",
+				"default": "默认",
+				"nearby": "附近",
+				"global": "全图",
+				"globalExceptComms": "通讯失败时仅限本地",
+				"inside": "仅在通风口内",
+				"outside": "仅在通风口外",
+				"off": "无人"
+			},
+			"range_live": "您的光照半径为 {{radius}} 单位。您的听力范围为 {{distance}} 单位。",
+			"range_unavailable": "光照半径不可用。听力范围为一单位。",
+			"range_fixed": "固定",
+			"range_vision": "本地视野半径",
+			"range_legacy": "视野（兼容性）",
+			"range_help": "1× 跟随游戏中的当前光照半径。忽略手电筒方向。缺失的读数使用一单位。",
+			"distance_scale": "{{ratio}}× 默认 BCL 范围",
+			"muffle_closed_doors": "在关闭的门后闷响声音，而非直接静音",
+			"global_ghost_voice": "幽灵可以在地图各处互相听到",
+			"external_voice": "与其他语音聊天应用同时使用 BCL",
+			"external_voice_description": "大厅中 BCL 保持静默。仅在会议时幽灵能互相听见。执行任务时幽灵可听到活人，但请使用其他应用与彼此交谈。请单独管理其他应用。",
+			"voice_disguise": "伪装声音强度",
+			"voice_disguise_hint": "玩家在任务期间穿戴伪装时改变其声音。设为 0% 以关闭此功能。"
 		},
 		"players": {
 			"title": "玩家",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "停止扬声器测试",
 			"test_microphone_start": "测试麦克风",
 			"test_microphone_stop": "停止麦克风测试",
-			"mode": "语音模式"
+			"mode": "语音模式",
+			"mute_cue_sounds": "静音和禁听声音",
+			"listen_all": "收听所有允许的声音",
+			"listen_living": "仅收听存活玩家",
+			"listen_ghosts": "仅收听幽灵（已故玩家）"
 		},
 		"keyboard": {
 			"title": "快捷键",
@@ -97,7 +143,10 @@
 			"impostor_radio": "内鬼私密通话",
 			"hint": "点击快捷键，再按下键盘或鼠标按键。按 Escape 可禁用。",
 			"press_key": "请按键…",
-			"disabled": "已禁用"
+			"disabled": "已禁用",
+			"focus": "显示或最小化 BetterCrewLink",
+			"ghost_chat": "作为幽灵，切换是否收听活人",
+			"living_chat": "仅当玩家死亡时切换为只听存活声音"
 		},
 		"overlay": {
 			"title": "游戏内覆盖",
@@ -114,7 +163,16 @@
 				"right1": "右侧/显示背景",
 				"left": "左侧",
 				"left1": "左侧/显示背景"
-			}
+			},
+			"custom": "自定义位置",
+			"place_hint": "拖动 BCL 选择位置。游戏内放置将在 20 秒后结束。",
+			"place_live": "在游戏中移动",
+			"place_reset": "重置位置",
+			"place_offline": "覆盖层已隐藏，请使用预览窗口。",
+			"layout": "会议布局",
+			"auto": "自动",
+			"classic": "经典（两列）",
+			"standard": "标准（三列）"
 		},
 		"advanced": {
 			"title": "高级设置",
@@ -124,7 +182,29 @@
 			"voice_server": "语音服务器",
 			"invalid_url": "无效的URL",
 			"voice_server_warning": "此选项仅适用于高级用户。其他服务器有可能会盗取你的信息或导致BetterCrewLink崩溃。",
-			"reset_default": "重置为默认设置"
+			"reset_default": "重置为默认设置",
+			"srv_find": "通过 DNS 发现服务器",
+			"srv_found": "已找到服务器。保存前请检查地址。",
+			"srv_missing": "未找到 SRV 目标。请输入不带端口的域名或直接保存地址。",
+			"ice_title": "STUN 和 TURN 配置文件",
+			"ice_hint": "为当前设备选择连接服务器",
+			"ice_manage": "管理",
+			"ice_help": "保存将重新连接语音。服务器中继要求优先生效。NAT 修复需要 TURN。",
+			"ice_active": "活动配置文件",
+			"ice_server": "语音服务器默认配置",
+			"ice_new": "新建配置文件",
+			"ice_remove": "删除",
+			"ice_name": "配置文件名称",
+			"ice_urls": "每行一个服务器 URL",
+			"ice_user": "TURN 用户名",
+			"ice_password": "TURN 密码",
+			"ice_invalid": "检查所有配置文件。使用唯一名称和有效的 STUN 或 TURN URL。仅对 TURN 提供用户名和密码。",
+			"ice_read": "无法读取配置文件。重置将删除所有连接配置文件。",
+			"ice_write": "无法安全保存。请检查系统密钥环。",
+			"ice_reset": "删除所有配置文件",
+			"protocol": "使用此应用打开 bettercrewlink:// 链接",
+			"protocol_hint": "Windows 将使用 BCL 打开这些链接。切换前必须确认任何建议的 HTTPS 语音服务器。",
+			"protocol_error": "无法更改链接关联。"
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "恢复默认设置",
 			"restore_warning": "这将重置所有设置为默认值。",
 			"warning": "游戏中没有可用房主！"
+		},
+		"translators": "由 {{names}} 翻译",
+		"release_notes": {
+			"title": "更新内容",
+			"audio": "音量滑块提供更精细的控制，适合处理轻声细语。您保存的音量级别保持不变。",
+			"lobby": "房主可以关闭房门来闷住声音、让幽灵跨越地图交谈，或将 BCL 与第二个语音应用结合使用。",
+			"shortcuts": "新增快捷键可将 BCL 置于前台，或在成为幽灵时隐藏存活玩家的声音。",
+			"game": "BCL 可检测自由游玩模式及受支持的 Steam 和 Epic 版本中的选定地图。会议亮点会适应宽窗口。"
+		},
+		"servers": {
+			"list": "已保存的服务器 · 优先显示收藏夹，其次是最近使用",
+			"add": "新服务器",
+			"name": "服务器名称（可选）",
+			"favorite": "收藏",
+			"remove": "移除",
+			"use": "保存并使用",
+			"probe": "检查连接",
+			"checking": "正在检查连接...",
+			"online": "已连接 · 信号兼容",
+			"legacy": "已连接 · 协议未确认",
+			"incompatible": "已连接 · 信号不兼容",
+			"offline": "无法访问服务器",
+			"ice": "此服务器的 ICE 配置",
+			"inherit": "使用当前 ICE 设置",
+			"conflict": "该地址已保存。请从列表中选择。",
+			"invalid": "请输入不带路径、查询或登录信息的 HTTP/HTTPS 源地址。",
+			"failed": "无法保存服务器设置。请重新打开此对话框重试。"
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "玩家",
 			"mods": "模组",
 			"language": "语言"
-		}
+		},
+		"unavailable": "无法连接大厅服务器。请在设置中检查语音服务器。"
 	},
 	"buttons": {
 		"default": "默认",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "自定义"
 	},
-	"translator_name": "Zheng Syameimaru & Er1ckW"
+	"translator_name": "Zheng Syameimaru & Er1ckW",
+	"updater": {
+		"available": "可用更新 {{version}}",
+		"download": "后台下载",
+		"later": "稍后",
+		"ready": "更新 {{version}} 已就绪",
+		"prompt": "现在重启 BetterCrewLink，或在退出时安装更新。",
+		"install": "重启并安装",
+		"defer": "退出时安装",
+		"error": "更新失败",
+		"manual": "手动下载",
+		"dismiss": "关闭"
+	}
 }

@@ -1,7 +1,9 @@
 import React from 'react';
 import { TFunction } from 'i18next';
+import { isMeetingLayout, meetingLayouts } from '../../../common/meetingLayout';
 import { ISettings } from '../../../common/ISettings';
 import { SelectRow, SettingsSection, SwitchRow } from '../SettingsControls';
+import OverlayEditor from '../OverlayEditor';
 
 export interface OverlaySectionProps {
 	t: TFunction;
@@ -10,8 +12,9 @@ export interface OverlaySectionProps {
 }
 
 const OverlaySection: React.FC<OverlaySectionProps> = function ({ t, settings, setSettings }) {
-	const positions = ['hidden', 'top', 'bottom_left', 'right', 'right1', 'left', 'left1'];
+	const positions = ['hidden', 'top', 'bottom_left', 'right', 'right1', 'left', 'left1', 'custom'];
 	const positionLabels: Record<string, string> = {
+		custom: t('settings.overlay.custom'),
 		hidden: t('settings.overlay.locations.hidden'),
 		top: t('settings.overlay.locations.top'),
 		bottom_left: t('settings.overlay.locations.bottom'),
@@ -46,12 +49,27 @@ const OverlaySection: React.FC<OverlaySectionProps> = function ({ t, settings, s
 				onChange={(checked) => setSettings('meetingOverlay', checked)}
 			/>
 			<SelectRow
+				label={t('settings.overlay.layout')}
+				disabled={!settings.enableOverlay || !settings.meetingOverlay}
+				value={settings.meetingLayout}
+				options={meetingLayouts.map((value) => ({
+					value,
+					label: value === 'aleLudu' ? 'AleLudu' : t('settings.overlay.' + value),
+				}))}
+				onChange={(value) => {
+					if (isMeetingLayout(value)) setSettings('meetingLayout', value);
+				}}
+			/>
+			<SelectRow
 				label={t('settings.overlay.pos')}
 				disabled={!settings.enableOverlay}
 				value={settings.overlayPosition}
 				options={positions.map((value) => ({ value, label: positionLabels[value] }))}
 				onChange={(value) => setSettings('overlayPosition', value)}
 			/>
+			{settings.enableOverlay && settings.overlayPosition === 'custom' && (
+				<OverlayEditor point={settings.overlayPoint} save={(p) => setSettings('overlayPoint', p)} />
+			)}
 		</SettingsSection>
 	);
 };

@@ -19,6 +19,7 @@ import { SocketConfig } from '../../common/ISettings';
 import { IpcHandlerMessages } from '../../common/ipc-messages';
 import { ipcRenderer } from '../lib/electron-bridge';
 import { useVoiceEngine } from '../voice/useVoiceController';
+import { canFilterVoices } from '../voice/listening';
 
 export interface VoiceProps {
 	t: (key: string) => string;
@@ -112,7 +113,7 @@ const VoiceView: React.FC<VoiceProps> = function ({ t, error: initialError }: Vo
 		return gameState.players.filter((player) => !player.isLocal);
 	}, [gameState?.players, myPlayer]);
 
-	const playerConfigs = settings.playerConfigMap;
+	const playerConfigs = settings.playerConfigs;
 
 	let displayedLobbyCode = gameState.lobbyCode;
 	if (displayedLobbyCode !== 'MENU' && settings.hideCode) displayedLobbyCode = 'LOBBY';
@@ -184,6 +185,17 @@ const VoiceView: React.FC<VoiceProps> = function ({ t, error: initialError }: Vo
 							</div>
 						</Box>
 					</Box>
+					{canFilterVoices(gameState.gameState, myPlayer) && (
+						<Box aria-live="polite" sx={classes.top}>
+							<Button
+								size="small"
+								variant={voice.listeningMode === 'all' ? 'outlined' : 'contained'}
+								onClick={controller.cycleListeningMode}
+							>
+								{t('settings.audio.listen_' + voice.listeningMode)}
+							</Button>
+						</Box>
+					)}
 					{voice.activeLobbySettings?.deadOnly && (
 						<Box sx={classes.top}>
 							<small style={{ padding: 0 }}>{t('settings.lobbysettings.ghost_only_warning2')}</small>
@@ -233,7 +245,7 @@ const VoiceView: React.FC<VoiceProps> = function ({ t, error: initialError }: Vo
 											size={otherPlayerAvatarSize}
 											socketConfig={playerConfig}
 											onConfigChange={(config, persist) =>
-												setSetting(`playerConfigMap.${player.playerConfigId}`, config, persist)
+												setSetting(`playerConfigs.${player.playerConfigId}`, config, persist)
 											}
 											mod={gameState.mod}
 										/>

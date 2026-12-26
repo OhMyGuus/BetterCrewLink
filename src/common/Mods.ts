@@ -4,17 +4,19 @@ export type ModsType =
 	| 'TOWN_OF_US_MIRA'
 	| 'TOWN_OF_US'
 	| 'THE_OTHER_ROLES'
+	| 'SUBMERGED'
+	| 'EHR'
 	| 'LAS_MONJAS'
 	| 'OTHER';
 
 export interface AmongusMod {
 	id: ModsType;
 	label: string;
-	dllStartsWith?: string;
+	plugin?: RegExp;
 }
 
+export const submergedPlugin = /^Submerged\.dll$/i;
 export const modList: AmongusMod[] = [
-	// recieve this later from git?
 	{
 		id: 'NONE',
 		label: 'None',
@@ -22,30 +24,39 @@ export const modList: AmongusMod[] = [
 	{
 		id: 'TOWN_OF_US_MIRA',
 		label: 'Town of Us: Mira',
-		dllStartsWith: 'TownOfUsMira',
+		plugin: /TownOfUs[._ -]?Mira/i,
 	},
 	{
 		id: 'TOWN_OF_US',
 		label: 'Town of Us: Reactivated',
-		dllStartsWith: 'TownOfUs',
+		plugin: /TownOfUs/i,
 	},
 	{
 		id: 'THE_OTHER_ROLES',
 		label: 'The Other Roles',
-		dllStartsWith: 'TheOtherRoles',
+		plugin: /TheOtherRoles/i,
 	},
-	// {
-	// 	id: 'TOWN_OF_HOSTS',
-	// 	label: 'Town of Hosts',
-	// 	dllStartsWith: 'TownOfHost',
-	// },
+	{
+		id: 'EHR',
+		label: 'Endless Host Roles',
+		plugin: /^(?:EHR|EndlessHostRoles)\.dll$/i,
+	},
 	{
 		id: 'LAS_MONJAS',
 		label: 'Las Monjas',
-		dllStartsWith: 'LasMonjas',
+		plugin: /LasMonjas/i,
+	},
+	{
+		id: 'SUBMERGED',
+		label: 'Submerged',
+		plugin: submergedPlugin,
 	},
 	{
 		id: 'OTHER',
 		label: 'Other',
 	},
 ];
+
+export function compatibleMods(local: ModsType, lobby: string): boolean {
+	return local === lobby || ((local === 'NONE' || local === 'EHR') && (lobby === 'NONE' || lobby === 'EHR'));
+}

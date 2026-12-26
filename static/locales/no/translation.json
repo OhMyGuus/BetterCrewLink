@@ -50,7 +50,49 @@
 			"host_you": "Du",
 			"host_unknown": "Ukjent",
 			"no_lobby": "Ikke i en lobby. Bli med eller opprett et spill for å se innstillingene.",
-			"mine_notice": "Innstillingene dine gjelder for alle når du er vert."
+			"mine_notice": "Innstillingene dine gjelder for alle når du er vert.",
+			"range_mode": "Høringsrekkevidde",
+			"voice_rules": {
+				"title": "Stemmeregler under oppgaver",
+				"crewGhostHear": "Hvem kan crewmate-spøkelsene høre?",
+				"crewGhostTalk": "Hvem kan høre crewmate-spøkelsene?",
+				"impostorGhostHear": "Hvem kan impostor-spøkelsene høre?",
+				"impostorGhostTalk": "Hvem kan høre impostor-spøkelsene?",
+				"ghostHearStatus": "Hvem kan spøkelser høre etter livstatus?",
+				"ghostTalkStatus": "Hvem kan høre spøkelser etter livstatus?",
+				"ghostTalkStatus_help": "Som standard hører bare spøkelser, og hvis aktivert, også impostorer, spøkelser. Valget Alle eller Levende kan la levende crewmates høre spøkelser også. Rollenbegrensninger gjelder fortsatt.",
+				"impostorChannel": "Rekkevidde mellom levende impostorer",
+				"impostorChannel_help": "Du kan begrense lagets samtaler til nærliggende spillere under kommunikasjonssabotasje. Privatradio fungerer uavhengig.",
+				"ventFilter": "Hvem hører dempede stemmer rundt ventilasjon?",
+				"cameraFilter": "Dempe stemmer over kameraer",
+				"cameraFilter_help": "Aktiver hørighet gjennom kamera først.",
+				"all": "Alle",
+				"crew": "Kun crewmates",
+				"impostors": "Kun impostorer",
+				"none": "Ingen",
+				"living": "Kun levende",
+				"dead": "Kun spøkelser",
+				"default": "Standard",
+				"nearby": "Nærliggende",
+				"global": "Overalt",
+				"globalExceptComms": "Lokal hvis kommunikasjon mislykkes",
+				"inside": "Kun inne i ventilasjon",
+				"outside": "Kun utenfor ventilasjon",
+				"off": "Ingen"
+			},
+			"range_live": "Din lysradius er {{radius}} enheter. Din høringsrekkevidde er {{distance}} enheter.",
+			"range_unavailable": "Lysradius utilgjengelig. Høringsrekkevidde er én enhet.",
+			"range_fixed": "Fast",
+			"range_vision": "Lokal synsrekkevidde",
+			"range_legacy": "Syn (kompatibilitet)",
+			"range_help": "1× følger din nåværende lysradius under spilling. Flashlysets retning ignoreres. En manglende lesing bruker én enhet.",
+			"distance_scale": "{{ratio}}× standard BCL-rekkevidde",
+			"muffle_closed_doors": "Demp stemmer gjennom lukkede dører i stedet for å dempe dem",
+			"global_ghost_voice": "Ghosts kan høre hverandre over hele kartet",
+			"external_voice": "Bruk BCL sammen med en annen stemechat",
+			"external_voice_description": "BCL er tyst i lobbien. Bare ghosts hører hverandre under møter. Under oppgaver hører ghosts levende spillere, men bruk den andre appen for å snakke med hverandre. Administrer den andre appen separat.",
+			"voice_disguise": "Styrke for stemme-disguise",
+			"voice_disguise_hint": "Endre stemmer under oppgaver når en spiller bærer en disguise. Sett til 0 % for å slå av."
 		},
 		"players": {
 			"title": "Spillere",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop testing av høyttaler",
 			"test_microphone_start": "Test mikrofon",
 			"test_microphone_stop": "Stopp mikrofontest",
-			"mode": "Stemmemodus"
+			"mode": "Stemmemodus",
+			"mute_cue_sounds": "Dempe og demp lyder",
+			"listen_all": "Hør alle tillatte stemmer",
+			"listen_living": "Hør kun levende spillere",
+			"listen_ghosts": "Hør kun spøkelser"
 		},
 		"keyboard": {
 			"title": "Tastatursnarveier",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor-radio",
 			"hint": "Klikk på en snarvei og trykk en tast eller museknapp. Escape deaktiverer den.",
 			"press_key": "Trykk en tast…",
-			"disabled": "Deaktivert"
+			"disabled": "Deaktivert",
+			"focus": "Vis eller minimer BetterCrewLink",
+			"ghost_chat": "Som ghost, slå på/av høring av levende spillere",
+			"living_chat": "Skjul levende stemmer mens du er død"
 		},
 		"overlay": {
 			"title": "Overlegg",
@@ -114,7 +163,16 @@
 				"right1": "Høyre med bakgrunn",
 				"left": "Venstre",
 				"left1": "Venstre med bakgrunn"
-			}
+			},
+			"custom": "Egendefinert posisjon",
+			"place_hint": "Dra BCL for å velge en posisjon. Spillposisjonering avsluttes etter 20 sekunder.",
+			"place_live": "Flytt i spillet",
+			"place_reset": "Nullstill posisjon",
+			"place_offline": "Overlayet er skjult. Bruk forhåndsvisningen.",
+			"layout": "Møteoppsett",
+			"auto": "Automatisk",
+			"classic": "Klassisk (2 kolonner)",
+			"standard": "Standard (3 kolonner)"
 		},
 		"advanced": {
 			"title": "Avansert",
@@ -124,7 +182,29 @@
 			"voice_server": "Stemmeserver",
 			"invalid_url": "Ugyldig URL",
 			"voice_server_warning": "Dette alternativet er bare for avanserte brukere. Andre servere kan stjele informasjonen din eller krasje BetterCrewLink.",
-			"reset_default": "Tilbakestill til standard"
+			"reset_default": "Tilbakestill til standard",
+			"srv_find": "Oppdag via DNS",
+			"srv_found": "Server funnet. Sjekk adressen før du lagrer.",
+			"srv_missing": "Ingen SRV-mål funnet. Skriv inn et domene uten port eller lagre adressen direkte.",
+			"ice_title": "STUN- og TURN-profiler",
+			"ice_hint": "Velg tilkoblingsservere for denne enheten.",
+			"ice_manage": "Administrer",
+			"ice_help": "Lagrer gjenkobling av stemme. Et krav om server-relay har prioritet. NAT Fix krever TURN.",
+			"ice_active": "Aktiv profil",
+			"ice_server": "Standard stemmeserver",
+			"ice_new": "Ny profil",
+			"ice_remove": "Fjern",
+			"ice_name": "Profilnavn",
+			"ice_urls": "Én server-URL per linje",
+			"ice_user": "TURN-brukernavn",
+			"ice_password": "TURN-passord",
+			"ice_invalid": "Sjekk alle profiler. Bruk unike navn og gyldige STUN- eller TURN-URLer. Gi kun brukernavn og passord for TURN.",
+			"ice_read": "Kunne ikke lese profiler. Nullstilling fjerner alle tilkoblingsprofiler.",
+			"ice_write": "Kunne ikke lagre sikkert. Sjekk systemnøkkelringene dine.",
+			"ice_reset": "Slett alle profiler",
+			"protocol": "Åpne bettercrewlink://-lenker med denne appen",
+			"protocol_hint": "Windows vil bruke BCL for å åpne disse lenkene. Du må bekrefte foreslåtte HTTPS-stemmeserver før du bytter.",
+			"protocol_error": "Windows kunne ikke endre lenkeassosiasjonen."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Gjenopprett standardinnstillinger",
 			"restore_warning": "Dette vil tilbakestille ALLE innstillingene til sine standardverdier.",
 			"warning": "Ikke tilgjengelig som vert i spillet!"
+		},
+		"translators": "Oversatt av {{names}}",
+		"release_notes": {
+			"title": "Hva er nytt?",
+			"audio": "Volumregulatorer gir finere kontroll for hushjorte stemmer. De lagrede nivåene dine forblir uendret.",
+			"lobby": "Vert kan dempe stemmer gjennom lukkede dører, la spøkelser snakke over kartet eller kombinere BCL med en annen stemmeapp.",
+			"shortcuts": "Nye hurtigtaster bringer BCL til forgrunnen eller skjuler stemmene til levende spillere mens du er et spøkelse.",
+			"game": "BCL oppdager fri spilling og det valgte kartet på støttede Steam- og Epic-versjoner. Møtehøydepunkter tilpasser seg brede vinduer."
+		},
+		"servers": {
+			"list": "Lagrede servere · favoritter først, deretter mest nylig brukt",
+			"add": "Ny server",
+			"name": "Servernavn (valgfritt)",
+			"favorite": "Favoritt",
+			"remove": "Fjern",
+			"use": "Lagre og bruk",
+			"probe": "Sjekk tilkobling",
+			"checking": "Sjekker tilkobling…",
+			"online": "Tilkoblet · signaler er kompatible",
+			"legacy": "Tilkoblet · protokoll ikke bekreftet",
+			"incompatible": "Tilkoblet · signaler er inkompatible",
+			"offline": "Serveren er utilgjengelig",
+			"ice": "ICE-profil for denne serveren",
+			"inherit": "Bruk aktiv ICE-innstilling",
+			"conflict": "Denne adressen er allerede lagret. Velg den fra listen.",
+			"invalid": "Skriv inn en HTTP- eller HTTPS-adresse uten sti, forespørsel eller pålogging.",
+			"failed": "Kunne ikke lagre serverinnstillinger. Åpne denne dialogboksen på nytt og prøv igjen."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Spillere",
 			"mods": "Mods",
 			"language": "Språk"
-		}
+		},
+		"unavailable": "Kunne ikke nå lobbiserveren. Sjekk stemmeserveren i innstillingene."
 	},
 	"buttons": {
 		"default": "Standard",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Egendefinert"
 	},
-	"translator_name": "Syver S. Stensholt (7r.st1)"
+	"translator_name": "Syver S. Stensholt (7r.st1)",
+	"updater": {
+		"available": "Oppdatering {{version}} er tilgjengelig",
+		"download": "Last ned i bakgrunnen",
+		"later": "Senere",
+		"ready": "Oppdatering {{version}} er klar",
+		"prompt": "Start BetterCrewLink på nytt nå eller installer oppdateringen når du avslutter.",
+		"install": "Start på nytt og installer",
+		"defer": "Installer ved avslutting",
+		"error": "Oppdatering mislyktes",
+		"manual": "Last ned manuelt",
+		"dismiss": "Lukk"
+	}
 }

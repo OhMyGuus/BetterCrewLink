@@ -1,27 +1,35 @@
 import { AmongUsState, ClientBoolMap, GameState, Player } from '../../common/AmongUsState';
-import { MapType } from '../../common/AmongusMap';
+import { initialPhase, nextPhase } from './voicePhase';
+import { canFilterVoices, filteredOut, nextListeningMode, type ListeningMode } from './listening';
+import { VoicePublisher } from './voicePublisher';
+import { announcedDeaths, resolveVoiceHost } from './voiceState';
 import { GameInfo } from '../../common/GameInfo';
-import { ILobbySettings, ISettings, playerConfigMap } from '../../common/ISettings';
-import { IpcMessages, IpcOverlayMessages, IpcRendererMessages } from '../../common/ipc-messages';
-import { ObsVoiceState } from '../../common/ObsOverlay';
+import { ILobbySettings, ISettings, playerConfigs } from '../../common/ISettings';
+import { IpcHandlerMessages, IpcMessages, IpcOverlayMessages, IpcRendererMessages } from '../../common/ipc-messages';
 import { VoiceState } from '../../common/AmongUsState';
 import { ipcRenderer } from '../lib/electron-bridge';
 import { TypedEmitter } from '../lib/TypedEmitter';
 import SettingsStore from '../settings/SettingsStore';
 import { gameStore } from '../state/gameStore';
 import { AudioController } from './AudioController';
+import { voiceRange } from './voiceRange';
+import { readLobbySettings } from '../../common/readLobbySettings';
 import { ConnectionController } from './ConnectionController';
-import { clampGracePeriod, defaultLobbySettings, VoiceSnapshot } from './types';
+import {
+	clampGracePeriod,
+	defaultLobbySettings,
+	ExtendedAudioElement,
+	lobbySettingsChanged,
+	VoiceSnapshot,
+} from './types';
 // @ts-ignore
 import radioOnSound from '../../../static/sounds/radio_on.wav';
 // @ts-ignore
 import radioOffSound from '../../../static/sounds/radio_beep2.wav';
+// @ts-ignore
+import muteCueSound from '../../../static/sounds/radio_beep1.wav';
 
 interface HostInfo {
-	map: MapType;
-	gamestate: GameState;
-	code: string;
-	hostId: number;
 	parsedHostId: number;
 	isHost: boolean;
 	serverHostId: number;
@@ -31,13 +39,42 @@ interface VoiceControllerEvents extends Record<string, unknown[]> {
 	change: [];
 }
 
-const radioOnAudio = new Audio();
-radioOnAudio.src = radioOnSound;
-radioOnAudio.volume = 0.02;
+function cueAudio(src: string, volume: number, rate = 1): ExtendedAudioElement {
+	const audio = new Audio() as ExtendedAudioElement & { preservesPitch?: boolean };
+	audio.src = src;
+	audio.volume = volume;
+	audio.preservesPitch = false;
+	audio.playbackRate = rate;
+	return audio;
+}
 
-const radioOffAudio = new Audio();
-radioOffAudio.src = radioOffSound;
-radioOffAudio.volume = 0.09;
+function playCue(audio: ExtendedAudioElement): void {
+	audio.currentTime = 0;
+	void audio.play().catch(() => undefined);
+}
+
+const radioOnAudio = cueAudio(radioOnSound, 0.02);
+const radioOffAudio = cueAudio(radioOffSound, 0.09);
+const mutedAudio = cueAudio(muteCueSound, 0.1, 0.8);
+const unmutedAudio = cueAudio(muteCueSound, 0.1, 1.3);
+const deafenedAudio = cueAudio(radioOffSound, 0.1, 0.8);
+const undeafenedAudio = cueAudio(radioOffSound, 0.1, 1.3);
+
+const cueAudios: ExtendedAudioElement[] = [
+	radioOnAudio,
+	radioOffAudio,
+	mutedAudio,
+	unmutedAudio,
+	deafenedAudio,
+	undeafenedAudio,
+];
+
+function setCueSink(speaker: string): void {
+	const sinkId = !speaker || speaker.toLowerCase() === 'default' ? '' : speaker;
+	for (const audio of cueAudios) {
+		void audio.setSinkId?.(sinkId)?.catch(() => undefined);
+	}
+}
 
 const OVERLAY_VOICE_KEYS: (keyof VoiceSnapshot)[] = [
 	'otherTalking',
@@ -52,6 +89,7 @@ const OVERLAY_VOICE_KEYS: (keyof VoiceSnapshot)[] = [
 ];
 
 const EMPTY_SNAPSHOT: VoiceSnapshot = {
+	listeningMode: 'all',
 	connected: false,
 	error: '',
 	talking: false,
@@ -69,10 +107,6 @@ const EMPTY_SNAPSHOT: VoiceSnapshot = {
 
 function emptyHost(): HostInfo {
 	return {
-		map: MapType.UNKNOWN,
-		gamestate: GameState.UNKNOWN,
-		code: 'MENU',
-		hostId: 0,
 		parsedHostId: 0,
 		isHost: false,
 		serverHostId: 0,
@@ -82,7 +116,6 @@ function emptyHost(): HostInfo {
 function emptyPrev() {
 	return {
 		lobbyCode: '',
-		gameState: GameState.UNKNOWN,
 		isHost: false,
 		playerId: -1,
 		clientId: -1,
@@ -92,6 +125,10 @@ function emptyPrev() {
 		publicLobbyTitle: '',
 		publicLobbyLanguage: '',
 		publicLobbyOn: false,
+		mobileHost: false,
+		publicHostId: -1,
+		publicLobbyLimit: -1,
+		publicLobbyMod: '',
 		publicLobbyGameState: GameState.UNKNOWN,
 		pushToTalkMode: -1,
 		microphoneGain: -1,
@@ -99,18 +136,19 @@ function emptyPrev() {
 		speaker: '',
 		inputSignature: '',
 		serverURL: '',
+		natFix: false,
 		myLobbySettings: null as ILobbySettings | null,
 		lobbySettingsLobby: null as string | null,
 		lobbySettingsHosted: false,
 		gameOpen: false,
 		gameInfo: '',
-		obsPayload: '',
 	};
 }
 
 export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 	private readonly audio = new AudioController();
 	private readonly connection = new ConnectionController();
+	private readonly publisher = new VoicePublisher(this.connection);
 
 	private started = false;
 	private startToken = 0;
@@ -121,11 +159,13 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 
 	private otherVAD: ClientBoolMap = {};
 	private localTalking = false;
-	private playerConfigs: playerConfigMap = {};
+	private playerConfigs: playerConfigs = {};
 	private impostorRadioPressed = false;
 	private radioTransmitting = false;
+	private cueMuted = false;
+	private cueDeafened = false;
 	/** Wall-clock deadline of the running grace period; 0 when none is running. */
-	private gracePeriodEndsAt = 0;
+	private phase = initialPhase();
 
 	private host: HostInfo = emptyHost();
 
@@ -149,18 +189,19 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		const token = ++this.startToken;
 
 		const settings = SettingsStore.store;
-		this.playerConfigs = settings.playerConfigMap;
+		this.playerConfigs = settings.playerConfigs;
 		this.prev.pushToTalkMode = settings.pushToTalkMode;
 		this.prev.microphoneGain = settings.microphoneGain;
 		this.prev.micSensitivity = settings.micSensitivity;
 		this.prev.speaker = settings.speaker;
+		setCueSink(settings.speaker);
 		this.prev.inputSignature = VoiceController.inputSignature(settings);
 		this.prev.serverURL = settings.serverURL;
+		this.prev.natFix = settings.natFix;
 		this.prev.myLobbySettings = settings.myLobbySettings;
 		this.patch({ activeLobbySettings: settings.myLobbySettings ?? defaultLobbySettings, error: '' });
 
 		this.wireAudio();
-		this.wireConnection();
 
 		try {
 			await this.audio.start();
@@ -176,7 +217,9 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			return;
 		}
 
-		this.connection.start(settings.serverURL, stream);
+		ipcRenderer.on(IpcRendererMessages.ICE_CHANGED, this.reloadConnection);
+		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.ICE_CHANGED, this.reloadConnection));
+		void this.reloadConnection();
 
 		this.unsubscribers.push(gameStore.subscribe(() => this.onGameStore()));
 		const onSettings = (next: ISettings) => this.onSettings(next);
@@ -185,6 +228,10 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 
 		ipcRenderer.on(IpcRendererMessages.IMPOSTOR_RADIO, this.onImpostorRadioKey);
 		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.IMPOSTOR_RADIO, this.onImpostorRadioKey));
+		ipcRenderer.on(IpcRendererMessages.TOGGLE_GHOST_CHAT, this.toggleGhostChat);
+		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.TOGGLE_GHOST_CHAT, this.toggleGhostChat));
+		ipcRenderer.on(IpcRendererMessages.TOGGLE_LIVING_CHAT, this.toggleLivingChat);
+		this.unsubscribers.push(() => ipcRenderer.off(IpcRendererMessages.TOGGLE_LIVING_CHAT, this.toggleLivingChat));
 
 		this.onGameStore();
 	}
@@ -196,6 +243,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 
 	private teardown(preserveError = false): void {
 		this.started = false;
+		this.connectionRevision++;
 		this.startToken++;
 		const lastError = this.snapshot.error;
 
@@ -213,6 +261,8 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		this.radioTransmitting = false;
 		this.playerConfigs = {};
 		this.host = emptyHost();
+		this.phase = initialPhase();
+		this.publisher.reset();
 		this.prev = emptyPrev();
 		this.snapshot = preserveError && lastError ? { ...EMPTY_SNAPSHOT, error: lastError } : EMPTY_SNAPSHOT;
 		this.emit('change');
@@ -265,14 +315,19 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		add(
 			this.audio.on('talking', (talking) => {
 				this.localTalking = talking;
-				this.patch({ talking });
+				this.patch({ talking: talking && !this.prev.vadHidden });
 				if (!this.prev.vadHidden || !talking) {
 					this.connection.emitVad(talking);
 				}
 			})
 		);
 
-		add(this.audio.on('muteStateChanged', (muted, deafened) => this.patch({ muted, deafened })));
+		add(
+			this.audio.on('muteStateChanged', (muted, deafened) => {
+				this.playMuteCue(muted, deafened);
+				this.patch({ muted, deafened });
+			})
+		);
 
 		add(
 			this.audio.on('peerAudioReady', (peerId) => {
@@ -289,7 +344,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 
 		add(
 			this.connection.on('connected', () => {
-				this.patch({ connected: true });
+				this.patch({ connected: true, error: '' });
 				this.syncLobbyConnection(true);
 				void this.publishGameInfo();
 			})
@@ -297,6 +352,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 
 		add(
 			this.connection.on('disconnected', () => {
+				this.publisher.reset();
 				this.prev.gameInfo = '';
 				this.patch({ connected: false });
 			})
@@ -336,7 +392,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		add(
 			this.connection.on('lobbyReset', () => {
 				this.otherVAD = {};
-				this.patch({ otherTalking: {} });
+				this.patch({ otherTalking: {}, listeningMode: 'all' });
 			})
 		);
 
@@ -358,10 +414,23 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 
 		if (Object.prototype.hasOwnProperty.call(data, 'maxDistance')) {
 			if (this.host.parsedHostId !== this.connection.getClient(peerId)?.clientId) return;
-			const received = { ...defaultLobbySettings, ...data } as ILobbySettings;
+			const received = readLobbySettings(data, defaultLobbySettings);
 			received.gracePeriod = clampGracePeriod(received.gracePeriod);
 			this.patch({ activeLobbySettings: received });
 		}
+	}
+
+	private playMuteCue(muted: boolean, deafened: boolean): void {
+		const changedDeafen = deafened !== this.cueDeafened;
+		const changedMute = muted !== this.cueMuted;
+		this.cueMuted = muted;
+		this.cueDeafened = deafened;
+		if (!SettingsStore.store.muteCueSounds) return;
+		let cue: ExtendedAudioElement | undefined;
+		if (changedDeafen) cue = deafened ? deafenedAudio : undeafenedAudio;
+		else if (changedMute) cue = muted ? mutedAudio : unmutedAudio;
+		if (!cue) return;
+		playCue(cue);
 	}
 
 	private static inputSignature(settings: ISettings): string {
@@ -376,13 +445,24 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		].join('|');
 	}
 
-	private reconnectToServer(serverURL: string): void {
-		const stream = this.audio.outboundStream;
-		if (!stream) return;
+	private connectionRevision = 0;
+	private reloadConnection = async (): Promise<void> => {
+		const revision = ++this.connectionRevision;
 		this.connection.stop();
+		this.patch({ connected: false });
 		this.wireConnection();
-		this.connection.start(serverURL, stream);
-	}
+		let servers: RTCIceServer[] | undefined;
+		try {
+			servers = (await ipcRenderer.invoke(IpcHandlerMessages.ACTIVE_ICE)) as RTCIceServer[] | undefined;
+		} catch {
+			if (this.started && revision === this.connectionRevision)
+				this.patch({ error: 'Cannot read ICE profile. Check Advanced settings.' });
+			return;
+		}
+		const stream = this.audio.outboundStream;
+		if (!stream || !this.started || revision !== this.connectionRevision) return;
+		this.connection.start(SettingsStore.store.serverURL, stream, servers);
+	};
 
 	private async rebuildAudioInput(): Promise<void> {
 		const track = await this.audio.restartInput();
@@ -391,7 +471,8 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 	}
 
 	private onSettings(settings: ISettings): void {
-		this.playerConfigs = settings.playerConfigMap;
+		this.playerConfigs = settings.playerConfigs;
+		if (!settings.mobileHost) this.connection.setMobileRunning(false);
 
 		const inputSignature = VoiceController.inputSignature(settings);
 		if (inputSignature !== this.prev.inputSignature) {
@@ -399,9 +480,10 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			void this.rebuildAudioInput();
 		}
 
-		if (settings.serverURL !== this.prev.serverURL) {
+		if (settings.serverURL !== this.prev.serverURL || settings.natFix !== this.prev.natFix) {
 			this.prev.serverURL = settings.serverURL;
-			this.reconnectToServer(settings.serverURL);
+			this.prev.natFix = settings.natFix;
+			void this.reloadConnection();
 		}
 
 		if (settings.pushToTalkMode !== this.prev.pushToTalkMode) {
@@ -412,6 +494,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		if (settings.speaker !== this.prev.speaker) {
 			this.prev.speaker = settings.speaker;
 			this.audio.setSpeaker(settings.speaker);
+			setCueSink(settings.speaker);
 		}
 
 		if (settings.microphoneGain !== this.prev.microphoneGain || settings.micSensitivity !== this.prev.micSensitivity) {
@@ -420,7 +503,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			this.audio.updateMicrophoneSettings(settings);
 		}
 
-		if (settings.myLobbySettings !== this.prev.myLobbySettings) {
+		if (lobbySettingsChanged(this.prev.myLobbySettings, settings.myLobbySettings)) {
 			this.prev.myLobbySettings = settings.myLobbySettings;
 			if (this.host.isHost) {
 				this.connection.broadcast(JSON.stringify(settings.myLobbySettings));
@@ -434,26 +517,12 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		const myPlayer = state.players?.find((player) => player.isLocal);
 
 		if (state.players && myPlayer) {
-			this.host = {
-				map: state.map,
-				gamestate: state.gameState,
-				code: state.lobbyCode,
-				hostId: state.hostId,
-				isHost: state.hostId > 0 ? state.isHost : this.host.serverHostId === state.clientId,
-				parsedHostId: state.hostId > 0 ? state.hostId : this.host.serverHostId,
-				serverHostId: this.host.serverHostId,
-			};
+			this.host = resolveVoiceHost(state, this.host.serverHostId);
 			this.patch({ hostId: this.host.parsedHostId });
 			this.claimLobbySettingsOwnership(state);
 
-			const activeLobbySettings = this.activeLobbySettings;
-			let maxDistance = activeLobbySettings.visionHearing
-				? myPlayer.isImpostor
-					? activeLobbySettings.maxDistance
-					: state.lightRadius + 0.5
-				: activeLobbySettings.maxDistance;
-			if (maxDistance <= 0.6) maxDistance = 1;
-			this.audio.setMaxDistance(maxDistance);
+			const range = voiceRange(this.activeLobbySettings, state.gameState, state.lightRadius, myPlayer.isImpostor);
+			this.audio.setMaxDistance(range.distance, range.exact);
 		}
 
 		this.connection.setContext({
@@ -472,7 +541,15 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		this.cleanupImpostorRadio(state, myPlayer);
 		this.applyImpostorRadio();
 		this.updatePeerAudio(state, myPlayer);
-		this.publishMobileAndObs(state, myPlayer);
+		const { obsOverlay, obsSecret } = SettingsStore.store;
+		this.publisher.publish(
+			state,
+			myPlayer,
+			this.activeLobbySettings,
+			this.snapshot,
+			gameStore.getSnapshot().playerColors,
+			obsOverlay ? obsSecret : undefined
+		);
 	}
 
 	private claimLobbySettingsOwnership(state: AmongUsState): void {
@@ -499,6 +576,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		if (gameOpen !== this.prev.gameOpen) {
 			this.prev.gameOpen = gameOpen;
 			if (gameOpen) void this.publishGameInfo();
+			else this.prev.gameInfo = '';
 		}
 		this.onGameState(gameState);
 	}
@@ -513,7 +591,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			console.warn('failed to read game info:', error);
 			return;
 		}
-		if (!this.started || !gameInfo || gameInfo.broadcastVersion < 0) return;
+		if (!this.started || !this.snapshot.connected || !gameInfo || gameInfo.broadcastVersion < 0) return;
 
 		const signature = JSON.stringify(gameInfo);
 		if (signature === this.prev.gameInfo) return;
@@ -531,21 +609,11 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 	}
 
 	private handleGameStateTransition(state: AmongUsState, myPlayer: Player | undefined): void {
-		if (state.gameState === this.prev.gameState) return;
-		const previous = this.prev.gameState;
-		this.prev.gameState = state.gameState;
-
-		this.updateGracePeriod(state.gameState, previous);
-
-		if (state.gameState === GameState.LOBBY) {
-			this.patch({ otherDead: {} });
-		} else if (state.gameState !== GameState.TASKS && state.players) {
-			const otherDead = { ...this.snapshot.otherDead };
-			for (const player of state.players) {
-				otherDead[player.clientId] = player.isDead || player.disconnected;
-			}
-			this.patch({ otherDead });
-		}
+		const previous = this.phase.gameState;
+		this.phase = nextPhase(this.phase, state.gameState, this.activeLobbySettings, Date.now());
+		if (state.gameState === previous) return;
+		const otherDead = announcedDeaths(state, this.snapshot.otherDead);
+		if (otherDead !== this.snapshot.otherDead) this.patch({ otherDead });
 
 		if (
 			state.lobbyCode &&
@@ -556,7 +624,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			this.connection.setMobileRunning(false);
 			this.connection.joinLobby(
 				state.lobbyCode,
-				myPlayer.clientId,
+				myPlayer.id,
 				state.clientId,
 				state.isHost,
 				myPlayer.friendCode,
@@ -566,21 +634,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		} else if (previous !== GameState.UNKNOWN && previous !== GameState.MENU && state.gameState === GameState.MENU) {
 			this.connection.setMobileRunning(false);
 			this.connection.leaveLobby();
-			this.patch({ otherDead: {} });
 		}
-	}
-
-	private updateGracePeriod(current: GameState, previous: GameState): void {
-		if (current === GameState.LOBBY || current === GameState.MENU || current === GameState.UNKNOWN) {
-			this.gracePeriodEndsAt = 0;
-			return;
-		}
-		if (current !== GameState.TASKS) return;
-		if (previous !== GameState.LOBBY && previous !== GameState.DISCUSSION) return;
-
-		const settings = this.activeLobbySettings;
-		if (!settings.meetingGhostOnly || settings.gracePeriod <= 0) return;
-		this.gracePeriodEndsAt = Date.now() + settings.gracePeriod * 1000;
 	}
 
 	private handleLobbyConnection(state: AmongUsState, myPlayer: Player | undefined): void {
@@ -609,6 +663,10 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			myPlayer?.playerUid,
 			myPlayer?.playerIdentifier
 		);
+		if (force && myPlayer && state.lobbyCode && state.lobbyCode !== 'MENU') {
+			if (state.isHost && state.hostId > 0) this.connection.emitSetHost(state.lobbyCode, state.clientId);
+			this.connection.emitVad(this.localTalking && !this.isVadHidden(state, myPlayer));
+		}
 		this.publishPublicLobby(state, myPlayer);
 	}
 
@@ -650,6 +708,10 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		const playerCount = state.players?.length ?? -1;
 		if (
 			state.gameState === this.prev.publicLobbyGameState &&
+			this.prev.publicHostId === this.host.parsedHostId &&
+			this.prev.publicLobbyLimit === state.maxPlayers &&
+			this.prev.publicLobbyMod === state.mod &&
+			this.prev.mobileHost === SettingsStore.store.mobileHost &&
 			playerCount === this.prev.playerCount &&
 			settings.publicLobby_title === this.prev.publicLobbyTitle &&
 			settings.publicLobby_language === this.prev.publicLobbyLanguage &&
@@ -658,6 +720,10 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			return;
 		}
 		this.prev.publicLobbyGameState = state.gameState;
+		this.prev.publicHostId = this.host.parsedHostId;
+		this.prev.publicLobbyLimit = state.maxPlayers;
+		this.prev.publicLobbyMod = state.mod;
+		this.prev.mobileHost = SettingsStore.store.mobileHost;
 		this.prev.playerCount = playerCount;
 		this.prev.publicLobbyTitle = settings.publicLobby_title;
 		this.prev.publicLobbyLanguage = settings.publicLobby_language;
@@ -679,6 +745,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			language: activeLobbySettings.publicLobby_language,
 			mods: state.mod,
 			isPublic: activeLobbySettings.publicLobby_on,
+			mobileHost: SettingsStore.store.mobileHost === true,
 			gameState: state.gameState,
 		});
 	}
@@ -701,9 +768,7 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		this.audio.setRadioTransmitting(granted);
 		this.patch({ impostorRadioClientId: granted && myPlayer ? myPlayer.clientId : -1 });
 
-		void (granted ? radioOnAudio : radioOffAudio).play().catch(() => {
-			/* autoplay blocked */
-		});
+		playCue(granted ? radioOnAudio : radioOffAudio);
 
 		const playerSocketIds = this.connection.playerSocketIds;
 		const targets = (state?.players ?? [])
@@ -742,12 +807,37 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		}
 	}
 
+	private toggleGhostChat = (): void => this.changeListeningMode('ghosts');
+	private toggleLivingChat = (): void => this.changeListeningMode('living');
+	cycleListeningMode = (): void => this.changeListeningMode(nextListeningMode(this.snapshot.listeningMode));
+
+	private changeListeningMode(mode: ListeningMode): void {
+		const { gameState } = gameStore.getSnapshot();
+		const me = gameState?.players?.find((player) => player.isLocal);
+		if (!gameState || !canFilterVoices(gameState.gameState, me)) return;
+		this.patch({ listeningMode: this.snapshot.listeningMode === mode ? 'all' : mode });
+		this.updatePeerAudio(gameState, me);
+	}
+
 	private updatePeerAudio(state: AmongUsState, myPlayer: Player | undefined): void {
-		if (!state.players || !myPlayer) return;
+		this.audio.setPhaseMuted(
+			Boolean(
+				this.activeLobbySettings.externalVoiceChat &&
+				(state.gameState === GameState.LOBBY || (state.gameState === GameState.DISCUSSION && !myPlayer?.isDead))
+			)
+		);
+		if (this.snapshot.listeningMode !== 'all' && !canFilterVoices(state.gameState, myPlayer)) {
+			this.patch({ listeningMode: 'all' });
+		}
+		if (!state.players || !myPlayer) {
+			this.audio.silenceAllPeers();
+			if (Object.keys(this.snapshot.otherTalking).length) this.patch({ otherTalking: {} });
+			return;
+		}
 
 		const settings = SettingsStore.store;
 		const activeLobbySettings = this.activeLobbySettings;
-		const inGracePeriod = this.gracePeriodEndsAt > Date.now();
+		const inGracePeriod = this.phase.gracePeriodEndsAt > Date.now();
 		const playerSocketIds = this.connection.playerSocketIds;
 		const handledPeerIds: string[] = [];
 		const otherTalking = { ...this.snapshot.otherTalking };
@@ -771,7 +861,11 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 			);
 			if (gain === null) continue;
 
-			if (this.audio.deafened || this.playerConfigs[player.playerConfigId]?.isMuted) {
+			if (
+				this.audio.deafened ||
+				this.playerConfigs[player.playerConfigId]?.isMuted ||
+				filteredOut(this.snapshot.listeningMode, player)
+			) {
 				gain = 0;
 			}
 
@@ -798,74 +892,6 @@ export class VoiceController extends TypedEmitter<VoiceControllerEvents> {
 		if (talkingChanged) {
 			this.patch({ otherTalking });
 		}
-	}
-
-	private publishMobileAndObs(state: AmongUsState, myPlayer: Player | undefined): void {
-		const settings = SettingsStore.store;
-		if (!state.players) return;
-		if (!this.connection.isMobileRunning && !settings.obsOverlay) return;
-
-		if (this.connection.isMobileRunning) {
-			this.connection.signalTo(state.lobbyCode + '_mobile', {
-				gameState: state,
-				lobbySettings: this.activeLobbySettings,
-			});
-		}
-
-		if (
-			!settings.obsOverlay ||
-			!settings.obsSecret ||
-			settings.obsSecret.length !== 9 ||
-			!(
-				(state.gameState !== GameState.UNKNOWN && state.gameState !== GameState.MENU) ||
-				state.oldGameState !== state.gameState
-			)
-		) {
-			return;
-		}
-
-		const { playerColors } = gameStore.getSnapshot();
-		const { socketClients, playerSocketIds, otherTalking, otherDead, talking } = this.snapshot;
-
-		const obsVoiceState: ObsVoiceState = {
-			overlayState: {
-				gameState: state.gameState,
-				players: state.players.map((player) => ({
-					id: player.id,
-					clientId: player.clientId,
-					inVent: player.inVent,
-					isDead: player.isDead,
-					name: player.name,
-					colorId: player.colorId,
-					hatId: player.hatId,
-					petId: player.petId,
-					skinId: player.skinId,
-					visorId: player.visorId,
-					disconnected: player.disconnected,
-					isLocal: player.isLocal,
-					shiftedColor: player.shiftedColor,
-					bugged: player.bugged,
-					realColor: playerColors[player.colorId],
-					usingRadio: player.clientId === this.snapshot.impostorRadioClientId && myPlayer?.isImpostor,
-					connected:
-						(playerSocketIds[player.clientId] &&
-							socketClients[playerSocketIds[player.clientId]]?.clientId === player.clientId) ||
-						false,
-				})),
-			},
-			otherTalking,
-			otherDead,
-			localTalking: talking,
-			localIsAlive: !myPlayer?.isDead,
-			mod: state.mod,
-			oldMeetingHud: state.oldMeetingHud,
-		};
-
-		const payload = JSON.stringify(obsVoiceState);
-		if (payload === this.prev.obsPayload) return;
-		this.prev.obsPayload = payload;
-
-		this.connection.signalTo(settings.obsSecret, obsVoiceState);
 	}
 
 	private publishOverlayVoiceState(): void {

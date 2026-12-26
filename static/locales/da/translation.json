@@ -50,7 +50,49 @@
 			"host_you": "Dig",
 			"host_unknown": "Ukendt",
 			"no_lobby": "Ikke i en lobby. Deltag eller vær vært for at se indstillingerne.",
-			"mine_notice": "Dine indstillinger gælder for alle, når du er vært."
+			"mine_notice": "Dine indstillinger gælder for alle, når du er vært.",
+			"range_mode": "Høringsområde",
+			"voice_rules": {
+				"title": "Stemmeregler under opgaver",
+				"crewGhostHear": "Hvem kan crewmate-spøgelse høre?",
+				"crewGhostTalk": "Hvem kan høre crewmate-spøgelse?",
+				"impostorGhostHear": "Hvem kan impostor-spøgelse høre?",
+				"impostorGhostTalk": "Hvem kan høre impostor-spøgelse?",
+				"ghostHearStatus": "Hvem kan spøgelse høre efter livstatus?",
+				"ghostTalkStatus": "Hvem kan høre spøgelse efter livstatus?",
+				"ghostTalkStatus_help": "Som standard hører kun spøgelse og, hvis aktiveret, impostorer spøgelse. Valg af Alle eller Levende kan også lade levende crewmates høre spøgelse. Rollenbegrænsninger gælder stadig.",
+				"impostorChannel": "Område mellem levende impostorer",
+				"impostorChannel_help": "Du kan begrænse team-chat til nærliggende spillere under kommunikationssabotage. Privatradio fungerer uafhængigt.",
+				"ventFilter": "Hvem hører dæmpede stemmer omkring ventilationsåbninger?",
+				"cameraFilter": "Dæmp stemmer over kameraer",
+				"cameraFilter_help": "Aktiver hørning gennem kameraer først.",
+				"all": "Alle",
+				"crew": "Kun crewmates",
+				"impostors": "Kun impostorer",
+				"none": "Ingen",
+				"living": "Kun levende",
+				"dead": "Kun spøgelse",
+				"default": "Standard",
+				"nearby": "Nærliggende",
+				"global": "Overalt",
+				"globalExceptComms": "Lokal hvis kommunikation fejler",
+				"inside": "Indeni ventilationsåbninger kun",
+				"outside": "Udenfor ventilationsåbninger kun",
+				"off": "Ingen"
+			},
+			"range_live": "Din lysradius er {{radius}} enheder. Din høringsområde er {{distance}} enheder.",
+			"range_unavailable": "Lysradius utilgængelig. Høringsområde er én enhed.",
+			"range_fixed": "Fast",
+			"range_vision": "Lokal synsradius",
+			"range_legacy": "Syn (kompatibilitet)",
+			"range_help": "1× følger din nuværende lysradius under spil. Fakkeldirektion ignoreres. En manglende læsning bruger én enhed.",
+			"distance_scale": "{{ratio}}× det standard BCL-område",
+			"muffle_closed_doors": "Dæmp stemmer gennem lukkede døre i stedet for at demuere dem",
+			"global_ghost_voice": "Ghosts kan høre hinanden over hele kortet",
+			"external_voice": "Brug BCL sammen med en anden voice chat-app",
+			"external_voice_description": "BCL er stille i lobbyen. Kun ghosts hører hinanden under møder. Under opgaver hører ghosts levende spillere, men brug den anden app til at tale med hinanden. Administrer den anden app separat.",
+			"voice_disguise": "Styrke for stemme-disguise",
+			"voice_disguise_hint": "Ændr stemmer under opgaver, når en spiller bærer en disguise. Sæt til 0% for at slå det fra."
 		},
 		"players": {
 			"title": "Spillere",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "Test mikrofon",
 			"test_microphone_stop": "Stop mikrofontest",
-			"mode": "Stemmetilstand"
+			"mode": "Stemmetilstand",
+			"mute_cue_sounds": "Demuér og dæmp lyde",
+			"listen_all": "Hør alle tilladte stemmer",
+			"listen_living": "Hør kun levende spillere",
+			"listen_ghosts": "Hør kun spøgelser"
 		},
 		"keyboard": {
 			"title": "Keyboard Shortcuts",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Klik på en genvej, og tryk på en tast eller museknap. Escape slår den fra.",
 			"press_key": "Tryk på en tast…",
-			"disabled": "Slået fra"
+			"disabled": "Slået fra",
+			"focus": "Vis eller minimer BetterCrewLink",
+			"ghost_chat": "Som ghost: Slå på/af hørelse af levende spillere",
+			"living_chat": "Skift levende stemmer kun, når døde"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Right with Background",
 				"left": "Left",
 				"left1": "Left with Background"
-			}
+			},
+			"custom": "Ejendommelig placering",
+			"place_hint": "Træk BCL for at vælge en position. Spillets placering ophører efter 20 sekunder.",
+			"place_live": "Flyt i spillet",
+			"place_reset": "Nulstil placering",
+			"place_offline": "Overlayet er skjult. Brug forhåndsvisningen.",
+			"layout": "Mødelayout",
+			"auto": "Automatisk",
+			"classic": "Klassisk (2 kolonner)",
+			"standard": "Standard (3 kolonner)"
 		},
 		"advanced": {
 			"title": "Advanced",
@@ -124,7 +182,29 @@
 			"voice_server": "Voice Server",
 			"invalid_url": "Invalid URL",
 			"voice_server_warning": "This option is for advanced users only. Other servers can steal your info or crash BetterCrewLink.",
-			"reset_default": "Reset to Default"
+			"reset_default": "Reset to Default",
+			"srv_find": "Opdag via DNS",
+			"srv_found": "Server fundet. Tjek adressen før gemning.",
+			"srv_missing": "Ingen SRV-mål fundet. Indtast et domæne uden port eller gem adressen direkte.",
+			"ice_title": "STUN- og TURN-profiler",
+			"ice_hint": "Vælg forbindelsesservere for denne enhed.",
+			"ice_manage": "Administrer",
+			"ice_help": "Gemmer genforbindelse af voice. En server-relay-forudsætning har prioritet. NAT Fix kræver TURN.",
+			"ice_active": "Aktiv profil",
+			"ice_server": "Voice-server standard",
+			"ice_new": "Ny profil",
+			"ice_remove": "Fjern",
+			"ice_name": "Profilnavn",
+			"ice_urls": "Én server-URL pr. linje",
+			"ice_user": "TURN-bruger",
+			"ice_password": "TURN-adgangskode",
+			"ice_invalid": "Tjek alle profiler. Brug unikke navne og gyldige STUN- eller TURN-URL'er. Lever kun en bruger og adgangskode for TURN.",
+			"ice_read": "Kunne ikke læse profiler. Nulstilling fjerner alle forbindelsesprofiler.",
+			"ice_write": "Kunne ikke gemme sikkert. Tjek din systemnøgleholder.",
+			"ice_reset": "Slet alle profiler",
+			"protocol": "Åbn bettercrewlink://-links med denne app",
+			"protocol_hint": "Windows vil bruge BCL til at åbne disse links. Du skal bekræfte enhver foreslået HTTPS voice-server før skift.",
+			"protocol_error": "Windows kunne ikke ændre link-forbindelsen."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Restore to Default",
 			"restore_warning": "This will reset ALL settings to their default values.",
 			"warning": "Not available as host in game!"
+		},
+		"translators": "Oversat af {{names}}",
+		"release_notes": {
+			"title": "Hvad er nyt?",
+			"audio": "Volumenregulatorer giver mere præcis kontrol over lyde fra stille stemmer. Din gemte indstillinger forageres.",
+			"lobby": "Værter kan dæmpe stemmer gennem lukkede døre, lade spøgelser tale over kortet eller kombinere BCL med en anden voice-app.",
+			"shortcuts": "Nye genveje bringer BCL til forgrunden eller skjuler levende spilleres stemmer, mens du er et spøgelse.",
+			"game": "BCL detekterer fri spil og det valgte kort på understøttede Steam- og Epic-builds. Mødehøjdepunkter tilpasser sig brede vinduer."
+		},
+		"servers": {
+			"list": "Gemte servere · favoritter først, derefter mest nyligt brugte",
+			"add": "Ny server",
+			"name": "Servernavn (valgfrit)",
+			"favorite": "Favorit",
+			"remove": "Fjern",
+			"use": "Gem og brug",
+			"probe": "Tjek forbindelse",
+			"checking": "Tjekker forbindelse…",
+			"online": "Forbundet · kompatibel signalering",
+			"legacy": "Forbundet · protokol ikke bekræftet",
+			"incompatible": "Forbundet · inkompatibel signalering",
+			"offline": "Serveren er utilgængelig",
+			"ice": "ICE-profil for denne server",
+			"inherit": "Brug aktiv ICE-indstilling",
+			"conflict": "Denne adresse er allerede gemt. Vælg den fra listen.",
+			"invalid": "Indtast en HTTP- eller HTTPS-orign uden sti, forespørgsel eller login.",
+			"failed": "Kunne ikke gemme serverindstillinger. Åbn denne dialogboks igen og prøv igen."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "Kunne ikke nå lobbyserveren. Tjek voice-serveren i indstillingerne."
 	},
 	"buttons": {
 		"default": "Default",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "Opdatering {{version}} er tilgængelig",
+		"download": "Hent i baggrunden",
+		"later": "Senere",
+		"ready": "Opdatering {{version}} er klar",
+		"prompt": "Genstart BetterCrewLink nu eller installer opdateringen, når du afslutter.",
+		"install": "Genstart og installer",
+		"defer": "Installer ved afslutning",
+		"error": "Opdatering mislykkedes",
+		"manual": "Hent manuelt",
+		"dismiss": "Luk"
+	}
 }

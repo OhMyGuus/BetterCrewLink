@@ -50,7 +50,49 @@
 			"host_you": "אתה",
 			"host_unknown": "לא ידוע",
 			"no_lobby": "אינך בלובי. הצטרף או ארח משחק כדי לראות את ההגדרות.",
-			"mine_notice": "כשאתה מארח, ההגדרות שלך חלות על כולם."
+			"mine_notice": "כשאתה מארח, ההגדרות שלך חלות על כולם.",
+			"range_mode": "טווח שמיעה",
+			"voice_rules": {
+				"title": "כללי קול במהלך משימות",
+				"crewGhostHear": "מי יכול לשמוע רוחות חברי צוות?",
+				"crewGhostTalk": "מי יכול לשמוע רוחות חברי צוות?",
+				"impostorGhostHear": "מי יכול לשמוע רוחות מתחזים?",
+				"impostorGhostTalk": "מי יכול לשמוע רוחות מתחזים?",
+				"ghostHearStatus": "מי יכול לשמוע רוחות לפי סטטוס חיים?",
+				"ghostTalkStatus": "מי יכול לשמוע רוחות לפי סטטוס חיים?",
+				"ghostTalkStatus_help": "ברירת מחדל רק רוחות ו, אם פעיל, מתחזים שומעים רוחות. בחירה של כולם או חיים בלבד יכולה לאפשר לחברי צוות חיים לשמוע גם רוחות. מגבלות תפקיד עדיין חלות.",
+				"impostorChannel": "טווח בין מתחזים חיים",
+				"impostorChannel_help": "אתה יכול להגביל שיחות צוות לשחקנים קרובים בזמן הרס תקשורת. רדיו פרטי פועל באופן עצמאי.",
+				"ventFilter": "מי שומע קולות מעופפים סביב תריסים?",
+				"cameraFilter": "העמקת קולות דרך מצלמות",
+				"cameraFilter_help": "אפשר את שמיעה דרך מצלמות קודם כל.",
+				"all": "כולם",
+				"crew": "חברי צוות בלבד",
+				"impostors": "מתחזים בלבד",
+				"none": "איש",
+				"living": "חיים בלבד",
+				"dead": "רוחות בלבד",
+				"default": "ברירת מחדל",
+				"nearby": "קרוב",
+				"global": "כל מקום",
+				"globalExceptComms": "מקומי אם תקשורת נכשלת",
+				"inside": "בתוך תריסים בלבד",
+				"outside": "מחוץ לתריסים בלבד",
+				"off": "איש"
+			},
+			"range_live": "רדיוס האור שלך הוא {{radius}} יחידות. טווח השמיעה שלך הוא {{distance}} יחידות.",
+			"range_unavailable": "רדיוס אור לא זמין. טווח שמיעה הוא יחידה אחת.",
+			"range_fixed": "קבוע",
+			"range_vision": "רדיוס ראייה מקומי",
+			"range_legacy": "ראייה (תאימות)",
+			"range_help": "1× עוקב אחר רדיוס האור הנוכחי שלך במהלך המשחק. כיוון פנס מוחלף.",
+			"distance_scale": "{{ratio}}× טווח ברירת המחדל של BCL",
+			"muffle_closed_doors": "החלף קולות דרך דלתות סגורות במקום להשתק אותם",
+			"global_ghost_voice": "רוחות יכולות לשמוע אחת את השנייה בכל המפה",
+			"external_voice": "שימוש ב-BCL לצד אפליקציית צ'אט קולי נוספת",
+			"external_voice_description": "BCL שקטה במסדרון. רק רוחות שומעות זו את זו בחקירות. בזמן משימות, רוחות שומעות שחקנים חיים, אך השתמשו באפליקציה האחרת כדי לדבר ביניכם. נהל את האפליקציה האחרת בנפרד.",
+			"voice_disguise": "חוזק מסווה קולי",
+			"voice_disguise_hint": "שנה קולות בזמן משימות כאשר שחקן לובש מסכה. הגדר ל-0% כדי להשבית."
 		},
 		"players": {
 			"title": "שחקנים",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "בדיקת מיקרופון",
 			"test_microphone_stop": "עצור בדיקת מיקרופון",
-			"mode": "מצב קול"
+			"mode": "מצב קול",
+			"mute_cue_sounds": "השתק והעלם קולות",
+			"listen_all": "הקש לכל הקולות המותרים",
+			"listen_living": "הקש רק לשחקנים חיים",
+			"listen_ghosts": "הקש רק לרוחות (מתים)"
 		},
 		"keyboard": {
 			"title": "Keyboard Shortcuts",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "לחץ על קיצור ואז על מקש או כפתור עכבר. Escape משבית אותו.",
 			"press_key": "לחץ על מקש…",
-			"disabled": "מושבת"
+			"disabled": "מושבת",
+			"focus": "הצג או מינימי BetterCrewLink",
+			"ghost_chat": "כרוח, הפעל/בטל שמיעה לשחקנים חיים",
+			"living_chat": "הפעל קולות חיים בלבד בזמן שהם מתים"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Right with Background",
 				"left": "Left",
 				"left1": "Left with Background"
-			}
+			},
+			"custom": "מיקום מותאם אישית",
+			"place_hint": "גרור את BCL כדי לבחור מיקום. מיקום במשחק מסתיים לאחר 20 שניות.",
+			"place_live": "זיזה במשחק",
+			"place_reset": "איפוס מיקום",
+			"place_offline": "האובייקט המצורף נסתר. השתמשו בתצוגה המוקדמת.",
+			"layout": "תצורת פגישה",
+			"auto": "אוטומטי",
+			"classic": "קלאסי (2 עמודות)",
+			"standard": "סטנדרטי (3 עמודות)"
 		},
 		"advanced": {
 			"title": "Advanced",
@@ -124,7 +182,29 @@
 			"voice_server": "Voice Server",
 			"invalid_url": "Invalid URL",
 			"voice_server_warning": "This option is for advanced users only. Other servers can steal your info or crash BetterCrewLink.",
-			"reset_default": "Reset to Default"
+			"reset_default": "Reset to Default",
+			"srv_find": "גילוי דרך DNS",
+			"srv_found": "שרת נמצא. בדקו את הכתובת לפני שמירה.",
+			"srv_missing": "לא נמצא יעד SRV. הזינו תחום ללא פורט או שמרו את הכתובת ישירות.",
+			"ice_title": "פרופילי STUN ו-TURN",
+			"ice_hint": "בחרו שרתים חיבור עבור מכשיר זה.",
+			"ice_manage": "ניהול",
+			"ice_help": "שמירת מחודשים קול. דרישת יחסית שרת לוקחת עדיפות. תיקון NAT דורש TURN.",
+			"ice_active": "פרופיל פעיל",
+			"ice_server": "שרת קול ברירת מחדל",
+			"ice_new": "פרופיל חדש",
+			"ice_remove": "הסרה",
+			"ice_name": "שם פרופיל",
+			"ice_urls": "כתובת URL שרת אחת בשורה",
+			"ice_user": "שם משתמש TURN",
+			"ice_password": "סיסמת TURN",
+			"ice_invalid": "בדקו את כל הפרופילים. השתמשו בשמות ייחודיים וכתובות STUN או TURN תקפות. מספקו שם משתמש וסיסמה רק עבור TURN.",
+			"ice_read": "לא ניתן לקרוא פרופילים. איפוס מוחק את כל פרופילי החיבור.",
+			"ice_write": "לא ניתן לשמור באופן מאובטח. בדקו את חוג המפתחות במערכת שלכם.",
+			"ice_reset": "מחק את כל הפרופילים",
+			"protocol": "פתח קישורי bettercrewlink:// עם אפליקציה זו",
+			"protocol_hint": "וינדוס ישתמש ב-BCL לפתיחת קישורים אלו. עליכם לאשר כל שרת HTTPS מוצע לפני החלפה.",
+			"protocol_error": "וינדוס לא יכול לשנות את הקישור האסוציאטיבי."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Restore to Default",
 			"restore_warning": "This will reset ALL settings to their default values.",
 			"warning": "Not available as host in game!"
+		},
+		"translators": "תורגם על ידי {{names}}",
+		"release_notes": {
+			"title": "מה חדש?",
+			"audio": "חצאי-נפח מספקים שליטה מדויקת יותר לקולות רכים. רמות השמירה שלך נשארות זהות.",
+			"lobby": "מארחים יכולים להעמיס קולות דרך דלתות סגורות, לאפשר לרוחות לדבר בכל המפה או לשלב את BCL עם אפליקציית קול שנייה.",
+			"shortcuts": "קיצורי דרך חדשים מביאים את BCL למרכז המסך או מסתירים את קולי השחקנים החיים כשאתה רוח.",
+			"game": "BCL מגלה משחק חופשי ומפת הנבחרת בבניית סטיים ואפיק נתמכים. תובנות מפגן מתאימות לחלונות רחבים."
+		},
+		"servers": {
+			"list": "שרתים שמורים · ראשונים מועדפים, ולאחר מכן אלו שנעשו לאחרונה",
+			"add": "שרת חדש",
+			"name": "שם שרת (אופציונלי)",
+			"favorite": "מועדף",
+			"remove": "הסר",
+			"use": "שמור ושתמש",
+			"probe": "בדיקת חיבור",
+			"checking": "בודק חיבור…",
+			"online": "מחובר · אותות תיוג תואמים",
+			"legacy": "מחובר · פרוטוקול לא מאושר",
+			"incompatible": "מחובר · אותות תיוג לא תואמים",
+			"offline": "השרת בלתי מושג",
+			"ice": "פרופיל ICE לשרת זה",
+			"inherit": "שתמש בהגדרת ICE פעילה",
+			"conflict": "כתובת זו כבר נשמרה. בחר אותה מהרשימה.",
+			"invalid": "הזן מקור HTTP או HTTPS ללא דרך, שאילתה או התחברות.",
+			"failed": "לא ניתן לשמור הגדרות שרת. פתח את הדיאלוג מחדש ונסה שוב."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "לא ניתן להגיע לשרת המסדרון. בדקו את שרת הקול בהגדרות."
 	},
 	"buttons": {
 		"default": "Default",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "עדכון {{version}} זמין",
+		"download": "הורד ברקע",
+		"later": "אחרי",
+		"ready": "עדכון {{version}} מוכן",
+		"prompt": "הפעל מחדש את BetterCrewLink כעת או התקן את העדכון בעת יציאה.",
+		"install": "הפעל מחדש והתקן",
+		"defer": "התקן ביציאה",
+		"error": "הורדת העדכון נכשלה",
+		"manual": "הורד ידנית",
+		"dismiss": "סגור"
+	}
 }

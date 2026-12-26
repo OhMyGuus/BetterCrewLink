@@ -16,6 +16,8 @@ declare module 'memoryjs' {
 
 	export function openProcess(identifier: string | number, callback?: Callback<ProcessObject>): ProcessObject;
 
+	export function closeProcess(handle: number): void;
+
 	export function getProcesses(callback?: Callback<ProcessObject[]>): ProcessObject[];
 	export function getProcesses(processId: number, callback?: Callback<ModuleObject[]>): ModuleObject[];
 
@@ -23,7 +25,7 @@ declare module 'memoryjs' {
 
 	export interface ModuleObject {
 		modBaseAddr: number;
-		modBaseSize: number;
+		modBaseSize?: number;
 		szExePath: string;
 		szModule: string;
 		th32ProcessID: number;
