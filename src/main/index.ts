@@ -9,6 +9,11 @@ import overlayWindowModule from 'electron-overlay-window';
 const { overlayWindow } = overlayWindowModule;
 import { initializeIpcHandlers, initializeIpcListeners } from './ipc-handlers';
 import { initSettingsIpc } from './settingsStore';
+import { registerOverlayPlacement } from './overlayPlacement';
+import { trackLinuxOverlay } from './linuxOverlay';
+import { getHatRequest, lockRenderer, restrictPermissions } from './rendererSecurity';
+import { registerNetworkSettings } from './networkSettings';
+import { offerLinkedServer, registerLinkSettings } from './protocolHandler';
 import { IpcRendererMessages, IpcHandlerMessages } from '../common/ipc-messages';
 import type { ProgressInfo, UpdateInfo } from 'builder-util-runtime';
 import Store from 'electron-store';
@@ -68,17 +73,21 @@ if (platform() === 'linux') {
 const rendererUrl = process.env['ELECTRON_RENDERER_URL'];
 
 function loadView(window: BrowserWindow, view: 'app' | 'lobbies' | 'overlay' | 'settings'): void {
-	if (isDevelopment && rendererUrl) {
-		window.loadURL(`${rendererUrl}?version=DEV&view=${view}`);
-	} else {
-		window.loadFile(joinPath(import.meta.dirname, '../renderer/index.html'), {
-			query: { version: appVersion, view },
-		});
-	}
+	const dev = isDevelopment && rendererUrl;
+	const entry = dev ? new URL(rendererUrl) : pathToFileURL(joinPath(import.meta.dirname, '../renderer/index.html'));
+	lockRenderer(window.webContents, entry);
+	entry.searchParams.set('version', dev ? 'DEV' : appVersion);
+	entry.searchParams.set('view', view);
+	window.loadURL(entry.href);
 }
 
-function preload(): string {
-	return joinPath(import.meta.dirname, '../preload/index.mjs');
+function rendererPreferences() {
+	return {
+		contextIsolation: true,
+		nodeIntegration: false,
+		sandbox: true,
+		preload: joinPath(import.meta.dirname, '../preload/index.cjs'),
+	};
 }
 
 function fetchWithin(baseDir: string, requestPath: string) {
@@ -105,12 +114,7 @@ function createMainWindow() {
 		frame: false,
 		fullscreenable: false,
 		maximizable: true,
-		webPreferences: {
-			contextIsolation: true,
-			nodeIntegration: false,
-			sandbox: false,
-			preload: preload(),
-		},
+		webPreferences: rendererPreferences(),
 	});
 	mainWindowState.manage(window);
 
@@ -164,12 +168,7 @@ function createLobbyBrowser() {
 		fullscreenable: false,
 		closable: true,
 		maximizable: false,
-		webPreferences: {
-			contextIsolation: true,
-			nodeIntegration: false,
-			sandbox: false,
-			preload: preload(),
-		},
+		webPreferences: rendererPreferences(),
 	});
 
 	window.on('closed', () => {
@@ -202,12 +201,7 @@ function createSettingsWindow() {
 		closable: true,
 		maximizable: true,
 		show: false,
-		webPreferences: {
-			contextIsolation: true,
-			nodeIntegration: false,
-			sandbox: false,
-			preload: preload(),
-		},
+		webPreferences: rendererPreferences(),
 	});
 	settingsWindowState.manage(window);
 
@@ -224,17 +218,14 @@ function createSettingsWindow() {
 	return window;
 }
 
+let showForPlacement: ((editing: boolean) => void) | undefined;
+
 function createOverlay() {
 	const overlay = new BrowserWindow({
 		title: 'BetterCrewLink Overlay',
 		width: 400,
 		height: 300,
-		webPreferences: {
-			contextIsolation: true,
-			nodeIntegration: false,
-			sandbox: false,
-			preload: preload(),
-		},
+		webPreferences: rendererPreferences(),
 		fullscreenable: true,
 		skipTaskbar: true,
 		frame: false,
@@ -242,8 +233,6 @@ function createOverlay() {
 		transparent: true,
 		resizable: true,
 		focusable: false,
-
-		//	...overlayWindow.WINDOW_OPTS,
 	});
 
 	if (devTools) {
@@ -255,6 +244,12 @@ function createOverlay() {
 	loadView(overlay, 'overlay');
 	overlay.setIgnoreMouseEvents(true);
 	overlayWindow.attachTo(overlay, 'Among Us');
+	if (platform() === 'linux') showForPlacement = trackLinuxOverlay(overlayWindow, overlay);
+	overlay.once('closed', () => {
+		if (global.overlay === overlay) global.overlay = null;
+		showForPlacement = undefined;
+		overlayWindow.stop();
+	});
 	overlay.setBackgroundColor('#00000000');
 	return overlay;
 }
@@ -325,37 +320,21 @@ if (!gotTheLock) {
 		if (global.mainWindow === null) {
 			global.mainWindow = createMainWindow();
 		}
-
-		session.fromPartition('default').setPermissionRequestHandler((webContents, permission, callback) => {
-			const allowedPermissions = ['audioCapture']; // Full list here: https://developer.chrome.com/extensions/declare_permissions#manifest
-			console.log('permission requested ', permission);
-			if (allowedPermissions.includes(permission)) {
-				callback(true); // Approve permission request
-			} else {
-				console.error(
-					`The application tried to request permission for '${permission}'. This permission was not whitelisted and has been blocked.`
-				);
-
-				callback(false); // Deny
-			}
-		});
 	});
 
 	// create main BrowserWindow when electron is ready
 	app.whenReady().then(() => {
+		restrictPermissions(session.defaultSession);
 		protocol.handle('static', (request) => {
 			const { host, pathname } = new URL(request.url);
 			return fetchWithin(resolvePath(app.getPath('userData'), 'static'), host + pathname);
 		});
 
 		protocol.handle('generate', async (request) => {
-			const requestUrl = new URL(request.url);
-			const imagePath = new URL(requestUrl.searchParams.get('url')!);
-			const filePath = await GenerateHat(
-				imagePath,
-				gameReader.playercolors,
-				Number(requestUrl.searchParams.get('color'))
-			);
+			const hat = getHatRequest(new URL(request.url), gameReader.playercolors?.length ?? 0);
+			if (!hat) return new Response('Invalid hat', { status: 400 });
+			const filePath = await GenerateHat(hat.image, gameReader.playercolors, hat.color);
+			if (!filePath) return new Response('Unavailable', { status: 502 });
 			return net.fetch(pathToFileURL(filePath).toString());
 		});
 
@@ -366,7 +345,11 @@ if (!gotTheLock) {
 		initializeIpcListeners();
 		initializeIpcHandlers();
 		initSettingsIpc();
+		registerLinkSettings();
+		registerOverlayPlacement((editing) => showForPlacement?.(editing));
+		registerNetworkSettings();
 		global.mainWindow = createMainWindow();
+		void offerLinkedServer(process.argv);
 
 		// Dev-only: kept out of the packaged app, so this import is absent in production builds.
 		if (isDevelopment) {
@@ -384,11 +367,11 @@ if (!gotTheLock) {
 		}
 	});
 
-	app.on('second-instance', () => {
-		// Someone tried to run a second instance, we should focus our window.
+	app.on('second-instance', (_event, argv) => {
 		if (global.mainWindow) {
 			if (global.mainWindow.isMinimized()) global.mainWindow.restore();
 			global.mainWindow.focus();
+			void offerLinkedServer(argv);
 		}
 	});
 
@@ -415,23 +398,23 @@ if (!gotTheLock) {
 		}
 	});
 
-	ipcMain.on('enableOverlay', async (_event, enable) => {
-		setTimeout(() => {
+	let overlayTimer: NodeJS.Timeout | undefined;
+	ipcMain.on('enableOverlay', (_event, enable) => {
+		clearTimeout(overlayTimer);
+		if (!enable) {
+			if (global.overlay) {
+				overlayWindow.hide();
+				global.overlay.close();
+			}
+			return;
+		}
+		overlayTimer = setTimeout(() => {
+			if (!global.mainWindow || global.overlay) return;
 			try {
-				if (enable) {
-					if (!global.overlay) {
-						global.overlay = createOverlay();
-					}
-					overlayWindow.show();
-				} else {
-					overlayWindow.hide();
-					if (global.overlay?.closable) {
-						overlayWindow.stop();
-						global.overlay?.close();
-						global.overlay = null;
-					}
-				}
-			} catch {
+				global.overlay = createOverlay();
+				overlayWindow.show();
+			} catch (error) {
+				console.error('Cannot start overlay', error);
 				global.overlay?.hide();
 				global.overlay?.close();
 			}
