@@ -1,3 +1,4 @@
+import type { MeetingLayout } from './meetingLayout';
 import { GamePlatform } from './GamePlatform';
 import type { VoiceServer } from './serverBook';
 import type { VoiceRules } from './voiceRules';
@@ -23,6 +24,7 @@ export interface ISettings {
 	overlayPoint: { x: number; y: number };
 	enableOverlay: boolean;
 	meetingOverlay: boolean;
+	meetingLayout: MeetingLayout;
 
 	myLobbySettings: ILobbySettings;
 	ghostVolumeAsImpostor: number;

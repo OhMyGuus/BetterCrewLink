@@ -1,5 +1,6 @@
 import Store from 'electron-store';
 import { ipcMain, BrowserWindow } from 'electron';
+import { meetingLayouts } from '../common/meetingLayout';
 import { GamePlatform } from '../common/GamePlatform';
 import { IpcHandlerMessages, IpcRendererMessages } from '../common/ipc-messages';
 import { changeServer, readServerBook, type ServerBook, type ServerChange, serverOrigin } from '../common/serverBook';
@@ -183,6 +184,7 @@ export const settingsStore = new Store<ISettings>({
 			required: ['x', 'y'],
 			default: { x: 1, y: 0.5 },
 		},
+		meetingLayout: { type: 'string', enum: [...meetingLayouts], default: 'auto' },
 		meetingOverlay: {
 			type: 'boolean',
 			default: true,

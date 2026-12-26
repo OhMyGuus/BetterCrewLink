@@ -5,66 +5,14 @@ import { IpcOverlayMessages, IpcMessages, IpcHandlerMessages } from '../../commo
 import { MovableOverlay } from './MovableOverlay';
 import { setSetting } from '../settings/SettingsStore';
 import { createRoot } from 'react-dom/client';
-import Box from '@mui/material/Box';
 import '../css/overlay.css';
 import Avatar from '../components/Avatar';
 import { ISettings } from '../../common/ISettings';
 import { DEFAULT_PLAYERCOLORS } from '../../common/playerColors';
-import { meetingSize } from './meetingSize';
-
-interface UseStylesProps {
-	height: number;
-	width: number;
-	oldHud: boolean;
-}
+import { MeetingHud } from './MeetingHud';
 
 export interface playerContainerCss extends CSSProperties {
 	'--size': string;
-}
-
-const useStyles = (props: UseStylesProps) => ({
-	meetingHud: {
-		position: 'absolute',
-		top: '50%',
-		left: '50%',
-		width: props.width,
-		height: props.height,
-		transform: 'translate(-50%, -50%)',
-	},
-	tabletContainer: {
-		width: props.oldHud ? '88.45%' : '100%',
-		height: '10.5%',
-		left: props.oldHud ? '4.7%' : '0.4%',
-		top: props.oldHud ? '18.4703%' : '15%',
-		position: 'absolute',
-		display: 'flex',
-		flexWrap: 'wrap',
-	},
-	playerContainer: {
-		width: props.oldHud ? '46.41%' : '30%',
-		height: props.oldHud ? '100%' : '109%',
-		borderRadius: `${props.height / 100}px`,
-		transition: 'opacity .1s linear',
-		marginBottom: props.oldHud ? '2%' : '1.9%',
-		marginRight: props.oldHud ? '2.34%' : '0.23%',
-		marginLeft: props.oldHud ? '0%' : '2.4%',
-		boxSizing: 'border-box',
-	},
-});
-
-function useWindowSize() {
-	const [windowSize, setWindowSize] = useState<[number, number]>([0, 0]);
-
-	useEffect(() => {
-		const onResize = () => {
-			setWindowSize([window.innerWidth, window.innerHeight]);
-		};
-		window.addEventListener('resize', onResize);
-		onResize();
-
-		return () => window.removeEventListener('resize', onResize);
-	}, []);
-	return windowSize;
 }
 
 const Overlay: React.FC = function () {
@@ -147,7 +95,12 @@ const Overlay: React.FC = function () {
 	return (
 		<>
 			{settings.meetingOverlay && gameState.gameState === GameState.DISCUSSION && (
-				<MeetingHud gameState={gameState} voiceState={voiceState} playerColors={playerColors} />
+				<MeetingHud
+					layout={settings.meetingLayout}
+					gameState={gameState}
+					voiceState={voiceState}
+					playerColors={playerColors}
+				/>
 			)}
 			{settings.overlayPosition === 'custom' ? (
 				<div style={{ position: 'fixed', inset: 0 }}>
@@ -278,65 +231,6 @@ const AvatarOverlay: React.FC<AvatarOverlayProps> = ({
 				</div>
 			</div>
 		</div>
-	);
-};
-
-interface MeetingHudProps {
-	gameState: AmongUsState;
-	voiceState: VoiceState;
-	playerColors: string[][];
-}
-
-const MeetingHud: React.FC<MeetingHudProps> = ({ voiceState, gameState, playerColors }: MeetingHudProps) => {
-	const [windowWidth, windowHeight] = useWindowSize();
-	const { width, height } = meetingSize(windowWidth, windowHeight, gameState.oldMeetingHud);
-
-	const classes = useStyles({
-		width: width,
-		height: height,
-		oldHud: gameState.oldMeetingHud,
-	});
-	const players = useMemo(() => {
-		if (!gameState.players) return null;
-		return gameState.players.slice().sort((a, b) => {
-			if ((a.disconnected || a.isDead) && (b.disconnected || b.isDead)) {
-				return a.id - b.id;
-			} else if (a.disconnected || a.isDead) {
-				return 1000;
-			} else if (b.disconnected || b.isDead) {
-				return -1000;
-			}
-			return a.id - b.id;
-		});
-		// Frozen for the duration of the meeting: re-sorting on player updates would make the
-		// tablet boxes jump as players are voted out. Live values come from voiceState instead.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [gameState.gameState]);
-	if (!players || gameState.gameState !== GameState.DISCUSSION) return null;
-
-	const overlays = players.map((player) => {
-		const color = playerColors[player.colorId] ? playerColors[player.colorId][0] : '#C51111';
-
-		return (
-			<Box
-				key={player.id}
-				sx={classes.playerContainer}
-				style={{
-					opacity: voiceState.otherTalking[player.clientId] || (player.isLocal && voiceState.localTalking) ? 1 : 0,
-					border: 'solid',
-					borderWidth: '2px',
-					borderColor: '#00000037',
-					boxShadow: `0 0 ${height / 100}px ${height / 100}px ${color}`,
-					transition: 'opacity 400ms',
-				}}
-			/>
-		);
-	});
-
-	return (
-		<Box sx={classes.meetingHud}>
-			<Box sx={classes.tabletContainer}>{overlays}</Box>
-		</Box>
 	);
 };
 

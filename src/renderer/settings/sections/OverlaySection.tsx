@@ -1,5 +1,6 @@
 import React from 'react';
 import { TFunction } from 'i18next';
+import { isMeetingLayout, meetingLayouts } from '../../../common/meetingLayout';
 import { ISettings } from '../../../common/ISettings';
 import { SelectRow, SettingsSection, SwitchRow } from '../SettingsControls';
 import OverlayEditor from '../OverlayEditor';
@@ -46,6 +47,18 @@ const OverlaySection: React.FC<OverlaySectionProps> = function ({ t, settings, s
 				disabled={!settings.enableOverlay}
 				checked={settings.meetingOverlay}
 				onChange={(checked) => setSettings('meetingOverlay', checked)}
+			/>
+			<SelectRow
+				label={t('settings.overlay.layout')}
+				disabled={!settings.enableOverlay || !settings.meetingOverlay}
+				value={settings.meetingLayout}
+				options={meetingLayouts.map((value) => ({
+					value,
+					label: value === 'aleLudu' ? 'AleLudu' : t('settings.overlay.' + value),
+				}))}
+				onChange={(value) => {
+					if (isMeetingLayout(value)) setSettings('meetingLayout', value);
+				}}
 			/>
 			<SelectRow
 				label={t('settings.overlay.pos')}
