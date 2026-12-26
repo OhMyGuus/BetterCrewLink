@@ -2,6 +2,7 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import React from 'react';
 import { shell, ipcRenderer } from '../lib/electron-bridge';
+import { links } from '../../common/externalLinks';
 import Box from '@mui/material/Box';
 
 const useStyles = () => ({
@@ -32,7 +33,7 @@ const SupportLink: React.FC = function () {
 	return (
 		<Typography align="center">
 			Need help?&nbsp;
-			<Link href="#" color="secondary" onClick={() => shell.openExternal('https://discord.gg/4cpvp3KyhF')}>
+			<Link href="#" color="secondary" onClick={() => shell.openExternal(links.support)}>
 				Get support
 			</Link>
 			<Box component="button" sx={classes.button} onClick={onRefreshClick}>
