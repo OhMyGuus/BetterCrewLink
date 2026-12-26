@@ -1,4 +1,5 @@
 import { GamePlatform } from './GamePlatform';
+import type { VoiceRules } from './voiceRules';
 
 export interface ISettings {
 	alwaysOnTop: boolean;
@@ -11,10 +12,13 @@ export interface ISettings {
 	deafenShortcut: string;
 	muteShortcut: string;
 	impostorRadioShortcut: string;
+	focusShortcut: string;
+	ghostChatShortcut: string;
 	hideCode: boolean;
 	natFix: boolean;
 	compactOverlay: boolean;
 	overlayPosition: string;
+	overlayPoint: { x: number; y: number };
 	enableOverlay: boolean;
 	meetingOverlay: boolean;
 
@@ -44,9 +48,10 @@ export interface ISettings {
 	customPlatforms: GamePlatformMap;
 }
 
-export interface ILobbySettings {
+export interface ILobbySettings extends VoiceRules {
 	maxDistance: number;
 	visionHearing: boolean;
+	visionMultiplier: number;
 	haunting: boolean;
 	hearImpostorsInVents: boolean;
 	impostersHearImpostersInvent: boolean;
@@ -59,6 +64,9 @@ export interface ILobbySettings {
 	gracePeriod: number;
 	hearThroughCameras: boolean;
 	wallsBlockAudio: boolean;
+	muffleClosedDoors: boolean;
+	globalGhostVoice: boolean;
+	externalVoiceChat: boolean;
 	publicLobby_on: boolean;
 	publicLobby_title: string;
 	publicLobby_language: string;

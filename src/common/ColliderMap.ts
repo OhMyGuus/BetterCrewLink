@@ -157,31 +157,20 @@ function parsedPath(path: string): PathComponent[] {
 	return parsed;
 }
 
-export function poseCollide(p1: Vector2, p2: Vector2, map: MapType, closedDoors: number[]): boolean {
-	if (map === MapType.THE_SKELD_APRIL) {
-		p1.x = p1.x * -1;
-		p2.x = p2.x * -1;
-		map = MapType.THE_SKELD;
-	}
+export function audioObstacle(p1: Vector2, p2: Vector2, map: MapType, closedDoors: number[]): 'wall' | 'door' | null {
+	const direction = map === MapType.THE_SKELD_APRIL ? -1 : 1;
+	if (map === MapType.THE_SKELD_APRIL) map = MapType.THE_SKELD;
 	const colliderMap = colliderMaps[map];
-	if (!colliderMap || map === MapType.UNKNOWN) {
-		return false;
-	}
-	const segment = `M ${p1.x + 40} ${40 - p1.y} L ${p2.x + 40} ${40 - p2.y}`;
+	if (!colliderMap || map === MapType.UNKNOWN) return null;
+	const segment = `M ${p1.x * direction + 40} ${40 - p1.y} L ${p2.x * direction + 40} ${40 - p2.y}`;
 	for (const collider of colliderMap) {
-		if (intersect(parsedPath(collider), segment, true) > 0) {
-			return true;
-		}
+		if (intersect(parsedPath(collider), segment, true) > 0) return 'wall';
 	}
 	const doorMap = doorMaps[map];
-	if (!doorMap) {
-		return false;
-	}
-	for (const doorId of Object.values(closedDoors)) {
+	if (!doorMap) return null;
+	for (const doorId of closedDoors) {
 		const doorPath = doorMap[doorId];
-		if (doorPath && intersect(parsedPath(doorPath), segment, true) > 0) {
-			return true;
-		}
+		if (doorPath && intersect(parsedPath(doorPath), segment, true) > 0) return 'door';
 	}
-	return false;
+	return null;
 }

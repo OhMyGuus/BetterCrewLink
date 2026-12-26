@@ -1,5 +1,6 @@
 import { AudioConnected, ClientBoolMap, SocketClientMap, numberStringMap } from '../../common/AmongUsState';
 import { ILobbySettings } from '../../common/ISettings';
+import { defaultVoiceRules } from '../../common/voiceRules';
 import { VADOptions } from '../lib/vad';
 
 export interface ExtendedAudioElement extends HTMLAudioElement {
@@ -10,8 +11,10 @@ export interface PeerAudioNodes {
 	stream: MediaStream;
 	dummyAudioElement: HTMLAudioElement;
 	gain: GainNode;
+	targetGain: number;
+	positionX: number;
+	positionY: number;
 	pan: PannerNode;
-	reverb: ConvolverNode;
 	muffle: BiquadFilterNode;
 	source: MediaStreamAudioSourceNode;
 	reverbConnected: boolean;
@@ -44,6 +47,7 @@ export const DEFAULT_ICE_CONFIG_TURN: RTCConfiguration = {
 };
 
 export const defaultLobbySettings: ILobbySettings = {
+	...defaultVoiceRules,
 	maxDistance: 5.32,
 	haunting: false,
 	hearImpostorsInVents: false,
@@ -54,14 +58,24 @@ export const defaultLobbySettings: ILobbySettings = {
 	deadOnly: false,
 	hearThroughCameras: false,
 	wallsBlockAudio: false,
+	muffleClosedDoors: false,
+	globalGhostVoice: false,
+	externalVoiceChat: false,
 	meetingGhostOnly: false,
 	ghostsCanTalkIngame: false,
 	gracePeriod: 0,
 	visionHearing: false,
+	visionMultiplier: 0,
 	publicLobby_on: false,
 	publicLobby_title: '',
 	publicLobby_language: 'en',
 };
+
+const lobbyKeys = Object.keys(defaultLobbySettings) as (keyof ILobbySettings)[];
+
+export function lobbySettingsChanged(previous: ILobbySettings | null, current: ILobbySettings): boolean {
+	return !previous || lobbyKeys.some((key) => previous[key] !== current[key]);
+}
 
 export const GRACE_PERIOD_MIN = 0;
 export const GRACE_PERIOD_MAX = 10;
@@ -74,6 +88,7 @@ export function clampGracePeriod(value: unknown): number {
 }
 
 export interface VoiceSnapshot {
+	ghostChatOnly: boolean;
 	connected: boolean;
 	error: string;
 	talking: boolean;
