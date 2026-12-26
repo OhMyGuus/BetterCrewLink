@@ -18,7 +18,9 @@ let impostorRadioShortcut: K | undefined;
 let keySender: WebContents | undefined;
 let pushToTalkHeld = false;
 let impostorRadioHeld = false;
-const toggleGrants = new Map<number, { mute: boolean; deafen: boolean }>();
+let focusShortcut: K = 'Disabled';
+let ghostChatShortcut: K = 'Disabled';
+const toggleGrants = new Map<number, { mute: boolean; deafen: boolean; focus: boolean; ghostChat: boolean }>();
 
 function releaseHeldKeys(): void {
 	if (pushToTalkHeld) {
@@ -37,6 +39,10 @@ function resetKeyHooks(): void {
 	deafenShortcut = store.get('deafenShortcut', 'RControl') as K;
 	muteShortcut = store.get('muteShortcut', 'RAlt') as K;
 	impostorRadioShortcut = store.get('impostorRadioShortcut', 'F') as K;
+	focusShortcut = store.get('focusShortcut', 'Disabled') as K;
+	ghostChatShortcut = store.get('ghostChatShortcut', 'Disabled') as K;
+	addKeyHandler(focusShortcut);
+	addKeyHandler(ghostChatShortcut);
 	addKeyHandler(pushToTalkShortcut);
 	addKeyHandler(deafenShortcut);
 	addKeyHandler(muteShortcut);
@@ -66,7 +72,7 @@ ipcMain.on(IpcSyncMessages.GET_INITIAL_STATE, (event) => {
 });
 
 ipcMain.handle(IpcMessages.REQUEST_MOD, () => {
-	return gameReader.loadedMod.id;
+	return gameReader?.loadedMod.id ?? 'NONE';
 });
 
 ipcMain.handle(IpcMessages.REQUEST_GAME_INFO, () => {
@@ -93,6 +99,8 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 				toggleGrants.set(keyId, {
 					mute: keyCodeMatches(muteShortcut!, keyId),
 					deafen: keyCodeMatches(deafenShortcut!, keyId),
+					focus: keyCodeMatches(focusShortcut, keyId),
+					ghostChat: keyCodeMatches(ghostChatShortcut, keyId),
 				});
 			}
 		});
@@ -104,6 +112,16 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 			}
 			const grant = toggleGrants.get(keyId);
 			toggleGrants.delete(keyId);
+			if (grant?.focus) {
+				const win = global.mainWindow;
+				if (win?.isFocused()) win.minimize();
+				else if (win) {
+					if (win.isMinimized()) win.restore();
+					win.show();
+					win.focus();
+				}
+			}
+			if (grant?.ghostChat) event.sender.send(IpcRendererMessages.TOGGLE_GHOST_CHAT);
 			if (grant?.deafen) {
 				event.sender.send(IpcRendererMessages.TOGGLE_DEAFEN);
 			}
@@ -121,8 +139,13 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 		// Read game memory
 		gameReader = new GameReader(event.sender.send.bind(event.sender));
 		let gotError = false;
+		let previousMod = gameReader.loadedMod.id;
 		const frame = async () => {
 			const err = await gameReader.loop();
+			if (previousMod !== gameReader.loadedMod.id) {
+				previousMod = gameReader.loadedMod.id;
+				global.lobbyBrowser?.webContents.send(IpcRendererMessages.MOD_CHANGED, previousMod);
+			}
 			if (err) {
 				// readingGame = false;
 				gotError = true;
@@ -139,8 +162,7 @@ ipcMain.handle(IpcHandlerMessages.START_HOOK, async (event) => {
 		};
 		await frame();
 	} else if (gameReader) {
-		gameReader.amongUs = null;
-		gameReader.checkProcessDelay = 0;
+		gameReader.requestReconnect();
 	}
 });
 

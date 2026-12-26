@@ -82,7 +82,7 @@ const positionalGlyphs: Record<string, string> = {
 	Quote: "'",
 };
 
-export type ShortcutSetting = 'pushToTalkShortcut' | 'impostorRadioShortcut' | 'muteShortcut' | 'deafenShortcut';
+export type ShortcutSetting = Extract<keyof ISettings, `${string}Shortcut`>;
 
 export interface KeybindsSectionProps {
 	t: TFunction;
@@ -230,6 +230,8 @@ const KeybindsSection: React.FC<KeybindsSectionProps> = function ({ t, settings,
 		{ key: 'impostorRadioShortcut', label: t('settings.keyboard.impostor_radio') },
 		{ key: 'muteShortcut', label: t('settings.keyboard.mute') },
 		{ key: 'deafenShortcut', label: t('settings.keyboard.deafen') },
+		{ key: 'ghostChatShortcut', label: t('settings.keyboard.ghost_chat') },
+		{ key: 'focusShortcut', label: t('settings.keyboard.focus') },
 	];
 
 	return (

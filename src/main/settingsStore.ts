@@ -3,11 +3,18 @@ import { ipcMain, BrowserWindow } from 'electron';
 import { GamePlatform } from '../common/GamePlatform';
 import { ILobbySettings, ISettings, playerConfigs, SocketConfig, StoredPlayerConfig } from '../common/ISettings';
 import { pushToTalkOptions } from '../common/pushToTalkOptions';
+import { defaultVoiceRules, voiceRuleOptions } from '../common/voiceRules';
 
 export { pushToTalkOptions };
 
 const PLAYER_CONFIG_PREFIX = 'playerConfigs.';
 const PLAYER_CONFIG_LIMIT = 200;
+const voiceRuleProperties = Object.fromEntries(
+	Object.entries(voiceRuleOptions).map(([key, options]) => [
+		key,
+		{ type: 'string', enum: options, default: defaultVoiceRules[key] },
+	])
+);
 
 export const settingsStore = new Store<ISettings>({
 	migrations: {
@@ -137,6 +144,8 @@ export const settingsStore = new Store<ISettings>({
 			default: 'https://bettercrewl.ink',
 			format: 'uri',
 		},
+		focusShortcut: { type: 'string', default: 'Disabled' },
+		ghostChatShortcut: { type: 'string', default: 'Disabled' },
 		pushToTalkShortcut: {
 			type: 'string',
 			default: 'V',
@@ -164,6 +173,12 @@ export const settingsStore = new Store<ISettings>({
 		overlayPosition: {
 			type: 'string',
 			default: 'right',
+		},
+		overlayPoint: {
+			type: 'object',
+			properties: { x: { type: 'number', minimum: 0, maximum: 1 }, y: { type: 'number', minimum: 0, maximum: 1 } },
+			required: ['x', 'y'],
+			default: { x: 1, y: 0.5 },
 		},
 		meetingOverlay: {
 			type: 'boolean',
@@ -270,6 +285,8 @@ export const settingsStore = new Store<ISettings>({
 		myLobbySettings: {
 			type: 'object',
 			properties: {
+				...voiceRuleProperties,
+				cameraFilter: { type: 'boolean', default: defaultVoiceRules.cameraFilter },
 				maxDistance: {
 					type: 'number',
 					default: 5.32,
@@ -314,6 +331,7 @@ export const settingsStore = new Store<ISettings>({
 					type: 'number',
 					default: 0,
 				},
+				visionMultiplier: { type: 'number', default: 0 },
 				visionHearing: {
 					type: 'boolean',
 					default: false,
@@ -322,6 +340,9 @@ export const settingsStore = new Store<ISettings>({
 					type: 'boolean',
 					default: false,
 				},
+				muffleClosedDoors: { type: 'boolean', default: false },
+				globalGhostVoice: { type: 'boolean', default: false },
+				externalVoiceChat: { type: 'boolean', default: false },
 				wallsBlockAudio: {
 					type: 'boolean',
 					default: false,
@@ -344,17 +365,22 @@ export const settingsStore = new Store<ISettings>({
 				},
 			},
 			default: {
+				...defaultVoiceRules,
 				maxDistance: 5.32,
 				haunting: false,
 				commsSabotage: false,
 				hearImpostorsInVents: false,
 				hearThroughCameras: false,
 				wallsBlockAudio: false,
+				muffleClosedDoors: false,
+				globalGhostVoice: false,
+				externalVoiceChat: false,
 				deadOnly: false,
 				meetingGhostOnly: false,
 				ghostsCanTalkIngame: false,
 				gracePeriod: 0,
 				visionHearing: false,
+				visionMultiplier: 0,
 				publicLobby_on: false,
 				publicLobby_title: '',
 				publicLobby_language: 'en',
@@ -465,6 +491,12 @@ function broadcastSettings(): void {
 			/* empty */
 		}
 	}
+}
+
+export function setVoiceServer(server: string): void {
+	unsavedSettings.delete('serverURL');
+	settingsStore.set('serverURL', server);
+	broadcastSettings();
 }
 
 export function initSettingsIpc(): void {
