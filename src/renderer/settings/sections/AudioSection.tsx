@@ -10,6 +10,7 @@ import { ISettings } from '../../../common/ISettings';
 import MicrophoneSoundBar from '../MicrophoneSoundBar';
 import TestSpeakersButton from '../TestSpeakersButton';
 import { pushToTalkOptions } from '../SettingsStore';
+import { volumeGain, volumeLabel, volumePosition, volumeScale } from '../volumeScale';
 import { ConfirmApi, SettingRow, SettingsSection, SliderRow, SwitchRow } from '../SettingsControls';
 
 export interface MediaDevice {
@@ -197,22 +198,24 @@ const AudioSection: React.FC<AudioSectionProps> = function ({
 			<SettingsSection>
 				<SliderRow
 					label={t('settings.audio.mastervolume')}
-					value={settings.masterVolume}
-					max={200}
-					format={(value) => `${value}%`}
-					onChange={(value, persist) => setSettings('masterVolume', value, persist)}
+					value={volumePosition(settings.masterVolume / 100)}
+					max={volumeScale.max}
+					format={volumeLabel}
+					onChange={(value, persist) => setSettings('masterVolume', volumeGain(value) * 100, persist)}
 				/>
 				<SliderRow
 					label={t('settings.audio.crewvolume')}
-					value={settings.crewVolumeAsGhost}
-					format={(value) => `${value}%`}
-					onChange={(value, persist) => setSettings('crewVolumeAsGhost', value, persist)}
+					value={volumePosition(settings.crewVolumeAsGhost / 100)}
+					max={volumePosition(1)}
+					format={volumeLabel}
+					onChange={(value, persist) => setSettings('crewVolumeAsGhost', volumeGain(value) * 100, persist)}
 				/>
 				<SliderRow
 					label={t('settings.audio.ghostvolumeasimpostor')}
-					value={settings.ghostVolumeAsImpostor}
-					format={(value) => `${value}%`}
-					onChange={(value, persist) => setSettings('ghostVolumeAsImpostor', value, persist)}
+					value={volumePosition(settings.ghostVolumeAsImpostor / 100)}
+					max={volumePosition(1)}
+					format={volumeLabel}
+					onChange={(value, persist) => setSettings('ghostVolumeAsImpostor', volumeGain(value) * 100, persist)}
 				/>
 			</SettingsSection>
 		</>
