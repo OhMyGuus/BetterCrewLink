@@ -9,15 +9,17 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import { ipcRenderer } from '../../lib/electron-bridge';
-import { IpcHandlerMessages, IpcMessages } from '../../../common/ipc-messages';
+import { IpcHandlerMessages, IpcMessages, IpcRendererMessages } from '../../../common/ipc-messages';
 import io, { Socket } from 'socket.io-client';
+import type { ClientEvents, ServerEvents } from '../../../common/protocol/events';
 import i18next from 'i18next';
 import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Tooltip } from '@mui/material';
 import languages from '../../language/languages';
 import { PublicLobbyMap, PublicLobby } from '../../../common/PublicLobby';
-import { modList, ModsType } from '../../../common/Mods';
+import { compatibleMods, modList, ModsType } from '../../../common/Mods';
 import { GameState } from '../../../common/AmongUsState';
-import { initSettings } from '../../settings/SettingsStore';
+import { initSettings, SettingsStore } from '../../settings/SettingsStore';
+import type { ISettings } from '../../../common/ISettings';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
 	'&.MuiTableCell-head': {
@@ -90,50 +92,77 @@ export interface LobbyBrowserProps {
 export default function LobbyBrowser({ t }: LobbyBrowserProps) {
 	const classes = useStyles();
 	const [publiclobbies, setPublicLobbies] = useState<PublicLobbyMap>({});
-	const [socket, setSocket] = useState<Socket>();
+	const [socket, setSocket] = useState<Socket<ServerEvents, ClientEvents>>();
 	const [code, setCode] = React.useState('');
 	const [, forceRender] = useState({});
 
 	const [mod, setMod] = useState<ModsType>('NONE');
+	const [server, setServer] = useState('');
+	const [unavailable, setUnavailable] = useState(false);
 
 	useEffect(() => {
 		let cancelled = false;
+		let modChanged = false;
+		const onModChanged = (_: unknown, current: ModsType) => {
+			modChanged = true;
+			setMod(current);
+		};
+		ipcRenderer.on(IpcRendererMessages.MOD_CHANGED, onModChanged);
 		ipcRenderer.invoke(IpcMessages.REQUEST_MOD).then((mod: ModsType) => {
-			if (!cancelled) setMod(mod);
+			if (!cancelled && !modChanged) setMod(mod);
 		});
 
-		let s: ReturnType<typeof io> | null = null;
+		const onSettings = (settings: ISettings) => setServer(settings.serverURL);
 		initSettings().then((settings) => {
 			if (cancelled) return;
 			i18next.changeLanguage(settings.language);
-			s = io(settings.serverURL, {
-				transports: ['websocket'],
-			});
-			setSocket(s);
+			onSettings(settings);
+			SettingsStore.onDidAnyChange(onSettings);
+		});
+		return () => {
+			cancelled = true;
+			SettingsStore.offDidAnyChange(onSettings);
+			ipcRenderer.off(IpcRendererMessages.MOD_CHANGED, onModChanged);
+		};
+	}, []);
 
-			s.on('update_lobby', (lobby: PublicLobby) => {
-				setPublicLobbies((old) => ({ ...old, [lobby.id]: lobby }));
-			});
+	useEffect(() => {
+		if (!server) return;
+		const s: Socket<ServerEvents, ClientEvents> = io(server, { transports: ['websocket'] });
+		setSocket(s);
+		setPublicLobbies({});
+		setCode('');
+		setUnavailable(false);
+		const clearLobbies = () => {
+			setPublicLobbies({});
+			setUnavailable(true);
+		};
+		s.on('connect_error', clearLobbies);
+		s.on('disconnect', clearLobbies);
 
-			s.on('new_lobbies', (lobbies: PublicLobby[]) => {
-				setPublicLobbies((old) => {
-					const lobbyMap: PublicLobbyMap = { ...old };
-					for (const index in lobbies) {
-						lobbyMap[lobbies[index].id] = lobbies[index];
-					}
-					return lobbyMap;
-				});
+		s.on('update_lobby', (lobby: PublicLobby) => {
+			setPublicLobbies((old) => ({ ...old, [lobby.id]: lobby }));
+		});
+
+		s.on('new_lobbies', (lobbies: PublicLobby[]) => {
+			setPublicLobbies((old) => {
+				const lobbyMap: PublicLobbyMap = { ...old };
+				for (const index in lobbies) {
+					lobbyMap[lobbies[index].id] = lobbies[index];
+				}
+				return lobbyMap;
 			});
-			s.on('remove_lobby', (lobbyId: number) => {
-				setPublicLobbies((old) => {
-					const lobbyMap = { ...old };
-					delete lobbyMap[lobbyId];
-					return lobbyMap;
-				});
+		});
+		s.on('remove_lobby', (lobbyId: number) => {
+			setPublicLobbies((old) => {
+				const lobbyMap = { ...old };
+				delete lobbyMap[lobbyId];
+				return lobbyMap;
 			});
-			s.on('connect', () => {
-				s?.emit('lobbybrowser', true);
-			});
+		});
+		s.on('connect', () => {
+			setUnavailable(false);
+			s.emit('lobbybrowser', true);
 		});
 
 		const onJoinLobbyError = (event: unknown, code: string, server: string) => {
@@ -145,18 +174,19 @@ export default function LobbyBrowser({ t }: LobbyBrowserProps) {
 			forceRender({});
 		}, 1000);
 		return () => {
-			cancelled = true;
-			s?.emit('lobbybrowser', false);
-			s?.close();
+			if (s.connected) s.emit('lobbybrowser', false);
+			s.removeAllListeners();
+			s.close();
 			ipcRenderer.off(IpcHandlerMessages.JOIN_LOBBY_ERROR, onJoinLobbyError);
 			clearInterval(secondPassed);
 		};
-	}, []);
+	}, [server]);
 
 	return (
 		<div style={{ height: '100%', width: '100%', paddingTop: '15px' }}>
 			<div style={{ height: '500px', padding: '20px' }}>
 				<b>{t('lobbybrowser.header')}</b>
+				{unavailable && <div role="alert">{t('lobbybrowser.unavailable')}</div>}
 				<Dialog
 					open={code !== ''}
 					// TransitionComponent={Transition}
@@ -220,7 +250,7 @@ export default function LobbyBrowser({ t }: LobbyBrowserProps) {
 															? t('lobbybrowser.code_tooltips.in_progress')
 															: row.max_players === row.current_players
 																? t('lobbybrowser.code_tooltips.full_lobby')
-																: row.mods != mod
+																: !compatibleMods(mod, row.mods)
 																	? `${t('lobbybrowser.code_tooltips.incompatible')} '${getModName(mod)}' ${t('lobbybrowser.code_tooltips.and')} '${getModName(row.mods)}'`
 																	: ''
 													}
@@ -230,12 +260,13 @@ export default function LobbyBrowser({ t }: LobbyBrowserProps) {
 															disabled={
 																row.gameState !== GameState.LOBBY ||
 																row.max_players === row.current_players ||
-																row.mods != mod
+																!compatibleMods(mod, row.mods)
 															}
 															variant="contained"
 															color="secondary"
 															onClick={() => {
 																socket?.emit('join_lobby', row.id, (state: number, codeOrError: string) => {
+																	if (!socket.connected) return;
 																	if (state === 0) {
 																		setCode(`${t('lobbybrowser.code')}: ${codeOrError}`);
 																		// ipcRenderer.send(IpcHandlerMessages.JOIN_LOBBY, codeOrError, server);
