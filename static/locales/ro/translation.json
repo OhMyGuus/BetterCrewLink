@@ -50,7 +50,49 @@
 			"host_you": "Tu",
 			"host_unknown": "Necunoscut",
 			"no_lobby": "Nu ești într-un lobby. Intră sau creează unul pentru a vedea setările.",
-			"mine_notice": "Setările tale se aplică tuturor când ești gazdă."
+			"mine_notice": "Setările tale se aplică tuturor când ești gazdă.",
+			"range_mode": "Distanța de auz",
+			"voice_rules": {
+				"title": "Reguli vocale în timpul sarcinilor",
+				"crewGhostHear": "Cine pot auzi fantomele crewmate?",
+				"crewGhostTalk": "Cine poate auzi fantomele crewmate?",
+				"impostorGhostHear": "Cine pot auzi fantomele impostor?",
+				"impostorGhostTalk": "Cine poate auzi fantomele impostor?",
+				"ghostHearStatus": "Cine poate auzi fantomele în funcție de statutul de viață?",
+				"ghostTalkStatus": "Cine poate auzi fantomele în funcție de statutul de viață?",
+				"ghostTalkStatus_help": "În mod implicit, doar fantomele și, dacă este activat, impostorii aud fantomele. Alegerea Orice sau Doar Viu poate permite și crewmate-urilor vii să audă fantomele. Restricțiile de rol se aplică totuși.",
+				"impostorChannel": "Distanță între impostori vii",
+				"impostorChannel_help": "Puteți limita chat-ul echipei la jucătorii apropiați în timpul sabotajului de comunicare. Radio privat funcționează independent.",
+				"ventFilter": "Cine aude voci muflate în jurul ventilatoarelor?",
+				"cameraFilter": "Muflați voci prin camere",
+				"cameraFilter_help": "Activați auzul prin camere mai întâi.",
+				"all": "Toți",
+				"crew": "Doar crewmate",
+				"impostors": "Doar impostori",
+				"none": "Nimeni",
+				"living": "Doar vii",
+				"dead": "Doar fantome",
+				"default": "Implicit",
+				"nearby": "Aproape",
+				"global": "Undeva",
+				"globalExceptComms": "Local dacă comunicarea eșuează",
+				"inside": "Doar în interiorul ventilatoarelor",
+				"outside": "Doar în exteriorul ventilatoarelor",
+				"off": "Nimeni"
+			},
+			"range_live": "Raza de lumină este {{radius}} unități. Distanța de auz este {{distance}} unități.",
+			"range_unavailable": "Raza de lumină indisponibilă. Distanța de auz este o unitate.",
+			"range_fixed": "Fixat",
+			"range_vision": "Rază de vizualizare locală",
+			"range_legacy": "Vizualizare (compatibilitate)",
+			"range_help": "1× urmează raza curentă de lumină în timpul jocului. Direcția lanternei este ignorată. O citire lipsă folosește o unitate.",
+			"distance_scale": "{{ratio}}× distanța implicită BCL",
+			"muffle_closed_doors": "Mutează vocea prin uși închise în loc să mutezi direct",
+			"global_ghost_voice": "Ghetele se pot auzi între ele pe tot harta",
+			"external_voice": "Folosește BCL alături de o altă aplicație de chat vocal",
+			"external_voice_description": "BCL este silentios în lobby. Doar ghetele se aud în ședințe. În timpul sarcinilor, ghetele aud jucătorii vii, dar folosiți o altă aplicație pentru a vorbi între voi. Gestionați cea de-a doua aplicație separat.",
+			"voice_disguise": "Puterea mascării vocii",
+			"voice_disguise_hint": "Modifică vociile în timpul sarcinilor când un jucător poartă o mască. Setează la 0% pentru a dezactiva."
 		},
 		"players": {
 			"title": "Jucători",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "Testează microfonul",
 			"test_microphone_stop": "Oprește testul",
-			"mode": "Mod voce"
+			"mode": "Mod voce",
+			"mute_cue_sounds": "Mutează și dezactivează sunetul",
+			"listen_all": "Ascultă toate vociile permise",
+			"listen_living": "Ascultă doar jucătorii vii",
+			"listen_ghosts": "Ascultă doar fantomele"
 		},
 		"keyboard": {
 			"title": "Keyboard Shortcuts",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Apasă pe o scurtătură, apoi pe o tastă sau un buton al mouse-ului. Escape o dezactivează.",
 			"press_key": "Apasă o tastă…",
-			"disabled": "Dezactivat"
+			"disabled": "Dezactivat",
+			"focus": "Arată sau minimizează BetterCrewLink",
+			"ghost_chat": "Ca ghete, comută ascultarea jucătorilor vii",
+			"living_chat": "Comută ascultarea doar a vociilor vii în timp ce ești mort"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Right with Background",
 				"left": "Left",
 				"left1": "Left with Background"
-			}
+			},
+			"custom": "Poziție personalizată",
+			"place_hint": "Trage BCL pentru a alege o poziție. Plasarea în joc se termină după 20 de secunde.",
+			"place_live": "Mută în joc",
+			"place_reset": "Resetează poziția",
+			"place_offline": "Suprapunerea este ascunsă. Folosește previzualizarea.",
+			"layout": "Dispunerea întâlnirii",
+			"auto": "Automat",
+			"classic": "Clasic (2 coloane)",
+			"standard": "Standard (3 coloane)"
 		},
 		"advanced": {
 			"title": "Advanced",
@@ -124,7 +182,29 @@
 			"voice_server": "Voice Server",
 			"invalid_url": "Invalid URL",
 			"voice_server_warning": "This option is for advanced users only. Other servers can steal your info or crash BetterCrewLink.",
-			"reset_default": "Reset to Default"
+			"reset_default": "Reset to Default",
+			"srv_find": "Descoperire prin DNS",
+			"srv_found": "Server găsit. Verifică adresa înainte de a salva.",
+			"srv_missing": "Nu s-a găsit ținta SRV. Introdu un domeniu fără port sau salvează adresa direct.",
+			"ice_title": "Profiluri STUN și TURN",
+			"ice_hint": "Alege serverele de conexiune pentru acest dispozitiv.",
+			"ice_manage": "Gestionează",
+			"ice_help": "Salvarea reconectează vocea. O cerință de relay de server are prioritate. Repararea NAT necesită TURN.",
+			"ice_active": "Profil activ",
+			"ice_server": "Server vocal implicit",
+			"ice_new": "Nou profil",
+			"ice_remove": "Șterge",
+			"ice_name": "Nume profil",
+			"ice_urls": "O adresă URL per linie",
+			"ice_user": "Utilizator TURN",
+			"ice_password": "Parolă TURN",
+			"ice_invalid": "Verifică toate profilele. Folosește nume unice și adrese URL valide STUN sau TURN. Furnizează doar utilizator și parolă pentru TURN.",
+			"ice_read": "Nu s-au putut citi profilele. Resetarea șterge toate profilele de conexiune.",
+			"ice_write": "Nu s-a putut salva în siguranță. Verifică inelul cheilor din sistem.",
+			"ice_reset": "Șterge toate profilele",
+			"protocol": "Deschide link-urile bettercrewlink:// cu această aplicație",
+			"protocol_hint": "Windows va folosi BCL pentru a deschide aceste link-uri. Trebuie să confirmi orice server vocal HTTPS sugerat înainte de a comuta.",
+			"protocol_error": "Windows nu a putut schida asocierea link-ului."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Restore to Default",
 			"restore_warning": "This will reset ALL settings to their default values.",
 			"warning": "Not available as host in game!"
+		},
+		"translators": "Tradus de {{names}}",
+		"release_notes": {
+			"title": "Ce e nou?",
+			"audio": "Reglajele volumului oferă o control mai fin pentru voci subtile. Nivelurile salvate rămân neschimbate.",
+			"lobby": "Gazdele pot mufla voci prin uși închise, pot permite fantomelor să vorbească pe tot harta sau pot combina BCL cu o altă aplicație de voce.",
+			"shortcuts": "Nou scurtături aduc BCL în prim-plan sau ascund vocile jucătorilor vii când ești fantomă.",
+			"game": "BCL detectează joc liber și harta selectată în construcțiile suportate Steam și Epic. Momentele cheie se adaptează la ferestre largi."
+		},
+		"servers": {
+			"list": "Servere salvate · favoritele mai întâi, apoi cele folosite recent",
+			"add": "Server nou",
+			"name": "Nume server (opțional)",
+			"favorite": "Favorite",
+			"remove": "Elimină",
+			"use": "Salvează și folosește",
+			"probe": "Verifică conexiunea",
+			"checking": "Se verifică conexiunea…",
+			"online": "Conectat · semnalizare compatibilă",
+			"legacy": "Conectat · protocol neconfirmat",
+			"incompatible": "Conectat · semnalizare incompatibilă",
+			"offline": "Serverul nu este accesibil",
+			"ice": "Profil ICE pentru acest server",
+			"inherit": "Folosește setarea ICE activă",
+			"conflict": "Această adresă este deja salvată. Selectează-o din listă.",
+			"invalid": "Introdu un origine HTTP sau HTTPS fără cale, interogare sau autentificare.",
+			"failed": "Nu s-au putut salva setările serverului. Reia dialogul și încearcă din nou."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "Nu s-a putut ajunge la serverul lobby. Verifică serverul vocal în setări."
 	},
 	"buttons": {
 		"default": "Default",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "Actualizare {{version}} disponibilă",
+		"download": "Descarcă în fundal",
+		"later": "Mai târziu",
+		"ready": "Actualizarea {{version}} este gata",
+		"prompt": "Repornește BetterCrewLink acum sau instalează actualizarea când ieși.",
+		"install": "Repornire și instalare",
+		"defer": "Instalează la ieșire",
+		"error": "Actualizare eșuată",
+		"manual": "Descarcă manual",
+		"dismiss": "Închide"
+	}
 }

@@ -50,7 +50,49 @@
 			"host_you": "Siz",
 			"host_unknown": "Naməlum",
 			"no_lobby": "Lobbidə deyilsiniz. Ayarları görmək üçün qoşulun və ya oyun yaradın.",
-			"mine_notice": "Host olduqda ayarlarınız hamıya tətbiq edilir."
+			"mine_notice": "Host olduqda ayarlarınız hamıya tətbiq edilir.",
+			"range_mode": "İşitmə məsafəsi",
+			"voice_rules": {
+				"title": "Tapşırıqlar zamanı səs qaydaları",
+				"crewGhostHear": "Geymər fantomları kim eşidə bilər?",
+				"crewGhostTalk": "Geymər fantomları kim eşidə bilər?",
+				"impostorGhostHear": "İmpostor fantomları kim eşidə bilər?",
+				"impostorGhostTalk": "İmpostor fantomları kim eşidə bilər?",
+				"ghostHearStatus": "Fantomlar həyat statusuna görə kim eşidə bilər?",
+				"ghostTalkStatus": "Fantomlar həyat statusuna görə kim eşidə bilər?",
+				"ghostTalkStatus_help": "Vəzifəsiz olaraq yalnız fantomlar və aktivləşdirildikdə impostorlar fantomları eşidirlər. Hamısı və ya Yalnız yaşayan seçimi yaşayan geymər fantomlarını da eşitməyə imkan verə bilər. Rol məhdudiyyətləri hələ də tətbiq olunur.",
+				"impostorChannel": "Yaşayan impostorlar arasındakı məsafə",
+				"impostorChannel_help": "Komunikasiya sabotajı zamanı komanda söhbətini yaxın oyunçularla məhdudlaşdıra bilərsiniz. Xüsusi radio müstəqil şəkildə işləyir.",
+				"ventFilter": "Ventlər ətrafındakı yumşaldılmış səs kim eşidir?",
+				"cameraFilter": "Kameralar üzərindən səsleri yumşaltın",
+				"cameraFilter_help": "Əvvəlcə kameralar vasitəsilə eşitməni aktivləşdirin.",
+				"all": "Hamısı",
+				"crew": "Yalnız geymər",
+				"impostors": "Yalnız impostorlar",
+				"none": "Heç kim",
+				"living": "Yalnız yaşayan",
+				"dead": "Yalnız fantomlar",
+				"default": "Vəzifəsiz",
+				"nearby": "Yaxın",
+				"global": "Hər yerdə",
+				"globalExceptComms": "Komunikasiya uğursaz olduqda yerli",
+				"inside": "Ventlər daxilində yalnız",
+				"outside": "Ventlər xaricində yalnız",
+				"off": "Heç kim"
+			},
+			"range_live": "Işıq radiusunuz {{radius}} vahiddir. İşitmə məsafəniz {{distance}} vahiddir.",
+			"range_unavailable": "İşıq radiusu mövcud deyil. İşitmə məsafəsi bir vahiddir.",
+			"range_fixed": "Sabit",
+			"range_vision": "Yerli vizual radius",
+			"range_legacy": "Vizual (uyğunluq)",
+			"range_help": "1× oyun zamanı cari işıq radiusunu izləyir. Fənər istiqaməti nəzərə alınmır. Oxunmayan oxuma bir vahiddən istifadə edir.",
+			"distance_scale": "{{ratio}}× standart BCL məsafəsi",
+			"muffle_closed_doors": "Qapıların bağlandığı zaman səsləri yumşaltmaq əvəzinə onları səs kəsmək",
+			"global_ghost_voice": "Ruhlar xəritə boyunca bir-birini eşidə bilirlər",
+			"external_voice": "Digər səsli söhbət proqramı ilə yanaşı BCL istifadə edin",
+			"external_voice_description": "Lobbidə BCL susdurulub. Yalnız görüşlərdə ruhlar bir-birini eşidirlər. Tapşırıqlar zamanı ruhlar canlı oyunçuları eşidirlər, lakin bir-biri ilə danışmaq üçün digər proqramdan istifadə edin. Digər proqramı ayrıca idarə edin.",
+			"voice_disguise": "Səs maskalama gücü",
+			"voice_disguise_hint": "Oyunçu kostyum geyindikdə tapşırıqlar zamanı səsləri dəyişdir. Söndürmək üçün 0% qoyun."
 		},
 		"players": {
 			"title": "Oyunçular",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Testi dayandırın",
 			"test_microphone_start": "Mikrofonu sına",
 			"test_microphone_stop": "Mikrofon sınağını dayandır",
-			"mode": "Səs rejimi"
+			"mode": "Səs rejimi",
+			"mute_cue_sounds": "Səs kəsmək və gələn səsəri yumşaltmaq",
+			"listen_all": "İcazə verilən bütün səsləri eşid",
+			"listen_living": "Yalnız yaşayan oyunçuları eşid",
+			"listen_ghosts": "Yalnız fantomları eşid"
 		},
 		"keyboard": {
 			"title": "Klaviatura Qısayolları",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Qısayola klikləyin, sonra düymə basın. Escape onu söndürür.",
 			"press_key": "Düymə basın…",
-			"disabled": "Söndürülüb"
+			"disabled": "Söndürülüb",
+			"focus": "BetterCrewLink-ı göstərmək və ya kiçiltmək",
+			"ghost_chat": "Ruh kimi canlı oyunçuları eşitməni aç/bağla",
+			"living_chat": "Ölü olan zaman yalnız yaşayan səsləri aç/bağla"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Arxaplan ilə sağda",
 				"left": "Sol",
 				"left1": "Arxaplan ilə solda"
-			}
+			},
+			"custom": "Xüsusi mövqe",
+			"place_hint": "Mövqeyi seçmək üçün BCL-i sürüşdürün. Oyun içi yerləşdirmə 20 saniyədən sonra bitir.",
+			"place_live": "Oyun içində hərəkət et",
+			"place_reset": "Mövqeyi sıfırla",
+			"place_offline": "Qat örtülmüşdür. Önizləməni istifadə edin.",
+			"layout": "Toplantı düzülüşü",
+			"auto": "Avtomatik",
+			"classic": "Klassik (2 sütun)",
+			"standard": "Standart (3 sütun)"
 		},
 		"advanced": {
 			"title": "Qabaqcıl",
@@ -124,7 +182,29 @@
 			"voice_server": "Səs Server",
 			"invalid_url": "Etibarsız URL",
 			"voice_server_warning": "Bu seçim yalnız qabaqcıl istifadəçilər üçündür. Digər serverlər məlumatlarınızı oğurlaya bilər və ya BetterCrewLink çökə bilər.",
-			"reset_default": "İlkin vəziyyətinə qaytar"
+			"reset_default": "İlkin vəziyyətinə qaytar",
+			"srv_find": "DNS vasitəsilə kəşf et",
+			"srv_found": "Server tapıldı. Yaddaşdan əvvəl ünvanı yoxlayın.",
+			"srv_missing": "SRV hədəfi tapılmadı. Port olmadan domen daxil edin və ya ünvanı birbaşa yadda saxlayın.",
+			"ice_title": "STUN və TURN profilləri",
+			"ice_hint": "Bu cihaz üçün rabitə serverlərini seçin.",
+			"ice_manage": "İdarə et",
+			"ice_help": "Səs bərpa olunur. Server relay tələbi üstünlük təşkil edir. NAT düzəlişi TURN tələb edir.",
+			"ice_active": "Aktiv profil",
+			"ice_server": "Səs serveri standart",
+			"ice_new": "Yeni profil",
+			"ice_remove": "Sil",
+			"ice_name": "Profil adı",
+			"ice_urls": "Hər sətirdə bir server ünvanı",
+			"ice_user": "TURN istifadəçisi",
+			"ice_password": "TURN parolu",
+			"ice_invalid": "Bütün profilləri yoxlayın. Unikal adlar və düzgün STUN və ya TURN ünvanlarından istifadə edin. Yalnız TURN üçün istifadəçi adı və parol təqdim edin.",
+			"ice_read": "Profillər oxuna bilmədi. Sıfırlama bütün rabitə profillərini silir.",
+			"ice_write": "Güvənli şəkildə yaddaş saxlamaq mümkün olmadı. Sistem açarınızı yoxlayın.",
+			"ice_reset": "Bütün profilləri sil",
+			"protocol": "Bu proqramla bettercrewlink:// linklərini açın",
+			"protocol_hint": "Windows bu linkləri BCL ilə açacaq. İstifadə edilməzdən əvvəl hər hansı təklif edilən HTTPS səs serverini təsdiqləməlisiniz.",
+			"protocol_error": "Windows link əlaqəsini dəyişə bilmədi."
 		},
 		"beta": {
 			"title": "BETA/SAZLAMA",
@@ -154,6 +234,33 @@
 			"restore": "İlkin vəziyyəti bərpa edin",
 			"restore_warning": "BÜTÜN tənzimləmələr ilkin dəyərlərinə qaytarılacaq.",
 			"warning": "Oyunda host kimi əlçatan deyil!"
+		},
+		"translators": "{{names}} tərəfindən tərcümə edilib",
+		"release_notes": {
+			"title": "Yeni nə var?",
+			"audio": "Səs həcmi sürüşdürükləri sakit səsli oyunçular üçün daha dəqiq idarəetmə təmin edir. Yaddaşda saxladığınız səviyyələr eyni qalır.",
+			"lobby": "Qonaqdarlar bağlanmış qapılar vasitəsilə səsleri yumşalda bilər, fantomlar xəritə boyunca danışa bilsinlər və ya BCL-i ikinci səs tətbiqi ilə birləşdirə bilərlər.",
+			"shortcuts": "Yeni qısayollar BCL-i önə gətirir və ya siz fantom olduqda yaşayan oyunçuların səsini gizlədə bilər.",
+			"game": "BCL dəstəklənən Steam və Epic versiyalarında azad oynama və seçilmiş xəritəni aşkarlayır. Toplantı xüsnələr geniş pəncərələrə uyğunlaşır."
+		},
+		"servers": {
+			"list": "Yaddaş saxlanmış serverlər · favoritlər, sonra ən son istifadə edilmişlər",
+			"add": "Yeni server",
+			"name": "Server adı (istəyə bağlı)",
+			"favorite": "Favorit",
+			"remove": "Siləndir",
+			"use": "Yaddaş və istifadə et",
+			"probe": "Əlaqəni yoxla",
+			"checking": "Əlaqə yoxlanılır…",
+			"online": "Birləşdirildi · uyğun siqnallaşma",
+			"legacy": "Birləşdirildi · protokol təsdiqlənməyib",
+			"incompatible": "Birləşdirildi · uyğunsuz siqnallaşma",
+			"offline": "Serverə çatmaq mümkün deyil",
+			"ice": "Bu server üçün ICE profili",
+			"inherit": "Aktiv ICE ayarını istifadə et",
+			"conflict": "Bu ünvan artıq yaddaşıdır. Siyahıdan seçin.",
+			"invalid": "Yol, sorğu və ya giriş olmadan HTTP və ya HTTPS mənşəyini daxil edin.",
+			"failed": "Server ayarları yaddaşına salınmadı. Bu dialogu yenidən açın və təkrar cəhd edin."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Oyunçular",
 			"mods": "Modlar",
 			"language": "Dil"
-		}
+		},
+		"unavailable": "Lobby serverinə çatmaq mümkün olmadı. Səs serverini ayarlarındakı yoxlayın."
 	},
 	"buttons": {
 		"default": "İlkin",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Şahin Fərzəliyev"
+	"translator_name": "Şahin Fərzəliyev",
+	"updater": {
+		"available": "{{version}} versiyası yeniləmə mövcuddur",
+		"download": "Arxa planda yüklə",
+		"later": "Sonra",
+		"ready": "{{version}} yeniləməsi hazırdır",
+		"prompt": "Yeniləməni qeyd etdikdən sonra BetterCrewLink-i yenidən başladın və ya çıxarkən yeniləməni quraşdırın.",
+		"install": "Yenidən başlat və quraşdır",
+		"defer": "Çıxarkən quraşdır",
+		"error": "Yeniləmə uğursuz oldu",
+		"manual": "Manuel olaraq yükləyin",
+		"dismiss": "Bağla"
+	}
 }

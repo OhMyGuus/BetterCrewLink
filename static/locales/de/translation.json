@@ -98,7 +98,9 @@
 			"host_you": "Du",
 			"host_unknown": "Unbekannt",
 			"no_lobby": "Nicht in einer Lobby. Tritt bei oder hoste ein Spiel, um die Einstellungen zu sehen.",
-			"mine_notice": "Als Host gelten deine Einstellungen für alle."
+			"mine_notice": "Als Host gelten deine Einstellungen für alle.",
+			"voice_disguise": "Stärke der Stimmverfremdung",
+			"voice_disguise_hint": "Stimmen verkleideter Spieler während der Aufgaben verfremden. Bei 0 % ist der Effekt ausgeschaltet."
 		},
 		"players": {
 			"title": "Spieler",
@@ -135,7 +137,11 @@
 			"test_speaker_stop": "Lautsprechertest stoppen",
 			"test_microphone_start": "Mikrofon testen",
 			"test_microphone_stop": "Mikrofontest beenden",
-			"mode": "Sprachmodus"
+			"mode": "Sprachmodus",
+			"listen_all": "Alle erlaubten Stimmen hören",
+			"listen_living": "Nur Lebende hören",
+			"listen_ghosts": "Nur Geister hören",
+			"mute_cue_sounds": "Signaltöne beim Stumm- und Taubschalten"
 		},
 		"keyboard": {
 			"title": "Tastenkürzel",
@@ -144,11 +150,11 @@
 			"deafen": "Ausgabe aus",
 			"focus": "BetterCrewLink anzeigen oder minimieren",
 			"ghost_chat": "Als Geist die Stimmen der Lebenden ein- oder ausschalten",
-			"ghost_chat_active": "Du hörst nur Geister",
 			"impostor_radio": "Imposter-Radio",
 			"hint": "Klicke auf ein Kürzel und drücke eine Taste oder Maustaste. Escape deaktiviert es.",
 			"press_key": "Taste drücken…",
-			"disabled": "Deaktiviert"
+			"disabled": "Deaktiviert",
+			"living_chat": "Als Geist die Stimmen anderer Geister ein- oder ausschalten"
 		},
 		"overlay": {
 			"custom": "Frei platzieren",
@@ -170,7 +176,11 @@
 				"right1": "Rechts mit Hintergrund",
 				"left": "Links",
 				"left1": "Links mit Hintergrund"
-			}
+			},
+			"layout": "Meeting-Layout",
+			"auto": "Automatisch",
+			"classic": "Klassisch (2 Spalten)",
+			"standard": "Standard (3 Spalten)"
 		},
 		"advanced": {
 			"title": "Erweitert",
@@ -232,6 +242,25 @@
 			"restore": "Einstellungen zurücksetzen",
 			"restore_warning": "Dadurch werden ALLE Einstellungen auf die Standardwerte zurückgesetzt.",
 			"warning": "Nicht als Host im Spiel verfügbar!"
+		},
+		"servers": {
+			"list": "Gespeicherte Server · Favoriten zuerst, dann zuletzt verwendete",
+			"add": "Neuer Server",
+			"name": "Servername (optional)",
+			"favorite": "Favorit",
+			"remove": "Entfernen",
+			"use": "Speichern und verwenden",
+			"probe": "Verbindung prüfen",
+			"checking": "Verbindung wird geprüft…",
+			"online": "Verbunden · Signalisierung kompatibel",
+			"legacy": "Verbunden · Protokoll nicht bestätigt",
+			"incompatible": "Verbunden · Signalisierung inkompatibel",
+			"offline": "Server nicht erreichbar",
+			"ice": "ICE-Profil für diesen Server",
+			"inherit": "Aktive ICE-Einstellung verwenden",
+			"conflict": "Diese Adresse ist bereits gespeichert. Wähle sie aus der Liste aus.",
+			"invalid": "Gib eine HTTP- oder HTTPS-Adresse ohne Pfad, Abfrageparameter oder Anmeldedaten ein.",
+			"failed": "Die Servereinstellungen konnten nicht gespeichert werden. Öffne diesen Dialog erneut und versuche es noch einmal."
 		}
 	},
 	"lobbybrowser": {
@@ -278,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Benutzerdefiniert"
 	},
-	"translator_name": "KadenBiel, SirBuvex, Jeddunk und Fauli1221"
+	"translator_name": "KadenBiel, SirBuvex, Jeddunk und Fauli1221",
+	"updater": {
+		"available": "Update {{version}} verfügbar",
+		"download": "Im Hintergrund herunterladen",
+		"later": "Später",
+		"ready": "Update {{version}} ist bereit",
+		"prompt": "BetterCrewLink jetzt neu starten oder das Update beim Beenden installieren.",
+		"install": "Neu starten und installieren",
+		"defer": "Beim Beenden installieren",
+		"error": "Update fehlgeschlagen",
+		"manual": "Manuell herunterladen",
+		"dismiss": "Schließen"
+	}
 }

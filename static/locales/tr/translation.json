@@ -50,7 +50,49 @@
 			"host_you": "Siz",
 			"host_unknown": "Bilinmiyor",
 			"no_lobby": "Lobide değilsiniz. Ayarları görmek için katılın veya oyun kurun.",
-			"mine_notice": "Kurucu olduğunuzda ayarlarınız herkese uygulanır."
+			"mine_notice": "Kurucu olduğunuzda ayarlarınız herkese uygulanır.",
+			"range_mode": "İşitme menzili",
+			"voice_rules": {
+				"title": "Görevler sırasında ses kuralları",
+				"crewGhostHear": "Kıdemli arkadaş hayaletleri kim işitebilir?",
+				"crewGhostTalk": "Kıdemli arkadaş hayaletleri kim işitebilir?",
+				"impostorGhostHear": "Düzenbaz hayaletleri kim işitebilir?",
+				"impostorGhostTalk": "Düzenbaz hayaletleri kim işitebilir?",
+				"ghostHearStatus": "Hayaletler yaşam durumuyla kim işitebilir?",
+				"ghostTalkStatus": "Hayaletler yaşam durumuyla kim işitebilir?",
+				"ghostTalkStatus_help": "Varsayılan olarak sadece hayaletler ve etkinleştirilirse düzenbazlar hayaletleri işiter. Herkes veya Sadece Yaşayan seçimi yapmak, yaşayan kıdemli arkadaşların da hayaletleri işitmesine izin verebilir. Rol kısıtlamaları hala geçerlidir.",
+				"impostorChannel": "Yaşayan düzenbazlar arasındaki menzil",
+				"impostorChannel_help": "İletişim sabotajı sırasında takım sohbetini yakın oyuncularla sınırlayabilirsiniz. Özel radyo bağımsız çalışır.",
+				"ventFilter": "Ventler etrafındaki susturulmuş sesleri kim işiter?",
+				"cameraFilter": "Kameralar üzerinden sesleri sustur",
+				"cameraFilter_help": "Öncelikle kameralardan işitmeyi etkinleştir.",
+				"all": "Herkes",
+				"crew": "Sadece Kıdemli Arkadaşlar",
+				"impostors": "Sadece Düzenbazlar",
+				"none": "Kimse",
+				"living": "Sadece Yaşayan",
+				"dead": "Sadece Hayaletler",
+				"default": "Varsayılan",
+				"nearby": "Yakın Çevre",
+				"global": "Her Yer",
+				"globalExceptComms": "İletişim başarısız olduğunda yerel",
+				"inside": "Ventlerin içinde sadece",
+				"outside": "Ventlerin dışında sadece",
+				"off": "Kimse"
+			},
+			"range_live": "Işık yarıçapınız {{radius}} birimdir. İşitme menziliniz {{distance}} birimdir.",
+			"range_unavailable": "Işık yarıçapı kullanılamıyor. İşitme menzili bir birimdir.",
+			"range_fixed": "Sabit",
+			"range_vision": "Yerel görüş yarıçapı",
+			"range_legacy": "Görüş (uyumluluk)",
+			"range_help": "Oyun sırasında mevcut ışık yarıçapınıza 1× takip eder. Fener yönü göz ardı edilir. Eksik okuma bir birim kullanır.",
+			"distance_scale": "Varsayılan BCL menzilinin {{ratio}} katı",
+			"muffle_closed_doors": "Kapalı kapıların arkasındaki sesleri susturmak yerine yumuşat",
+			"global_ghost_voice": "Ruhlar haritada birbirini duyabilir",
+			"external_voice": "BCL'yi başka bir sesli sohbet uygulamasıyla birlikte kullan",
+			"external_voice_description": "Lobi'de BCL sessizdir. Sadece ruhlar toplantılarda birbirlerini duyar. Görev sırasında ruhlar yaşayan oyunculara kulak verir, ancak birbirleriyle konuşmak için diğer uygulamayı kullanın. Diğer uygulamayı ayrı yönetin.",
+			"voice_disguise": "Ses taklidı gücü",
+			"voice_disguise_hint": "Bir oyuncu kostüm giydiğinde görevler sırasında sesleri değiştir. Kapatmak için %0'a ayarlayın."
 		},
 		"players": {
 			"title": "Oyuncular",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Hoparlör Testini Durdur",
 			"test_microphone_start": "Mikrofonu Test Et",
 			"test_microphone_stop": "Mikrofon Testini Durdur",
-			"mode": "Ses Modu"
+			"mode": "Ses Modu",
+			"mute_cue_sounds": "Sesleri ve ses efektlerini sustur",
+			"listen_all": "İzin verilen tüm sesleri dinle",
+			"listen_living": "Sadece yaşayan oyuncuları dinle",
+			"listen_ghosts": "Sadece hayaletleri dinle"
 		},
 		"keyboard": {
 			"title": "Klavye Kısayolları",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Telsizi",
 			"hint": "Kısayola tıklayın, sonra bir tuşa veya fare düğmesine basın. Escape devre dışı bırakır.",
 			"press_key": "Bir tuşa basın…",
-			"disabled": "Devre dışı"
+			"disabled": "Devre dışı",
+			"focus": "BetterCrewLink'i göster veya küçült",
+			"ghost_chat": "Ruh olarak yaşayan oyuncuları duymayı aç/kapat",
+			"living_chat": "Ölüyken sadece yaşayan sesleri aç/kapat"
 		},
 		"overlay": {
 			"title": "Arayüz",
@@ -114,7 +163,16 @@
 				"right1": "Arkaplan ile Sağda",
 				"left": "Sol",
 				"left1": "Arkaplan ile Solda"
-			}
+			},
+			"custom": "Özel konum",
+			"place_hint": "BCL'yi sürükleyerek bir konum seçin. Oyun içi yerleşim 20 saniye sonra sona erer.",
+			"place_live": "Oyun içinde taşı",
+			"place_reset": "Konumu sıfırla",
+			"place_offline": "Katman gizli. Önizlemeyi kullanın.",
+			"layout": "Toplantı düzeni",
+			"auto": "Otomatik",
+			"classic": "Klasik (2 sütun)",
+			"standard": "Standart (3 sütun)"
 		},
 		"advanced": {
 			"title": "Gelişmiş",
@@ -124,7 +182,29 @@
 			"voice_server": "Ses Sunucusu",
 			"invalid_url": "Geçersiz URL",
 			"voice_server_warning": "Bu ayar sadece gelişmiş kullanıcılar içindir. Diğer sunucular bilginizi çalabilir veya BetterCrewLink'i çalışmaz hale getirebilir.",
-			"reset_default": "Varsayılana Sıfırla"
+			"reset_default": "Varsayılana Sıfırla",
+			"srv_find": "DNS üzerinden keşfet",
+			"srv_found": "Sunucu bulundu. Kaydetmeden önce adresi kontrol edin.",
+			"srv_missing": "SRV hedefi bulunamadı. Port olmadan bir alan adı girin veya adresi doğrudan kaydedin.",
+			"ice_title": "STUN ve TURN profilleri",
+			"ice_hint": "Bu cihaz için bağlantı sunucularını seçin.",
+			"ice_manage": "Yönet",
+			"ice_help": "Ses yeniden bağlanmayı kaydeder. Sunucu iletilme gereksinimi önceliktir. NAT Düzeltmesi için TURN gerekir.",
+			"ice_active": "Aktif profil",
+			"ice_server": "Ses sunucusu varsayılanı",
+			"ice_new": "Yeni profil",
+			"ice_remove": "Kaldır",
+			"ice_name": "Profil adı",
+			"ice_urls": "Her satıra bir sunucu URL'si",
+			"ice_user": "TURN kullanıcı adı",
+			"ice_password": "TURN şifresi",
+			"ice_invalid": "Tüm profilleri kontrol edin. Benzersiz adlar ve geçerli STUN veya TURN URL'leri kullanın. Sadece TURN için kullanıcı adı ve şifre sağlayın.",
+			"ice_read": "Profiller okunamadı. Sıfırlama tüm bağlantı profillerini kaldırır.",
+			"ice_write": "Güvenli olarak kaydedilemedi. Sistem anahtarlığınızı kontrol edin.",
+			"ice_reset": "Tüm profilleri sil",
+			"protocol": "Bu uygulama ile bettercrewlink:// linklerini açın",
+			"protocol_hint": "Windows, bu linkleri BCL ile açacaktır. Geçiş yapmadan önce önerilen HTTPS ses sunucusunu onaylamanız gerekir.",
+			"protocol_error": "Windows, bağlantı ilişkilendirmesini değiştiremedi."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Varsayılanlara Sıfırla",
 			"restore_warning": "Bütün ayarları varsayılan değerlerine döndürür.",
 			"warning": "Oyun Kurucu iken yapılamaz!"
+		},
+		"translators": "{{names}} tarafından çevrildi",
+		"release_notes": {
+			"title": "Yeni neler var?",
+			"audio": "Ses kaydırıcıları, sessiz sesler için daha ince kontrol sağlar. Kaydedilen seviyeleriniz aynı kalır.",
+			"lobby": "Ana sahipler kapalı kapılar arkasından sesleri susturabilir, hayaletler haritayı geçebilir veya BCL'i ikinci bir ses uygulamasıyla birleştirebilir.",
+			"shortcuts": "Yeni kısayollar BCL'i öne getirir veya hayalet olduğunuzda yaşayan oyuncuların seslerini gizler.",
+			"game": "BCL, desteklenen Steam ve Epic sürümlerinde serbest oyun ve seçili haritayı algılar. Toplantı vurguları geniş pencerelere uyum sağlar."
+		},
+		"servers": {
+			"list": "Kaydedilen sunucular · en sevilenler önce, ardından en son kullanılanlar",
+			"add": "Yeni sunucu",
+			"name": "Sunucu adı (isteğe bağlı)",
+			"favorite": "Sevili",
+			"remove": "Kaldır",
+			"use": "Kaydet ve kullan",
+			"probe": "Bağlantıyı kontrol et",
+			"checking": "Bağlantı kontrol ediliyor…",
+			"online": "Bağlı · uyumlu işaretleme",
+			"legacy": "Bağlı · protokol onaylanmadı",
+			"incompatible": "Bağlı · uyumsuz işaretleme",
+			"offline": "Sunucu erişilemiyor",
+			"ice": "Bu sunucu için ICE profili",
+			"inherit": "Aktif ICE ayarını kullan",
+			"conflict": "Bu adres zaten kaydedildi. Listeden seçin.",
+			"invalid": "Yol, sorgu veya giriş bilgisi olmadan HTTP veya HTTPS kökeni girin.",
+			"failed": "Sunucu ayarları kaydedilemedi. Bu diyaloğu yeniden açın ve tekrar deneyin."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Oyuncular",
 			"mods": "Modlar",
 			"language": "Dil"
-		}
+		},
+		"unavailable": "Lobi sunucusuna ulaşılamadı. Ayarlarda ses sunucusunu kontrol edin."
 	},
 	"buttons": {
 		"default": "Varsayılan",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Özel"
 	},
-	"translator_name": "Archerist"
+	"translator_name": "Archerist",
+	"updater": {
+		"available": "{{version}} sürümü güncellemesi mevcut",
+		"download": "Arka planda indir",
+		"later": "Sonra",
+		"ready": "{{version}} sürümü güncellemesi hazır",
+		"prompt": "Şimdi BetterCrewLink'i yeniden başlatın veya çıkış yaptığınızda güncellemeyi yükleyin.",
+		"install": "Yeniden başlat ve yükle",
+		"defer": "Çıkışta yükle",
+		"error": "Güncelleme başarısız",
+		"manual": "Manuel olarak indir",
+		"dismiss": "Kapat"
+	}
 }

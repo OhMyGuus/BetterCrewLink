@@ -50,7 +50,49 @@
 			"host_you": "你",
 			"host_unknown": "未知",
 			"no_lobby": "尚未連線大廳。加入或建立遊戲即可查看設定。",
-			"mine_notice": "你是房主時，設定會套用至所有人。"
+			"mine_notice": "你是房主時，設定會套用至所有人。",
+			"range_mode": "聽聞範圍",
+			"voice_rules": {
+				"title": "任務期間的語音規則",
+				"crewGhostHear": "船員鬼魂可以聽見誰？",
+				"crewGhostTalk": "誰可以聽見船員鬼魂？",
+				"impostorGhostHear": "內鬼鬼魂可以聽見誰？",
+				"impostorGhostTalk": "誰可以聽見內鬼鬼魂？",
+				"ghostHearStatus": "根據生命狀態，鬼魂可以聽見誰？",
+				"ghostTalkStatus": "根據生命狀態，誰可以聽見鬼魂？",
+				"ghostTalkStatus_help": "預設情況下，只有鬼魂（若啟用則包含內鬼）能聽見鬼魂。選擇「所有人」或「僅存活」可能會讓存活的船員也能聽見鬼魂。角色限制仍然適用。",
+				"impostorChannel": "存活內鬼之間的距離",
+				"impostorChannel_help": "您可以在通訊破壞期間將團隊聊天限制為附近的玩家。私密電台可獨立運作。",
+				"ventFilter": "誰可以聽見通風管周圍的低音語音？",
+				"cameraFilter": "透過攝影機降低語音",
+				"cameraFilter_help": "先啟用透過攝影機聽聞。",
+				"all": "所有人",
+				"crew": "僅船員",
+				"impostors": "僅內鬼",
+				"none": "無人",
+				"living": "僅存活",
+				"dead": "僅鬼魂",
+				"default": "預設",
+				"nearby": "附近",
+				"global": "全地圖",
+				"globalExceptComms": "通訊失敗時為本地",
+				"inside": "僅通風管內部",
+				"outside": "僅通風管外部",
+				"off": "無人"
+			},
+			"range_live": "您的光暈半徑為 {{radius}} 單位。您的聽聞範圍為 {{distance}} 單位。",
+			"range_unavailable": "光暈半徑不可用。聽聞範圍為一單位。",
+			"range_fixed": "固定",
+			"range_vision": "本地視野半徑",
+			"range_legacy": "視野（相容性）",
+			"range_help": "1× 跟隨遊戲中的當前光暈半徑。忽略手電筒方向。缺少讀數時使用一單位。",
+			"distance_scale": "{{ratio}}× BCL 預設範圍",
+			"muffle_closed_doors": "透過關閉的門來模糊聲音，而非直接靜音",
+			"global_ghost_voice": "鬼魂可以在地圖上互相聽見彼此",
+			"external_voice": "與另一個語音聊天應用程式並用 BCL",
+			"external_voice_description": "在休息室中 BCL 保持靜音。僅在會議時鬼魂能互相聽見。執行任務時，鬼魂能聽見活著的玩家，但請使用其他應用程式與他們交談。請單獨管理該應用程式。",
+			"voice_disguise": "聲音偽裝強度",
+			"voice_disguise_hint": "玩家在執行任務並穿著偽裝時，會改變其聲音。設為 0% 以關閉此功能。"
 		},
 		"players": {
 			"title": "玩家",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "停止喇叭測試",
 			"test_microphone_start": "測試麥克風",
 			"test_microphone_stop": "停止麥克風測試",
-			"mode": "語音模式"
+			"mode": "語音模式",
+			"mute_cue_sounds": "靜音與禁聽聲音",
+			"listen_all": "收聽所有允許的聲音",
+			"listen_living": "僅收聽活著的玩家",
+			"listen_ghosts": "僅收聽鬼魂"
 		},
 		"keyboard": {
 			"title": "快捷鍵",
@@ -97,7 +143,10 @@
 			"impostor_radio": "偽裝者私密通話",
 			"hint": "點選快捷鍵，再按下鍵盤或滑鼠按鍵。按 Escape 可停用。",
 			"press_key": "請按鍵…",
-			"disabled": "已停用"
+			"disabled": "已停用",
+			"focus": "顯示或最小化 BetterCrewLink",
+			"ghost_chat": "作為鬼魂，切換是否聽見活著的玩家",
+			"living_chat": "切換僅在玩家死亡時收聽活著玩家的聲音"
 		},
 		"overlay": {
 			"title": "遊戲內疊層",
@@ -114,7 +163,16 @@
 				"right1": "右側/顯示背景",
 				"left": "左側",
 				"left1": "左側/顯示背景"
-			}
+			},
+			"custom": "自訂位置",
+			"place_hint": "拖曳 BCL 以選擇位置。遊戲內放置將在 20 秒後結束。",
+			"place_live": "在遊戲中移動",
+			"place_reset": "重設位置",
+			"place_offline": "覆蓋層已隱藏。請使用預覽功能。",
+			"layout": "會議佈局",
+			"auto": "自動",
+			"classic": "經典（兩欄）",
+			"standard": "標準（三欄）"
 		},
 		"advanced": {
 			"title": "進階設定",
@@ -124,7 +182,29 @@
 			"voice_server": "語音伺服器",
 			"invalid_url": "無效的網址",
 			"voice_server_warning": "此選項僅適用於進階用戶。其他服務器有可能會竊取你的資訊或導致 BetterCrewLink 崩潰。",
-			"reset_default": "重設為預設"
+			"reset_default": "重設為預設",
+			"srv_find": "透過 DNS 發現伺服器",
+			"srv_found": "已找到伺服器。儲存前請檢查地址。",
+			"srv_missing": "未找到 SRV 目標。請輸入不含端口的網域，或直接儲存地址。",
+			"ice_title": "STUN 與 TURN 配置檔",
+			"ice_hint": "為本裝置選擇連線伺服器",
+			"ice_manage": "管理",
+			"ice_help": "正在儲存重連語音。伺服器中繼需求將優先處理。NAT 修復需要 TURN。",
+			"ice_active": "啟用中的配置檔",
+			"ice_server": "語音伺服器預設值",
+			"ice_new": "新增配置檔",
+			"ice_remove": "移除",
+			"ice_name": "配置檔名稱",
+			"ice_urls": "每行一個伺服器 URL",
+			"ice_user": "TURN 使用者名稱",
+			"ice_password": "TURN 密碼",
+			"ice_invalid": "檢查所有配置檔。請使用獨一無二的名稱及有效的 STUN 或 TURN URL。僅對 TURN 提供使用者名稱與密碼。",
+			"ice_read": "無法讀取配置檔。重設將移除所有連線配置檔。",
+			"ice_write": "無法安全儲存。請檢查您的系統金鑰串。",
+			"ice_reset": "刪除所有配置檔",
+			"protocol": "使用此應用程式開啟 bettercrewlink:// 連結",
+			"protocol_hint": "Windows 將使用 BCL 開啟這些連結。切換前必須確認任何建議的 HTTPS 語音伺服器。",
+			"protocol_error": "Windows 無法變更連結關聯設定。"
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "恢復預設",
 			"restore_warning": "這將重置所有設定為預設值。",
 			"warning": "遊戲中沒有可用的房主!"
+		},
+		"translators": "由 {{names}} 翻譯",
+		"release_notes": {
+			"title": "有什麼新功能？",
+			"audio": "音量滑桿提供更精細的控制，適合安靜的語音。您儲存的設定將保持不變。",
+			"lobby": "房主可以透過關閉門來降低聲音、讓鬼魂在全地圖對話，或將 BCL 與第二個語音應用程式結合使用。",
+			"shortcuts": "新增捷徑可將 BCL 置於最前，或在您成為鬼魂時隱藏存活玩家的語音。",
+			"game": "BCL 會偵測自由遊玩模式及支援版 Steam 和 Epic 選取的地圖。會議重點會適應寬視窗。"
+		},
+		"servers": {
+			"list": "已儲存伺服器 · 優先顯示最愛，其次為最近使用",
+			"add": "新增伺服器",
+			"name": "伺服器名稱（可選）",
+			"favorite": "最愛",
+			"remove": "移除",
+			"use": "儲存並使用",
+			"probe": "檢查連線",
+			"checking": "正在檢查連線…",
+			"online": "已連線 · 相容的信令",
+			"legacy": "已連線 · 協議未確認",
+			"incompatible": "已連線 · 不相容的信令",
+			"offline": "伺服器無法存取",
+			"ice": "此伺服器的 ICE 設定檔",
+			"inherit": "使用目前的 ICE 設定",
+			"conflict": "該位址已儲存。請從清單中選擇。",
+			"invalid": "輸入不含路徑、查詢字串或登入資訊的 HTTP 或 HTTPS 來源。",
+			"failed": "無法儲存伺服器設定。請重新開啟此對話框再試一次。"
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "玩家",
 			"mods": "模組",
 			"language": "語言"
-		}
+		},
+		"unavailable": "無法連接到休息室伺服器。請在設定中檢查語音伺服器。"
 	},
 	"buttons": {
 		"default": "預設",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "自訂"
 	},
-	"translator_name": "narihira2000"
+	"translator_name": "narihira2000",
+	"updater": {
+		"available": "可用更新 {{version}}",
+		"download": "在背景下載",
+		"later": "稍後",
+		"ready": "更新 {{version}} 已準備好",
+		"prompt": "現在重新啟動 BetterCrewLink，或在退出時安裝更新。",
+		"install": "重新啟動並安裝",
+		"defer": "退出時安裝",
+		"error": "更新失敗",
+		"manual": "手動下載",
+		"dismiss": "關閉"
+	}
 }

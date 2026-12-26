@@ -50,7 +50,49 @@
 			"host_you": "Te",
 			"host_unknown": "Ismeretlen",
 			"no_lobby": "Nem vagy lobbiban. Csatlakozz vagy indíts játékot a beállításokhoz.",
-			"mine_notice": "Házigazdaként a beállításaid mindenkire érvényesek."
+			"mine_notice": "Házigazdaként a beállításaid mindenkire érvényesek.",
+			"range_mode": "Hallási hatótávolság",
+			"voice_rules": {
+				"title": "Hangszabályok feladatok közben",
+				"crewGhostHear": "Ki hallhatja a társlelkész lelkészöket?",
+				"crewGhostTalk": "Ki hallhatja a társlelkész lelkészöket?",
+				"impostorGhostHear": "Ki hallhatja a bűnöző lelkészöket?",
+				"impostorGhostTalk": "Ki hallhatja a bűnöző lelkészöket?",
+				"ghostHearStatus": "Ki hallhatja a lelkészöket életállapot szerint?",
+				"ghostTalkStatus": "Ki hallhatja a lelkészöket életállapot szerint?",
+				"ghostTalkStatus_help": "Alapértelmezetten csak a lelkészök és, ha engedélyezve van, a bűnözők hallják a lelkészöket. Az „Összesen",
+				"impostorChannel": "Távolság az élő bűnözők között",
+				"impostorChannel_help": "Csapatcsevegést korlátozhatsz a közelben lévő játékosokra kommunikációs szabotázs közben. A privát rádió önállóan működik.",
+				"ventFilter": "Ki hallja elnémított hangokat a szellőzők körül?",
+				"cameraFilter": "Némítsd el a hangokat kamerákon keresztül",
+				"cameraFilter_help": "Engedélyezd az első hallást kamerákon keresztül.",
+				"all": "Összesen",
+				"crew": "Csak társlelkészek",
+				"impostors": "Csak bűnözők",
+				"none": "Senki",
+				"living": "Csak élek",
+				"dead": "Csak lelkészök",
+				"default": "Alapértelmezett",
+				"nearby": "Közelben",
+				"global": "Mindenhol",
+				"globalExceptComms": "Helyileg, ha a kommunikáció sikertelen",
+				"inside": "Csak szellőzőn belül",
+				"outside": "Csak szellőzőn kívül",
+				"off": "Senki"
+			},
+			"range_live": "A fény sugarazatod {{radius}} egység. A hallási hatótávolságod {{distance}} egység.",
+			"range_unavailable": "A fény sugarazat nem elérhető. A hallási hatótávolság egy egység.",
+			"range_fixed": "Rögzített",
+			"range_vision": "Helyi látószög",
+			"range_legacy": "Látás (kompatibilitás)",
+			"range_help": "Az 1× követi a jelenlegi fény sugarazatot játék közben. A villanyszikra irányt figyelmen kívül hagyjuk. Egy hiányzó olvasat egy egységet használ.",
+			"distance_scale": "{{ratio}}× az alapértelmezett BCL hatótávolság",
+			"muffle_closed_doors": "Hangyálás a bezárt ajtók mögött, nem pedig csendesítés",
+			"global_ghost_voice": "A szellemek egymást hallhatják az egész térben",
+			"external_voice": "BCL használata egy másik hangchat mellett",
+			"external_voice_description": "A BCL csendes a váróteremben. Csak a szellemek hallják egymást az üléseken. Feladatok közben a szellemek hallják az élő játékosokat, de használjanak más alkalmazást a kommunikációhoz. Az másik alkalmazást külön kezelik.",
+			"voice_disguise": "Hangdiszgujzás erőssége",
+			"voice_disguise_hint": "A hangok megváltoztatása feladatok közben, ha egy játékos visel diszgujzat. Állítsd 0%-ra a kikapcsoláshoz."
 		},
 		"players": {
 			"title": "Játékosok",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Hangszóró tesztelésének leállítása",
 			"test_microphone_start": "Mikrofon tesztelése",
 			"test_microphone_stop": "Mikrofonteszt leállítása",
-			"mode": "Hangmód"
+			"mode": "Hangmód",
+			"mute_cue_sounds": "Hangok csendesítése és hangtalanítása",
+			"listen_all": "Összes engedélyezett hang hallása",
+			"listen_living": "Csak élő játékosok hangja",
+			"listen_ghosts": "Csak a szellemek hangja"
 		},
 		"keyboard": {
 			"title": "Gyorsbillentyűk",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Rádió",
 			"hint": "Kattints egy gyorsgombra, majd nyomj meg egy billentyűt vagy egérgombot. Az Escape kikapcsolja.",
 			"press_key": "Nyomj meg egy billentyűt…",
-			"disabled": "Kikapcsolva"
+			"disabled": "Kikapcsolva",
+			"focus": "BetterCrewLink megjelenítése vagy minimalizálása",
+			"ghost_chat": "Szellemként: élők hallásának be/ki kapcsolása",
+			"living_chat": "Élő hangok be/ki halott játékosok esetén"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Right with Background",
 				"left": "Balra",
 				"left1": "Left with Background"
-			}
+			},
+			"custom": "Egyéres pozíció",
+			"place_hint": "Húzd a BCL-t egy pozíció kiválasztásához. A játékbeli elhelyezés 20 másodperc után lezárul.",
+			"place_live": "Elmozdítás a játékban",
+			"place_reset": "Pozíció visszaállítása",
+			"place_offline": "Az átfedő felület el van rejtve. Használd az előnézetet.",
+			"layout": "Találkozó elrendezés",
+			"auto": "Automatikus",
+			"classic": "Klasszikus (2 oszlop)",
+			"standard": "Standard (3 oszlop)"
 		},
 		"advanced": {
 			"title": "Haladó",
@@ -124,7 +182,29 @@
 			"voice_server": "Hangátviteli szerverek",
 			"invalid_url": "Érvénytelen URL",
 			"voice_server_warning": "This option is for advanced users only. Other servers can steal your info or crash BetterCrewLink.",
-			"reset_default": "Alapértékek visszaállítása"
+			"reset_default": "Alapértékek visszaállítása",
+			"srv_find": "Felfedezés DNS-en keresztül",
+			"srv_found": "Szerver megtalálva. Mentsés előtt ellenőrizd a címet.",
+			"srv_missing": "Nincs SRV célpont. Írd be egy port nélküli domaint, vagy mentsd közvetlenül a címet.",
+			"ice_title": "STUN és TURN profilok",
+			"ice_hint": "Központok kiválasztása ehhez az eszközhöz.",
+			"ice_manage": "Kezelés",
+			"ice_help": "A hangújracsatlakozás mentése. A szerverrelátálási követelmény elsőbbséget élvez. A NAT javításhoz TURN szükséges.",
+			"ice_active": "Aktív profil",
+			"ice_server": "Hangszerver alapértelmezett",
+			"ice_new": "Új profil",
+			"ice_remove": "Törlés",
+			"ice_name": "Profil neve",
+			"ice_urls": "Egy szerver URL-je soronként",
+			"ice_user": "TURN felhasználónév",
+			"ice_password": "TURN jelszó",
+			"ice_invalid": "Ellenőrizd az összes profilt. Használj egyedi neveket és érvényes STUN vagy TURN URL-eket. Csak TURN esetén adj meg felhasználónevet és jelszót.",
+			"ice_read": "Nem sikerült elolvasni a profile-okat. A visszaállítás minden kapcsolási profilt töröl.",
+			"ice_write": "Biztonságos mentés nem sikerült. Ellenőrizd a rendszer kulcstartód.",
+			"ice_reset": "Minden profil törlése",
+			"protocol": "Ezzel az alkalmazással nyisd meg a bettercrewlink:// linkeket",
+			"protocol_hint": "A Windows a BCL-t használja ezekhez a linkekhez. Bármely javasolt HTTPS hangszervert megerősítened kell a váltás előtt.",
+			"protocol_error": "A Windows nem tudta megváltoztatni a link társítást."
 		},
 		"beta": {
 			"title": "Béta/Hibakeresés",
@@ -154,6 +234,33 @@
 			"restore": "Alapértékek visszaállítása",
 			"restore_warning": "Ez vissza fogja állítani az ÖSSZES beállítást az alap értékeikre.",
 			"warning": "Not available as host in game!"
+		},
+		"translators": "Fordította: {{names}}",
+		"release_notes": {
+			"title": "Mi újdonság?",
+			"audio": "A térfogatszabályzók finomabb kontrollt biztosítanak a halk hangokhoz. A mentett szintjeid változatlanul megmaradnak.",
+			"lobby": "A gazdák elnémíthatják a hangokat bezárt ajtókon keresztül, a lelkészök beszélhetnek az egész térben, vagy kombinálhatod a BCL-t egy második hangalkalmazással.",
+			"shortcuts": "Az új gyorsparancsok előtérbe hozzák a BCL-t, vagy elrejtik az élő játékosok hangjait, amikor te lelkész vagy.",
+			"game": "A BCL felismeri a szabad játékot és a kiválasztott térképet a támogatott Steam és Epic verzióknál. A találkozó kiemelkedései alkalmazkodnak a széles ablakokhoz."
+		},
+		"servers": {
+			"list": "Mentett szerverek · kedvencek először, majd legutóbb használtak",
+			"add": "Új szerver",
+			"name": "Szerver neve (opcionális)",
+			"favorite": "Kedvenc",
+			"remove": "Törlés",
+			"use": "Mentés és használat",
+			"probe": "Kapcsolat ellenőrzése",
+			"checking": "Kapcsolat ellenőrzése…",
+			"online": "Csatlakozva · kompatibilis jelzés",
+			"legacy": "Csatlakozva · protokoll nem megerősítve",
+			"incompatible": "Csatlakozva · inkompatibilis jelzés",
+			"offline": "Szerver elérhetetlen",
+			"ice": "Ez a szerver ICE profilja",
+			"inherit": "Aktív ICE beállítás használata",
+			"conflict": "Ez a cím már elmentve van. Válassza ki a listából.",
+			"invalid": "Adj meg egy HTTP vagy HTTPS eredetit útvonal, lekérdezés vagy belépés nélkül.",
+			"failed": "A szerverbeállítások mentése nem sikerült. Nyisd újra ezt a párbeszédablakot és próbáld újra."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Játékosok",
 			"mods": "Modok",
 			"language": "Nyelv"
-		}
+		},
+		"unavailable": "Nem sikerült elérni a várótermi szervert. Ellenőrizd a hangszervert a beállításokban."
 	},
 	"buttons": {
 		"default": "Alapértelmezett",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Egyedi"
 	},
-	"translator_name": "Discord: BOTOND#8357"
+	"translator_name": "Discord: BOTOND#8357",
+	"updater": {
+		"available": "Frissítés {{version}} elérhető",
+		"download": "Letöltés háttérben",
+		"later": "Később",
+		"ready": "A {{version}} frissítés kész",
+		"prompt": "Indítsd újra a BetterCrewLink-t most, vagy telepítsd a frissítést kilépéskor.",
+		"install": "Újraindítás és telepítés",
+		"defer": "Telepítés kilépéskor",
+		"error": "Frissítés sikertelen",
+		"manual": "Manuális letöltés",
+		"dismiss": "Bezárás"
+	}
 }

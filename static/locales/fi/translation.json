@@ -50,7 +50,49 @@
 			"host_you": "Sinä",
 			"host_unknown": "Tuntematon",
 			"no_lobby": "Et ole aulassa. Liity peliin tai isännöi nähdäksesi asetukset.",
-			"mine_notice": "Asetuksesi koskevat kaikkia, kun olet isäntä."
+			"mine_notice": "Asetuksesi koskevat kaikkia, kun olet isäntä.",
+			"range_mode": "Kuuluvuusalue",
+			"voice_rules": {
+				"title": "Äänisäännöt tehtävien aikana",
+				"crewGhostHear": "Ketkä haamukrengit voivat kuulla?",
+				"crewGhostTalk": "Ketkä voivat kuulla haamukrengit?",
+				"impostorGhostHear": "Ketkä haamupetokset voivat kuulla?",
+				"impostorGhostTalk": "Ketkä voivat kuulla haamupetokset?",
+				"ghostHearStatus": "Ketkä voivat kuulla haamuja elämätilan mukaan?",
+				"ghostTalkStatus": "Ketkä voivat kuulla haamuja elämätilan mukaan?",
+				"ghostTalkStatus_help": "Oletuksena vain haamut ja, jos käytössä, petokset kuulevat haamuja. Kaikkien tai ainoastaan elävien valinta voi sallia myös elävien krengien kuulemisen haamuista. Roolirajoitukset koskevat silti.",
+				"impostorChannel": "Alue elävien petosten välillä",
+				"impostorChannel_help": "Voit rajoittaa tiimin keskustelua lähialueen pelaajiin viestintäsabotaasin aikana. Yksityinen radio toimii itsenäisesti.",
+				"ventFilter": "Ketkä kuulevat hillittyjä ääniä tuuletusputkien ympäriltä?",
+				"cameraFilter": "Hillitä äänet kameroiden yli",
+				"cameraFilter_help": "Ota käyttöön kuuleminen kameroiden kautta ensin.",
+				"all": "Kaikki",
+				"crew": "Vain krengit",
+				"impostors": "Vain petokset",
+				"none": "Kukaan",
+				"living": "Ainoastaan elävät",
+				"dead": "Vain haamut",
+				"default": "Oletus",
+				"nearby": "Lähellä",
+				"global": "Kaikkialla",
+				"globalExceptComms": "Paikallinen, jos viestintä epäonnistuu",
+				"inside": "Vain tuuletusputkien sisällä",
+				"outside": "Vain tuuletusputkien ulkopuolella",
+				"off": "Kukaan"
+			},
+			"range_live": "Valon säde on {{radius}} yksikköä. Kuuluvuusalue on {{distance}} yksikköä.",
+			"range_unavailable": "Valon säde ei ole saatavilla. Kuuluvuusalue on yksi yksikkö.",
+			"range_fixed": "Kiinteä",
+			"range_vision": "Paikallinen näköetäisyys",
+			"range_legacy": "Näkö (yhteensopivuus)",
+			"range_help": "1× seuraa nykyistä valonsädettä pelin aikana. Taskulampun suuntaa ei huomioida. Puuttuva lukema käyttää yhtä yksikköä.",
+			"distance_scale": "{{ratio}}× oletuksellinen BCL-alue",
+			"muffle_closed_doors": "Sumenna äänet suljetuista ovesta sen sijaan, että ne olisivat hiljaisia",
+			"global_ghost_voice": "Haudut voivat kuulla toisiaan kartalla",
+			"external_voice": "Käytä BCL:n rinnalla toista äänityökalua",
+			"external_voice_description": "BCL on hiljaa lobbissa. Vain haudut kuulevat toisiaan kokouksissa. Tehtävien aikana haudut kuulevat eläviä pelaajia, mutta käytä toista sovellusta keskusteluun heidän keskenään. Hallitse toista sovellusta erikseen.",
+			"voice_disguise": "Äänimaskin voimakkuus",
+			"voice_disguise_hint": "Muuta ääniä tehtävien aikana, kun pelaaja käyttää naamioita. Aseta 0 %:iin pois päältä."
 		},
 		"players": {
 			"title": "Pelaajat",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "Testaa mikrofoni",
 			"test_microphone_stop": "Lopeta mikrofonitesti",
-			"mode": "Äänitila"
+			"mode": "Äänitila",
+			"mute_cue_sounds": "Hiljennä ja estää äänet",
+			"listen_all": "Kuuntele kaikki sallitut äänet",
+			"listen_living": "Kuuntele vain elävien pelaajien ääniä",
+			"listen_ghosts": "Kuuntele vain haamuja"
 		},
 		"keyboard": {
 			"title": "Keyboard Shortcuts",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor Radio",
 			"hint": "Napsauta pikanäppäintä ja paina näppäintä tai hiiren painiketta. Escape poistaa sen käytöstä.",
 			"press_key": "Paina näppäintä…",
-			"disabled": "Pois käytöstä"
+			"disabled": "Pois käytöstä",
+			"focus": "Näytä tai pienennä BetterCrewLinkia",
+			"ghost_chat": "Kuten haudana, vaihtele elävien pelaajien kuuleminen päälle/pois",
+			"living_chat": "Vaihda äänien kuuntelu vain elävien pelaajien ääniä kuunnellen"
 		},
 		"overlay": {
 			"title": "Overlay",
@@ -114,7 +163,16 @@
 				"right1": "Right with Background",
 				"left": "Left",
 				"left1": "Left with Background"
-			}
+			},
+			"custom": "Mukautettu sijainti",
+			"place_hint": "Vedä BCL valitsemaasi sijaintiin. Pelin sisäinen sijoittuminen päättyy 20 sekunnin kuluttua.",
+			"place_live": "Liiku pelissä",
+			"place_reset": "Palauta sijainti",
+			"place_offline": "Kerros on piilotettu. Käytä esikatselua.",
+			"layout": "Kokousasennus",
+			"auto": "Automaattinen",
+			"classic": "Klassinen (2 saraketta)",
+			"standard": "Standardi (3 saraketta)"
 		},
 		"advanced": {
 			"title": "Advanced",
@@ -124,7 +182,29 @@
 			"voice_server": "Voice Server",
 			"invalid_url": "Invalid URL",
 			"voice_server_warning": "This option is for advanced users only. Other servers can steal your info or crash BetterCrewLink.",
-			"reset_default": "Reset to Default"
+			"reset_default": "Reset to Default",
+			"srv_find": "Löydä DNS:n kautta",
+			"srv_found": "Palvelin löydetty. Tarkista osoite ennen tallennusta.",
+			"srv_missing": "SRV-kohteen ei löytynyt. Syötä domeeni ilman porttia tai tallenna osoite suoraan.",
+			"ice_title": "STUN- ja TURN-profiilit",
+			"ice_hint": "Valitse yhteyspalvelimet tälle laitteelle.",
+			"ice_manage": "Hallitse",
+			"ice_help": "Tallennus palauttaa äänen. Palvelinvälitystarve on ensisijainen. NAT-korjaus vaatii TURNia.",
+			"ice_active": "Aktiivinen profiili",
+			"ice_server": "Äänipalvelimen oletus",
+			"ice_new": "Uusi profiili",
+			"ice_remove": "Poista",
+			"ice_name": "Profiilin nimi",
+			"ice_urls": "Yksi palvelimen osoite rivillä",
+			"ice_user": "TURN-käyttäjänimi",
+			"ice_password": "TURN-salasanat",
+			"ice_invalid": "Tarkista kaikki profiilit. Käytä yksilöllisiä nimiä ja kelvollisia STUN- tai TURN-osoitteita. Tarjoa käyttäjänimi ja salasana vain TURNille.",
+			"ice_read": "Profiileja ei voitu lukea. Palautus poistaa kaikki yhteysprofiilit.",
+			"ice_write": "Turvallista tallennusta ei voitu suorittaa. Tarkista järjestelmäsi avainrenkaasta.",
+			"ice_reset": "Poista kaikki profiilit",
+			"protocol": "Avaa bettercrewlink://-linkit tällä sovelluksella",
+			"protocol_hint": "Windows käyttää BCL:tä näiden linkkien avaamiseen. Sinun on vahvistettava ehdotettu HTTPS-äänen palvelin ennen vaihtamista.",
+			"protocol_error": "Windows ei voinut muuttaa linkin yhdistämistä."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Restore to Default",
 			"restore_warning": "This will reset ALL settings to their default values.",
 			"warning": "Not available as host in game!"
+		},
+		"translators": "Käännös {{names}}",
+		"release_notes": {
+			"title": "Mitä uutta?",
+			"audio": "Äänenvoimakkuusliukut tarjoavat tarkemman hallinnan hiljaisille äänille. Tallennetut tason asetukset pysyvät samoina.",
+			"lobby": "Isäntät voivat hillitä ääniä suljetuista ovesta, sallia hautojen puhumisen kartalla tai yhdistää BCL:n toiseen äänisovellukseen.",
+			"shortcuts": "Uudet pikakuvaukset tuovat BCL:n etualalle tai piilottavat elävien pelaajien äänet, kun olet haamu.",
+			"game": "BCL tunnistaa vapaan pelin ja valitun kartan tuetuilla Steam- ja Epic-versioissa. Kokouskorostukset sopeutuvat leveisiin ikkunoihin."
+		},
+		"servers": {
+			"list": "Tallennetut palvelimet · suosikit ensin, sitten viimeksi käytetyt",
+			"add": "Uusi palvelin",
+			"name": "Palvelimen nimi (valinnainen)",
+			"favorite": "Suosikki",
+			"remove": "Poista",
+			"use": "Tallenna ja käytä",
+			"probe": "Tarkista yhteys",
+			"checking": "Yhteyden tarkistus…",
+			"online": "Yhdistetty · yhteensopiva signaaliointi",
+			"legacy": "Yhdistetty · protokolla ei vahvistettu",
+			"incompatible": "Yhdistetty · yhteensopimaton signaaliointi",
+			"offline": "Palvelin saavuttamaton",
+			"ice": "Tälle palvelimelle ICE-profiili",
+			"inherit": "Käytä aktiivista ICE-asetusta",
+			"conflict": "Tämä osoite on jo tallennettu. Valitse se listasta.",
+			"invalid": "Syötä HTTP- tai HTTPS-lähde ilman polkua, kyselyä tai kirjautumista.",
+			"failed": "Palvelinasetuksia ei voitu tallentaa. Avaa tämä dialogi uudelleen ja yritä uudelleen."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Players",
 			"mods": "Mods",
 			"language": "Language"
-		}
+		},
+		"unavailable": "Lobbipalvelimeen ei päästy. Tarkista äänipalvelin asetuksissa."
 	},
 	"buttons": {
 		"default": "Default",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "Päivitys {{version}} saatavilla",
+		"download": "Lataa taustalla",
+		"later": "Myöhemmin",
+		"ready": "Päivitys {{version}} on valmis",
+		"prompt": "Käynnistä BetterCrewLink uudelleen nyt tai asenna päivitys, kun lopetat.",
+		"install": "Käynnistä ja asenna",
+		"defer": "Asenna poistuessa",
+		"error": "Päivitys epäonnistui",
+		"manual": "Lataa manuaalisesti",
+		"dismiss": "Sulje"
+	}
 }

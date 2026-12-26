@@ -50,7 +50,49 @@
 			"host_you": "Tu",
 			"host_unknown": "Desconhecido",
 			"no_lobby": "Não estás numa sala. Entra ou cria uma para ver as definições.",
-			"mine_notice": "As tuas definições aplicam-se a todos quando és anfitrião."
+			"mine_notice": "As tuas definições aplicam-se a todos quando és anfitrião.",
+			"range_mode": "Alcance de audição",
+			"voice_rules": {
+				"title": "Regras de voz durante tarefas",
+				"crewGhostHear": "Quem podem os fantasmas de tripulantes ouvir?",
+				"crewGhostTalk": "Quem pode ouvir os fantasmas de tripulantes?",
+				"impostorGhostHear": "Quem podem os fantasmas de impostores ouvir?",
+				"impostorGhostTalk": "Quem pode ouvir os fantasmas de impostores?",
+				"ghostHearStatus": "Quem pode ouvir os fantasmas por estado de vida?",
+				"ghostTalkStatus": "Quem pode ouvir os fantasmas por estado de vida?",
+				"ghostTalkStatus_help": "Por defeito, apenas os fantasmas e, se ativado, os impostores ouvem os fantasmas. Escolher Todos ou Apenas Vivos pode permitir que tripulantes vivos ouçam também os fantasmas. As restrições de papel continuam a aplicar-se.",
+				"impostorChannel": "Alcance entre impostores vivos",
+				"impostorChannel_help": "Pode limitar o chat da equipa a jogadores próximos durante sabotagens de comunicações. O rádio privado funciona independentemente.",
+				"ventFilter": "Quem ouve vozes abafadas ao redor dos ventos?",
+				"cameraFilter": "Abafar vozes através das câmaras",
+				"cameraFilter_help": "Ativar audição através das câmaras primeiro.",
+				"all": "Todos",
+				"crew": "Apenas tripulantes",
+				"impostors": "Apenas impostores",
+				"none": "Ninguém",
+				"living": "Apenas vivos",
+				"dead": "Apenas fantasmas",
+				"default": "Padrão",
+				"nearby": "Próximo",
+				"global": "Em todo o lado",
+				"globalExceptComms": "Local se as comunicações falharem",
+				"inside": "Apenas dentro dos ventos",
+				"outside": "Apenas fora dos ventos",
+				"off": "Ninguém"
+			},
+			"range_live": "O seu raio de luz é {{radius}} unidades. O seu alcance de audição é {{distance}} unidades.",
+			"range_unavailable": "Raio de luz indisponível. O alcance de audição é uma unidade.",
+			"range_fixed": "Fixo",
+			"range_vision": "Raio de visão local",
+			"range_legacy": "Visão (compatibilidade)",
+			"range_help": "1× segue o seu raio de luz atual durante o jogo. A direção da lanterna é ignorada. Uma leitura ausente utiliza uma unidade.",
+			"distance_scale": "{{ratio}}× o alcance padrão do BCL",
+			"muffle_closed_doors": "Abafar vozes através de portas fechadas em vez de silenciá-las",
+			"global_ghost_voice": "Fantasmas podem ouvir-se entre si no mapa",
+			"external_voice": "Usar o BCL juntamente com outro chat de voz",
+			"external_voice_description": "O BCL fica silencioso na sala de espera. Apenas os fantasmas se ouvem nas reuniões. Durante as tarefas, os fantasmas ouvem os jogadores vivos, mas usem o outro aplicativo para falar entre si. Gerencie o outro aplicativo separadamente.",
+			"voice_disguise": "Força da disfarce vocal",
+			"voice_disguise_hint": "Alterar vozes durante tarefas quando um jogador usa um disfarce. Define para 0% para desligar."
 		},
 		"players": {
 			"title": "Jogadores",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Terminar o Teste",
 			"test_microphone_start": "Testar microfone",
 			"test_microphone_stop": "Parar teste",
-			"mode": "Modo de voz"
+			"mode": "Modo de voz",
+			"mute_cue_sounds": "Silenciar e abafar sons",
+			"listen_all": "Ouvir todas as vozes permitidas",
+			"listen_living": "Ouvir apenas jogadores vivos",
+			"listen_ghosts": "Ouvir apenas fantasmas"
 		},
 		"keyboard": {
 			"title": "Atalhos de Teclado",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Rádio do Impostor",
 			"hint": "Clica num atalho e prime uma tecla ou botão do rato. Escape desativa-o.",
 			"press_key": "Prime uma tecla…",
-			"disabled": "Desativado"
+			"disabled": "Desativado",
+			"focus": "Mostrar ou minimizar o BetterCrewLink",
+			"ghost_chat": "Como fantasma, alternar a audição dos jogadores vivos",
+			"living_chat": "Alternar vozes de jogadores vivos apenas enquanto estiveres morto"
 		},
 		"overlay": {
 			"title": "Sobreposição",
@@ -114,7 +163,16 @@
 				"right1": "Direita com Opacidade",
 				"left": "Esquerda",
 				"left1": "Esquerda com Opacidade"
-			}
+			},
+			"custom": "Posição personalizada",
+			"place_hint": "Arraste o BCL para escolher uma posição. A colocação no jogo termina após 20 segundos.",
+			"place_live": "Mover no jogo",
+			"place_reset": "Repor posição",
+			"place_offline": "O sobreposição está oculto. Use a pré-visualização.",
+			"layout": "Layout da reunião",
+			"auto": "Automático",
+			"classic": "Clássico (2 colunas)",
+			"standard": "Padrão (3 colunas)"
 		},
 		"advanced": {
 			"title": "Avançado",
@@ -124,7 +182,29 @@
 			"voice_server": "Servidor de Voz",
 			"invalid_url": "URL Inválido",
 			"voice_server_warning": "Esta opção é apenas para utilizadores avançados. Outros servidores podem obter os seus dados ou causar erros no BetterCrewLink.",
-			"reset_default": "Repôr predefinição"
+			"reset_default": "Repôr predefinição",
+			"srv_find": "Descobrir via DNS",
+			"srv_found": "Servidor encontrado. Verifique o endereço antes de guardar.",
+			"srv_missing": "Nenhum alvo SRV encontrado. Introduza um domínio sem porta ou guarde o endereço diretamente.",
+			"ice_title": "Perfis STUN e TURN",
+			"ice_hint": "Escolher servidores de conexão para este dispositivo.",
+			"ice_manage": "Gerir",
+			"ice_help": "Aguardar a reconexão do áudio. Um requisito de retransmissão de servidor tem precedência. A Correção NAT requer TURN.",
+			"ice_active": "Perfil ativo",
+			"ice_server": "Servidor de voz padrão",
+			"ice_new": "Novo perfil",
+			"ice_remove": "Remover",
+			"ice_name": "Nome do perfil",
+			"ice_urls": "Um URL de servidor por linha",
+			"ice_user": "Utilizador TURN",
+			"ice_password": "Palavra-passe TURN",
+			"ice_invalid": "Verifique todos os perfis. Use nomes únicos e URLs STUN ou TURN válidos. Forneça um utilizador e palavra-passe apenas para TURN.",
+			"ice_read": "Não foi possível ler os perfis. A reposição remove todos os perfis de conexão.",
+			"ice_write": "Não foi possível guardar com segurança. Verifique o seu anel de chaves do sistema.",
+			"ice_reset": "Apagar todos os perfis",
+			"protocol": "Abrir links bettercrewlink:// com este aplicativo",
+			"protocol_hint": "O Windows usará o BCL para abrir estes links. Deve confirmar qualquer servidor de voz HTTPS sugerido antes de alternar.",
+			"protocol_error": "O Windows não pôde alterar a associação do link."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Repôr Predefinições",
 			"restore_warning": "Isso irá repôr TODAS as definições para os valores predefinidos.",
 			"warning": "Opção indisponível como anfitrião do jogo!"
+		},
+		"translators": "Traduzido por {{names}}",
+		"release_notes": {
+			"title": "O que há de novo?",
+			"audio": "Os controles de volume oferecem maior precisão para vozes mais baixas. Os seus níveis guardados permanecem inalterados.",
+			"lobby": "Os anfitriões podem abafar vozes através de portas fechadas, permitir que fantasmas falem por todo o mapa ou combinar o BCL com um segundo app de voz.",
+			"shortcuts": "Novos atalhos trazem o BCL para a frente ou ocultam as vozes dos jogadores vivos enquanto é fantasma.",
+			"game": "O BCL deteta jogos livres e o mapa selecionado em versões compatíveis do Steam e Epic. Destaques da reunião adaptam-se a janelas amplas."
+		},
+		"servers": {
+			"list": "Servidores guardados · favoritos primeiro, depois os mais recentemente usados",
+			"add": "Novo servidor",
+			"name": "Nome do servidor (opcional)",
+			"favorite": "Favorito",
+			"remove": "Remover",
+			"use": "Guardar e usar",
+			"probe": "Verificar ligação",
+			"checking": "A verificar ligação…",
+			"online": "Ligado · sinalização compatível",
+			"legacy": "Ligado · protocolo não confirmado",
+			"incompatible": "Ligado · sinalização incompatível",
+			"offline": "Servidor inacessível",
+			"ice": "Perfil ICE para este servidor",
+			"inherit": "Usar configuração ICE ativa",
+			"conflict": "Este endereço já está guardado. Seleciona-o na lista.",
+			"invalid": "Introduza uma origem HTTP ou HTTPS sem caminho, consulta ou login.",
+			"failed": "Não foi possível guardar as definições do servidor. Reabre este diálogo e tenta novamente."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Jogadores",
 			"mods": "Mods",
 			"language": "Linguagem"
-		}
+		},
+		"unavailable": "Não foi possível alcançar o servidor da sala de espera. Verifique o servidor de voz nas definições."
 	},
 	"buttons": {
 		"default": "Predefinido",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "vbtop/vb-03"
+	"translator_name": "vbtop/vb-03",
+	"updater": {
+		"available": "Atualização {{version}} disponível",
+		"download": "Baixar em segundo plano",
+		"later": "Depois",
+		"ready": "A atualização {{version}} está pronta",
+		"prompt": "Reiniciar o BetterCrewLink agora ou instalar a atualização ao sair.",
+		"install": "Reiniciar e instalar",
+		"defer": "Instalar ao sair",
+		"error": "Falha na atualização",
+		"manual": "Baixar manualmente",
+		"dismiss": "Fechar"
+	}
 }

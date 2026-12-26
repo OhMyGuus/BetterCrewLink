@@ -50,7 +50,49 @@
 			"host_you": "Vy",
 			"host_unknown": "Neznámý",
 			"no_lobby": "Nejste v lobby. Připojte se nebo ji založte a uvidíte nastavení.",
-			"mine_notice": "Když jste hostitel, vaše nastavení platí pro všechny."
+			"mine_notice": "Když jste hostitel, vaše nastavení platí pro všechny.",
+			"range_mode": "Dosah slyšení",
+			"voice_rules": {
+				"title": "Hlasová pravidla během úkolů",
+				"crewGhostHear": "Kdo mohou duchové členové posádky slyšet?",
+				"crewGhostTalk": "Kdo může slyšet duchy členů posádky?",
+				"impostorGhostHear": "Kdo mohou duchové impostorové slyšet?",
+				"impostorGhostTalk": "Kdo může slyšet duchy impostorů?",
+				"ghostHearStatus": "Kdo může slyšet duchy podle životního stavu?",
+				"ghostTalkStatus": "Kdo může slyšet duchy podle životního stavu?",
+				"ghostTalkStatus_help": "Ve výchozím nastavení slyší pouze duchové a, pokud je povoleno, i impostorové duchy. Volba Všechni nebo Živí může umožnit živým členům posádky také slyšet duchy. Omezení rolí stále platí.",
+				"impostorChannel": "Dosah mezi živými impostory",
+				"impostorChannel_help": "Můžete omezit týmový chat na blízké hráče během sabotáže komunikace. Soukromé rádio funguje nezávisle.",
+				"ventFilter": "Kdo slyší tlumené hlasy kolem větracích otvorů?",
+				"cameraFilter": "Tlumení hlasů přes kamery",
+				"cameraFilter_help": "Povolit slyšení skrze kamery jako první.",
+				"all": "Všichni",
+				"crew": "Pouze členové posádky",
+				"impostors": "Pouze impostorové",
+				"none": "Nikdo",
+				"living": "Pouze živí",
+				"dead": "Pouze duchové",
+				"default": "Výchozí",
+				"nearby": "Blízko",
+				"global": "Kamkoli",
+				"globalExceptComms": "Lokálně při selhání komunikace",
+				"inside": "Pouze uvnitř větracích otvorů",
+				"outside": "Pouze venku z větracích otvorů",
+				"off": "Nikdo"
+			},
+			"range_live": "Váš poloměr světla je {{radius}} jednotek. Váš dosah slyšení je {{distance}} jednotek.",
+			"range_unavailable": "Poloměr světla není k dispozici. Dosah slyšení je jedna jednotka.",
+			"range_fixed": "Pevně",
+			"range_vision": "Lokální poloměr vidění",
+			"range_legacy": "Vidění (kompatibilita)",
+			"range_help": "1× následuje váš aktuální poloměr světla během hry. Směr baterky je ignorován. Chybějící čtení používá jednu jednotku.",
+			"distance_scale": "{{ratio}}× výchozího rozsahu BCL",
+			"muffle_closed_doors": "Ztlumět hlasy skrze uzavřené dveře místo jejich zmutování",
+			"global_ghost_voice": "Ghosts mohou navzájem slyšet přes celou mapu",
+			"external_voice": "Používejte BCL vedle jiného hlasového chatu",
+			"external_voice_description": "BCL je v lobbii tiché. Ghosty se navzájem slyší pouze během schůzek. Během úkolů ghosty slyží živé hráče, ale pro komunikaci mezi sebou používejte jinou aplikaci. Jinou aplikaci spravujte zvlášť.",
+			"voice_disguise": "Síla maskování hlasu",
+			"voice_disguise_hint": "Změnit hlasy během úkolů, když hráč nosí masku. Nastavte na 0 %, aby se vypnulo."
 		},
 		"players": {
 			"title": "Hráči",
@@ -87,7 +129,11 @@
 			"test_speaker_stop": "Zastavit zkoušku mikrofonu",
 			"test_microphone_start": "Otestovat mikrofon",
 			"test_microphone_stop": "Zastavit test mikrofonu",
-			"mode": "Režim hlasu"
+			"mode": "Režim hlasu",
+			"mute_cue_sounds": "Zmutovat a ztlumit zvuky",
+			"listen_all": "Slyšet všechny povolené hlasy",
+			"listen_living": "Slyšet pouze živé hráče",
+			"listen_ghosts": "Slyšet pouze duchy"
 		},
 		"keyboard": {
 			"title": "Klávesové zkratky",
@@ -97,7 +143,10 @@
 			"impostor_radio": "Impostor vysílačka",
 			"hint": "Klikněte na zkratku a stiskněte klávesu nebo tlačítko myši. Escape ji vypne.",
 			"press_key": "Stiskněte klávesu…",
-			"disabled": "Vypnuto"
+			"disabled": "Vypnuto",
+			"focus": "Zobrazit nebo minimalizovat BetterCrewLink",
+			"ghost_chat": "Jako ghost přepínat slyšení živých hráčů",
+			"living_chat": "Přepnout slyšení živých hlasů pouze pro mrtvé"
 		},
 		"overlay": {
 			"title": "Překrytí",
@@ -114,7 +163,16 @@
 				"right1": "Vpravo s pozadím",
 				"left": "Vlevo",
 				"left1": "Vlevo s pozadím"
-			}
+			},
+			"custom": "Vlastní pozice",
+			"place_hint": "Přetáhněte BCL pro výběr pozice. Umístění ve hře končí po 20 vteřinách.",
+			"place_live": "Pohyb ve hře",
+			"place_reset": "Resetovat pozici",
+			"place_offline": "Ovládací panel je skrytý. Použijte náhled.",
+			"layout": "Rozložení schůzky",
+			"auto": "Automaticky",
+			"classic": "Klasické (2 sloupce)",
+			"standard": "Standardní (3 sloupce)"
 		},
 		"advanced": {
 			"title": "Pokročilé",
@@ -124,7 +182,29 @@
 			"voice_server": "Hlasový server",
 			"invalid_url": "Neplatná URL",
 			"voice_server_warning": "Tato možnost je určena pouze pro pokročilé uživatele. Ostatní servery mohou ukrást vaše osobní informace nebo shodit BetterCrewLink.",
-			"reset_default": "Obnovit výchozí nastavení"
+			"reset_default": "Obnovit výchozí nastavení",
+			"srv_find": "Objevit přes DNS",
+			"srv_found": "Server nalezen. Zkontrolujte adresu před uložením.",
+			"srv_missing": "Cíl SRV nebyl nalezen. Zadejte doménu bez portu nebo uložte adresu přímo.",
+			"ice_title": "Profil STUN a TURN",
+			"ice_hint": "Vyberte připojovací servery pro toto zařízení.",
+			"ice_manage": "Spravovat",
+			"ice_help": "Uložení obnovuje hlasový chat. Požadavek na server relace má přednost. Oprava NAT vyžaduje TURN.",
+			"ice_active": "Aktivní profil",
+			"ice_server": "Výchozí hlasový server",
+			"ice_new": "Nový profil",
+			"ice_remove": "Odstranit",
+			"ice_name": "Název profilu",
+			"ice_urls": "Jedna URL serveru na řádek",
+			"ice_user": "Uživatelské jméno TURN",
+			"ice_password": "Heslo TURN",
+			"ice_invalid": "Zkontrolujte všechny profily. Používejte unikátní názvy a platné URL STUN nebo TURN. Uvádějte uživatelské jméno a heslo pouze pro TURN.",
+			"ice_read": "Nepodařilo se načíst profily. Resetování odstraní všechna připojovací profily.",
+			"ice_write": "Nepodařilo se uložit bezpečně. Zkontrolujte vaše klíčové úložiště systému.",
+			"ice_reset": "Smazat všechny profily",
+			"protocol": "Otevírat odkazy bettercrewlink:// touto aplikací",
+			"protocol_hint": "Windows bude používat BCL pro otevírání těchto odkazů. Musíte potvrdit jakékoli navrhované HTTPS hlasové servery před přepnutím.",
+			"protocol_error": "Windows nemohlo změnit přidružení odkazu."
 		},
 		"beta": {
 			"title": "BETA/DEBUG",
@@ -154,6 +234,33 @@
 			"restore": "Obnovit výchozí nastavení",
 			"restore_warning": "Tímto obnovíte VŠECHNA nastavení na jejich výchozí hodnoty.",
 			"warning": "Není k dispozici pro hostitele během hry!"
+		},
+		"translators": "Přeloženo {{names}}",
+		"release_notes": {
+			"title": "Co je nového?",
+			"audio": "Posuvníky hlasitosti umožňují jemnější ovládání pro tiché hlasy. Vaše uložené úrovně zůstávají stejné.",
+			"lobby": "Hostitelé mohou tlumit hlasy skrze uzavřené dveře, nechat duchy mluvit přes mapu nebo kombinovat BCL se druhou hlasovou aplikací.",
+			"shortcuts": "Nové zkratky přivedou BCL do popředí nebo skrývají hlasy živých hráčů, když jste duchem.",
+			"game": "BCL detekuje volnou hru a vybranou mapu na podporovaných verzích Steam a Epic. Významné momenty se přizpůsobují širokým oknům."
+		},
+		"servers": {
+			"list": "Uložené servery · nejprve oblíbené, poté nejčastěji používané",
+			"add": "Nový server",
+			"name": "Název serveru (volitelné)",
+			"favorite": "Oblíbený",
+			"remove": "Odstranit",
+			"use": "Uložit a použít",
+			"probe": "Zkontrolovat připojení",
+			"checking": "Kontrola připojení…",
+			"online": "Připojeno · kompatibilní signální protokol",
+			"legacy": "Připojeno · protokol nebyl potvrzen",
+			"incompatible": "Připojeno · neslučitelný signální protokol",
+			"offline": "Server nedosažitelný",
+			"ice": "ICE profil pro tento server",
+			"inherit": "Použít aktivní nastavení ICE",
+			"conflict": "Tato adresa je již uložena. Vyberte ji ze seznamu.",
+			"invalid": "Zadejte HTTP nebo HTTPS původ bez cesty, dotazu nebo přihlášení.",
+			"failed": "Nepodařilo se uložit nastavení serveru. Otevřete tento dialog znovu a zkuste to znovu."
 		}
 	},
 	"lobbybrowser": {
@@ -171,7 +278,8 @@
 			"players": "Hráči",
 			"mods": "Módy",
 			"language": "Jazyk"
-		}
+		},
+		"unavailable": "Nepodařilo se dosáhnout serveru lobbii. Zkontrolujte hlasový server v nastavení."
 	},
 	"buttons": {
 		"default": "Výchozí",
@@ -199,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Vlastní"
 	},
-	"translator_name": "Tiquis & fajnyCreeper"
+	"translator_name": "Tiquis & fajnyCreeper",
+	"updater": {
+		"available": "Dostupná aktualizace {{version}}",
+		"download": "Stáhnout v pozadí",
+		"later": "Později",
+		"ready": "Aktualizace {{version}} je připravena",
+		"prompt": "Restartujte BetterCrewLink nyní nebo nainstalujte aktualizaci po ukončení.",
+		"install": "Restartovat a nainstalovat",
+		"defer": "Nainstalovat při ukončení",
+		"error": "Aktualizace selhala",
+		"manual": "Stáhnout ručně",
+		"dismiss": "Zavřít"
+	}
 }

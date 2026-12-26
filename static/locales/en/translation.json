@@ -98,7 +98,9 @@
 			"host_you": "You",
 			"host_unknown": "Unknown",
 			"no_lobby": "Not connected to a lobby yet. Join or host a game to see the settings in effect.",
-			"mine_notice": "These apply to everyone in the lobby while you are the host."
+			"mine_notice": "These apply to everyone in the lobby while you are the host.",
+			"voice_disguise": "Voice disguise strength",
+			"voice_disguise_hint": "Alter voices during tasks when a player wears a disguise. Set to 0% to turn off."
 		},
 		"players": {
 			"title": "Players",
@@ -136,7 +138,10 @@
 			"test_speaker_stop": "Stop Test Speaker",
 			"test_microphone_start": "Test Microphone",
 			"test_microphone_stop": "Stop Test Microphone",
-			"mode": "Voice Transmission"
+			"mode": "Voice Transmission",
+			"listen_all": "Hear all allowed voices",
+			"listen_living": "Hear living players only",
+			"listen_ghosts": "Hear ghosts only"
 		},
 		"keyboard": {
 			"title": "Hotkeys",
@@ -145,11 +150,11 @@
 			"deafen": "Deafen",
 			"focus": "Show or minimize BetterCrewLink",
 			"ghost_chat": "As a ghost, toggle hearing living players",
-			"ghost_chat_active": "Hearing ghosts only",
 			"impostor_radio": "Impostor Radio",
 			"hint": "Click a shortcut, then press a key or mouse button. Press Escape to disable it.",
 			"press_key": "Press a key…",
-			"disabled": "Disabled"
+			"disabled": "Disabled",
+			"living_chat": "Toggle living voices only while dead"
 		},
 		"overlay": {
 			"custom": "Custom position",
@@ -171,7 +176,11 @@
 				"right1": "Right with Background",
 				"left": "Left",
 				"left1": "Left with Background"
-			}
+			},
+			"layout": "Meeting layout",
+			"auto": "Automatic",
+			"classic": "Classic (2 columns)",
+			"standard": "Standard (3 columns)"
 		},
 		"advanced": {
 			"title": "Advanced",
@@ -233,6 +242,25 @@
 			"restore": "Restore to Default",
 			"restore_warning": "This will reset ALL settings to their default values.",
 			"warning": "Not available as host in game!"
+		},
+		"servers": {
+			"list": "Saved servers · favorites first, then most recently used",
+			"add": "New server",
+			"name": "Server name (optional)",
+			"favorite": "Favorite",
+			"remove": "Remove",
+			"use": "Save and use",
+			"probe": "Check connection",
+			"checking": "Checking connection…",
+			"online": "Connected · compatible signaling",
+			"legacy": "Connected · protocol not confirmed",
+			"incompatible": "Connected · incompatible signaling",
+			"offline": "Server unreachable",
+			"ice": "ICE profile for this server",
+			"inherit": "Use active ICE setting",
+			"conflict": "That address is already saved. Select it from the list.",
+			"invalid": "Enter an HTTP or HTTPS origin without a path, query or login.",
+			"failed": "Could not save server settings. Reopen this dialog and try again."
 		}
 	},
 	"lobbybrowser": {
@@ -279,5 +307,17 @@
 		"microsoft": "Microsoft",
 		"custom": "Custom"
 	},
-	"translator_name": "Translator Name"
+	"translator_name": "Translator Name",
+	"updater": {
+		"available": "Update {{version}} available",
+		"download": "Download in background",
+		"later": "Later",
+		"ready": "Update {{version}} is ready",
+		"prompt": "Restart BetterCrewLink now or install the update when you quit.",
+		"install": "Restart and install",
+		"defer": "Install on exit",
+		"error": "Update failed",
+		"manual": "Download manually",
+		"dismiss": "Close"
+	}
 }
