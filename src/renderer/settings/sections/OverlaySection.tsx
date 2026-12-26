@@ -2,6 +2,7 @@ import React from 'react';
 import { TFunction } from 'i18next';
 import { ISettings } from '../../../common/ISettings';
 import { SelectRow, SettingsSection, SwitchRow } from '../SettingsControls';
+import OverlayEditor from '../OverlayEditor';
 
 export interface OverlaySectionProps {
 	t: TFunction;
@@ -10,8 +11,9 @@ export interface OverlaySectionProps {
 }
 
 const OverlaySection: React.FC<OverlaySectionProps> = function ({ t, settings, setSettings }) {
-	const positions = ['hidden', 'top', 'bottom_left', 'right', 'right1', 'left', 'left1'];
+	const positions = ['hidden', 'top', 'bottom_left', 'right', 'right1', 'left', 'left1', 'custom'];
 	const positionLabels: Record<string, string> = {
+		custom: t('settings.overlay.custom'),
 		hidden: t('settings.overlay.locations.hidden'),
 		top: t('settings.overlay.locations.top'),
 		bottom_left: t('settings.overlay.locations.bottom'),
@@ -52,6 +54,9 @@ const OverlaySection: React.FC<OverlaySectionProps> = function ({ t, settings, s
 				options={positions.map((value) => ({ value, label: positionLabels[value] }))}
 				onChange={(value) => setSettings('overlayPosition', value)}
 			/>
+			{settings.enableOverlay && settings.overlayPosition === 'custom' && (
+				<OverlayEditor point={settings.overlayPoint} save={(p) => setSettings('overlayPoint', p)} />
+			)}
 		</SettingsSection>
 	);
 };

@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useState, CSSProperties } from 'react';
 import { ipcRenderer } from '../lib/electron-bridge';
 import { AmongUsState, GameState, VoiceState } from '../../common/AmongUsState';
-import { IpcOverlayMessages, IpcMessages } from '../../common/ipc-messages';
+import { IpcOverlayMessages, IpcMessages, IpcHandlerMessages } from '../../common/ipc-messages';
+import { MovableOverlay } from './MovableOverlay';
+import { setSetting } from '../settings/SettingsStore';
 import { createRoot } from 'react-dom/client';
 import Box from '@mui/material/Box';
 import '../css/overlay.css';
 import Avatar from '../components/Avatar';
 import { ISettings } from '../../common/ISettings';
 import { DEFAULT_PLAYERCOLORS } from '../../common/playerColors';
+import { meetingSize } from './meetingSize';
 
 interface UseStylesProps {
 	height: number;
@@ -64,9 +67,13 @@ function useWindowSize() {
 	return windowSize;
 }
 
-const iPadRatio = 854 / 579;
-
 const Overlay: React.FC = function () {
+	const [editing, setEditing] = useState(false);
+	useEffect(() => {
+		const change = (_: unknown, active: boolean) => setEditing(active);
+		ipcRenderer.on(IpcOverlayMessages.EDITING, change);
+		return () => ipcRenderer.off(IpcOverlayMessages.EDITING, change);
+	}, []);
 	const [gameState, setGameState] = useState<AmongUsState>(undefined as unknown as AmongUsState);
 	const [voiceState, setVoiceState] = useState<VoiceState>(undefined as unknown as VoiceState);
 	const [settings, setSettings] = useState<ISettings>(undefined as unknown as ISettings);
@@ -97,20 +104,59 @@ const Overlay: React.FC = function () {
 		};
 	}, []);
 
+	if (editing && settings)
+		return (
+			<div
+				style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.12)' }}
+				onPointerDown={(e) => {
+					if (e.target === e.currentTarget) void ipcRenderer.invoke(IpcHandlerMessages.EDIT_OVERLAY, false);
+				}}
+			>
+				<MovableOverlay
+					point={settings.overlayPoint}
+					enabled
+					save={(point) => {
+						setSetting('overlayPoint', point);
+						void ipcRenderer.invoke(IpcHandlerMessages.EDIT_OVERLAY, false);
+					}}
+				>
+					<div style={{ textAlign: 'center', padding: 8, background: '#182538', borderRadius: 6 }}>
+						✥ BetterCrewLink
+					</div>
+					{gameState && voiceState && gameState.gameState !== GameState.MENU && (
+						<AvatarOverlay
+							voiceState={voiceState}
+							gameState={gameState}
+							position="custom"
+							compactOverlay={settings.compactOverlay}
+						/>
+					)}
+				</MovableOverlay>
+			</div>
+		);
 	if (!settings || !voiceState || !gameState || !settings.enableOverlay || gameState.gameState == GameState.MENU)
 		return null;
+	const avatars = (
+		<AvatarOverlay
+			voiceState={voiceState}
+			gameState={gameState}
+			position={settings.overlayPosition}
+			compactOverlay={settings.compactOverlay}
+		/>
+	);
 	return (
 		<>
 			{settings.meetingOverlay && gameState.gameState === GameState.DISCUSSION && (
 				<MeetingHud gameState={gameState} voiceState={voiceState} playerColors={playerColors} />
 			)}
-			{settings.overlayPosition !== 'hidden' && (
-				<AvatarOverlay
-					voiceState={voiceState}
-					gameState={gameState}
-					position={settings.overlayPosition}
-					compactOverlay={settings.compactOverlay}
-				/>
+			{settings.overlayPosition === 'custom' ? (
+				<div style={{ position: 'fixed', inset: 0 }}>
+					<MovableOverlay point={settings.overlayPoint} enabled={false} save={() => undefined}>
+						{avatars}
+					</MovableOverlay>
+				</div>
+			) : (
+				settings.overlayPosition !== 'hidden' && avatars
 			)}
 		</>
 	);
@@ -151,12 +197,13 @@ const AvatarOverlay: React.FC<AvatarOverlayProps> = ({
 
 	if (!gameState.players) return null;
 
-	const positionParse = position.replace('1', '');
+	const positionParse = position === 'custom' ? 'left' : position.replace('1', '');
 
 	const avatars: React.JSX.Element[] = [];
 	const isOnSide = positionParse == 'right' || positionParse == 'left';
 	const showName = isOnSide && (!compactOverlay || position === 'right1' || position === 'left1');
 	const classnames: string[] = ['overlay-wrapper'];
+	if (position === 'custom') classnames.push('free-placement');
 	if (gameState.gameState == GameState.UNKNOWN || gameState.gameState == GameState.MENU) {
 		classnames.push('gamestate_menu');
 	} else {
@@ -175,7 +222,8 @@ const AvatarOverlay: React.FC<AvatarOverlayProps> = ({
 		const voiceActivity =
 			(!vadHidden || player.isLocal) &&
 			(voiceState.otherTalking[player.clientId] || (player.isLocal && voiceState.localTalking));
-		if (!voiceActivity && compactOverlay) {
+		const showStatus = player.isLocal && (voiceState.muted || voiceState.deafened);
+		if (!voiceActivity && compactOverlay && !showStatus) {
 			return;
 		}
 		const peer = voiceState.playerSocketIds[player.clientId];
@@ -229,9 +277,6 @@ const AvatarOverlay: React.FC<AvatarOverlayProps> = ({
 					<div className="players_container playerContainerBack">{avatars}</div>
 				</div>
 			</div>
-			{/* {(voiceState.muted || voiceState.deafened) && (
-				<div className="volumeicons">{voiceState.deafened ? <VolumeOff /> : <MicOff />}</div>
-			)} */}
 		</div>
 	);
 };
@@ -243,36 +288,8 @@ interface MeetingHudProps {
 }
 
 const MeetingHud: React.FC<MeetingHudProps> = ({ voiceState, gameState, playerColors }: MeetingHudProps) => {
-	const [windowWidth, windowheight] = useWindowSize();
-	const [width, height] = useMemo(() => {
-		if (gameState.oldMeetingHud) {
-			let hudWidth = 0,
-				hudHeight = 0;
-			if (windowWidth / (windowheight * 0.96) > iPadRatio) {
-				hudHeight = windowWidth * 0.96;
-				hudWidth = hudHeight * iPadRatio;
-			} else {
-				hudWidth = windowWidth;
-				hudHeight = windowWidth * (1 / iPadRatio);
-			}
-			return [hudWidth, hudWidth];
-		}
-
-		let resultW;
-		const ratio_diff = Math.abs(windowWidth / windowheight - 1.7);
-
-		if (ratio_diff < 0.25) {
-			resultW = windowWidth / 1.192;
-		} else if (ratio_diff < 0.5) {
-			resultW = windowWidth / 1.146;
-		} else {
-			resultW = windowWidth / 1.591;
-		}
-
-		const resultH = resultW / 1.72;
-
-		return [resultW, resultH];
-	}, [windowWidth, windowheight, gameState.oldMeetingHud]);
+	const [windowWidth, windowHeight] = useWindowSize();
+	const { width, height } = meetingSize(windowWidth, windowHeight, gameState.oldMeetingHud);
 
 	const classes = useStyles({
 		width: width,
