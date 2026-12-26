@@ -1,4 +1,4 @@
-import type { ProgressInfo, UpdateInfo } from 'builder-util-runtime';
+import type { ProgressInfo } from 'builder-util-runtime';
 
 // Renderer --> Main (send/on)
 export enum IpcMessages {
@@ -10,6 +10,8 @@ export enum IpcMessages {
 	SEND_TO_OVERLAY = 'SEND_TO_OVERLAY',
 	SEND_TO_MAINWINDOW = 'SEND_TO_MAINWINDOW',
 	SEND_TO_SETTINGS = 'SEND_TO_SETTINGS',
+	UPDATE_STATUS = 'UPDATE_STATUS',
+	DOWNLOAD_UPDATE = 'DOWNLOAD_UPDATE',
 	RESTART_AND_UPDATE = 'RESTART_AND_UPDATE',
 	REQUEST_MOD = 'REQUEST_MOD',
 	REQUEST_GAME_INFO = 'REQUEST_GAME_INFO',
@@ -67,9 +69,8 @@ export enum IpcRendererMessages {
 	AUTO_UPDATER_STATE = 'AUTO_UPDATER_STATE',
 }
 
-export interface AutoUpdaterState {
-	state: 'error' | 'available' | 'downloading' | 'downloaded' | 'unavailable';
-	error?: string;
-	progress?: ProgressInfo;
-	info?: UpdateInfo;
-}
+export type AutoUpdaterState =
+	| { state: 'unavailable' }
+	| { state: 'available' | 'downloaded'; version: string }
+	| { state: 'downloading'; progress?: ProgressInfo }
+	| { state: 'error'; error: string };

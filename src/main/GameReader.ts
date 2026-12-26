@@ -63,6 +63,10 @@ interface PlayerReport {
 	taskPtr: number;
 }
 
+export function runningGames() {
+	return getProcesses().filter((p) => p.szExeFile === 'Among Us.exe');
+}
+
 export default class GameReader {
 	private readonly output: GameOutput;
 	private history = initialHistory();
@@ -134,7 +138,7 @@ export default class GameReader {
 	}
 
 	async checkProcessOpen(): Promise<void> {
-		const candidates = getProcesses().filter((p) => p.szExeFile === 'Among Us.exe');
+		const candidates = runningGames();
 		if (this.amongUs) {
 			if (!this.reconnect && candidates.some((p) => p.th32ProcessID === this.pid)) return;
 			this.disconnect();

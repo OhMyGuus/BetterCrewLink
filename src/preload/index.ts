@@ -22,7 +22,6 @@ const outgoing = new Set<string>([
 	'setAlwaysOnTop',
 	'settings:clear',
 	'settings:set',
-	'update-app',
 ]);
 const incoming = new Set<string>([
 	...Object.values(IpcOverlayMessages),

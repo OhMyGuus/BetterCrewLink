@@ -14,8 +14,9 @@ import { trackLinuxOverlay } from './linuxOverlay';
 import { getHatRequest, lockRenderer, restrictPermissions } from './rendererSecurity';
 import { registerNetworkSettings } from './networkSettings';
 import { offerLinkedServer, registerLinkSettings } from './protocolHandler';
-import { IpcRendererMessages, IpcHandlerMessages } from '../common/ipc-messages';
-import type { ProgressInfo, UpdateInfo } from 'builder-util-runtime';
+import { IpcHandlerMessages } from '../common/ipc-messages';
+import { registerUpdates } from './appUpdates';
+import { runningGames } from './GameReader';
 import Store from 'electron-store';
 import { ISettings } from '../common/ISettings';
 import { gameReader } from './hook';
@@ -258,43 +259,12 @@ const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
 	app.quit();
 } else {
-	autoUpdater.autoDownload = false;
-	autoUpdater.checkForUpdates().catch(() => {
-		/* swallow unhandled rejection; 'error' event reports it */
-	});
-	autoUpdater.on('update-available', (info: UpdateInfo) => {
-		try {
-			global.mainWindow?.webContents.send(IpcRendererMessages.AUTO_UPDATER_STATE, {
-				state: 'available',
-				info: info,
-			});
-		} catch {
-			/* Empty block */
-		}
-	});
-	autoUpdater.on('error', (err: Error) => {
-		try {
-			global.mainWindow?.webContents.send(IpcRendererMessages.AUTO_UPDATER_STATE, {
-				state: 'error',
-				error: err.message,
-			});
-		} catch {
-			/*empty*/
-		}
-	});
-	autoUpdater.on('download-progress', (progress: ProgressInfo) => {
-		try {
-			global.mainWindow?.webContents.send(IpcRendererMessages.AUTO_UPDATER_STATE, {
-				state: 'downloading',
-				progress,
-			});
-		} catch {
-			/*empty*/
-		}
-	});
-	autoUpdater.on('update-downloaded', () => {
-		autoUpdater.quitAndInstall();
-	});
+	registerUpdates(
+		autoUpdater,
+		ipcMain,
+		() => global.mainWindow?.webContents,
+		() => !!gameReader?.amongUs || runningGames().length > 0
+	);
 
 	// quit application when all windows are closed
 	app.on('window-all-closed', () => {
@@ -373,10 +343,6 @@ if (!gotTheLock) {
 			global.mainWindow.focus();
 			void offerLinkedServer(argv);
 		}
-	});
-
-	ipcMain.on('update-app', () => {
-		autoUpdater.downloadUpdate();
 	});
 
 	ipcMain.on(IpcHandlerMessages.OPEN_SETTINGS, () => {
